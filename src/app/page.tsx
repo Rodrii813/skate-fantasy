@@ -105,16 +105,22 @@ export default async function HomePage() {
   // escoge el primero que tenga algo REALMENTE abierto; si ninguno lo tiene,
   // se cae al más próximo de todos (mismo comportamiento "próximamente" de
   // siempre).
-  const venueDayKey = (d: Date | null | undefined) =>
-    d ? formatInTimeZone(d, VENUE_TIMEZONE, { year: "numeric", month: "2-digit", day: "2-digit" }) : null;
+  // Día "de la sede" en la zona horaria de la competición de cada prueba
+  // (cae a Paraguay si no tiene).
+  const venueDayKey = (d: Date | null | undefined, tz: string = VENUE_TIMEZONE) =>
+    d ? formatInTimeZone(d, tz, { year: "numeric", month: "2-digit", day: "2-digit" }) : null;
+  const tzOf = (c: { event: { competition?: { timezone?: string | null } | null } }) =>
+    c.event.competition?.timezone || VENUE_TIMEZONE;
   // El banner solo enseña pruebas de HOY o de MAÑANA (día de la sede), para
   // que el carrusel no acumule pruebas de días lejanos. Si no hay ninguna en
   // esa ventana, se cae al comportamiento de antes (la más próxima).
-  const todayKey = venueDayKey(now);
-  const tomorrowKey = venueDayKey(new Date(now.getTime() + 24 * 60 * 60 * 1000));
   const inWindow = (c: (typeof candidates)[number]) => {
-    const k = venueDayKey(c.trackAt);
-    return k !== null && (k === todayKey || k === tomorrowKey);
+    const tz = tzOf(c);
+    const k = venueDayKey(c.trackAt, tz);
+    return (
+      k !== null &&
+      (k === venueDayKey(now, tz) || k === venueDayKey(new Date(now.getTime() + 24 * 60 * 60 * 1000), tz))
+    );
   };
   const isOpen = (c: (typeof candidates)[number]) => c.status.predictionsOpen || c.status.draftOpen;
   const windowed = candidates.filter(inWindow);
@@ -155,12 +161,12 @@ export default async function HomePage() {
   // Carrusel del banner: pruebas del mismo día de sede que la destacada,
   // ordenadas por hora de pista. Sin scheduledAt (o sin ninguna otra ese día)
   // se queda solo la destacada.
-  const featuredDay = venueDayKey(activeCandidate?.trackAt);
+  const featuredDay = activeCandidate ? venueDayKey(activeCandidate.trackAt, tzOf(activeCandidate)) : null;
   const carouselCandidates: typeof candidates = !nextActiveEvent
     ? []
     : featuredDay
     ? candidates
-        .filter((c) => venueDayKey(c.trackAt) === featuredDay)
+        .filter((c) => venueDayKey(c.trackAt, tzOf(c)) === featuredDay)
         .sort((x, y) => new Date(x.trackAt as Date).getTime() - new Date(y.trackAt as Date).getTime())
     : [activeCandidate!];
   const closeLinesFor = (st: ReturnType<typeof computeEventOpenStatus>) => {
