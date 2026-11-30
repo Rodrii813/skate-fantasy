@@ -43,10 +43,16 @@ export async function PATCH(
 
     const { eventId, segmentId } = params;
 
-    const segment = await prisma.segment.findUnique({ where: { id: segmentId } });
+    const segment = await prisma.segment.findUnique({
+      where: { id: segmentId },
+      include: { event: { select: { competition: { select: { timezone: true } } } } },
+    });
     if (!segment || segment.eventId !== eventId) {
       return NextResponse.json({ error: "Segmento no encontrado en este evento" }, { status: 404 });
     }
+
+    // Las horas se escriben en la zona horaria de la competición del evento.
+    const tz = segment.event?.competition?.timezone || VENUE_TIMEZONE;
 
     const body = await req.json();
     const {
@@ -70,17 +76,17 @@ export async function PATCH(
     const data: Record<string, unknown> = {};
     // locksAt vacío/null -> quita el override y el segmento vuelve a
     // heredar el rosterLocksAt del evento.
-    if (locksAt !== undefined) data.locksAt = locksAt ? zonedTimeToUtc(locksAt, VENUE_TIMEZONE) : null;
+    if (locksAt !== undefined) data.locksAt = locksAt ? zonedTimeToUtc(locksAt, tz) : null;
     // opensAt vacío/null -> el segmento vuelve a abrirse en cuanto tenga
     // slots generados, sin hora de apertura propia.
-    if (opensAt !== undefined) data.opensAt = opensAt ? zonedTimeToUtc(opensAt, VENUE_TIMEZONE) : null;
+    if (opensAt !== undefined) data.opensAt = opensAt ? zonedTimeToUtc(opensAt, tz) : null;
     if (manuallyOpened !== undefined) data.manuallyOpened = Boolean(manuallyOpened);
     if (scheduledAt !== undefined)
-      data.scheduledAt = scheduledAt ? zonedTimeToUtc(scheduledAt, VENUE_TIMEZONE) : null;
+      data.scheduledAt = scheduledAt ? zonedTimeToUtc(scheduledAt, tz) : null;
     if (scheduleLabel !== undefined) data.scheduleLabel = scheduleLabel || null;
     if (splitLabel !== undefined) data.splitLabel = splitLabel || null;
     if (splitScheduledAt !== undefined)
-      data.splitScheduledAt = splitScheduledAt ? zonedTimeToUtc(splitScheduledAt, VENUE_TIMEZONE) : null;
+      data.splitScheduledAt = splitScheduledAt ? zonedTimeToUtc(splitScheduledAt, tz) : null;
 
     const updated = await prisma.segment.update({
       where: { id: segmentId },
