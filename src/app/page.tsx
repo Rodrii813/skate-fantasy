@@ -232,16 +232,6 @@ export default async function HomePage() {
     // pone globals.css, igual que se hizo en /competitions.
     <div className="min-h-screen text-ice-50 flex flex-col justify-between">
       <main className="w-full py-4 space-y-8 flex-1">
-        {/* Aviso de beta / en construcción: la web ya funciona de verdad,
-            pero todavía se están puliendo cosas y puede haber cambios — se
-            avisa arriba del todo para que nadie se lleve una sorpresa. */}
-        <div className="flex items-center gap-2.5 bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs rounded-xl px-4 py-2.5">
-          <span className="text-sm shrink-0">🚧</span>
-          <p>
-            <span className="font-bold">{t.betaNoticeTag}</span> {t.betaNoticeBody}
-          </p>
-        </div>
-
         {/* Anuncio de la home: aviso de texto libre, activable/desactivable
             desde /admin/settings sin tocar código ni esperar un despliegue
             (ver SiteSettings.announcementEnabled/announcementText) — para
