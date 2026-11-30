@@ -7,7 +7,9 @@ const clean = (s) => s.replace(/\s+/g, " ").trim();
 
 export function parseHeader(text) {
   const lines = text.split("\n").map((l) => l.trim());
-  const idx = lines.findIndex((l) => /^RESULTS DETAILS\b/i.test(l));
+  let idx = lines.findIndex((l) => /^RESULTS DETAILS\b/i.test(l));
+  // Actas "PANEL" (solo detalle por patinador): se ancla en su propio título.
+  if (idx < 0) idx = lines.findIndex((l) => /^JUDGES DETAILS PER SKATER/i.test(l));
   if (idx < 0) return null;
   const head = lines.slice(Math.max(0, idx - 4), idx).filter(Boolean);
   // línea 1: "<lugar> - dd/mm/aaaa"; línea 2: "<prueba> - <segmento>"; línea 3: título libre
@@ -53,16 +55,16 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // las tablas de detalle) para separar bien nación/club, nombre y puesto.
 export function parseResultsTable(text, names) {
   const lines = text.split("\n").map((l) => l.trim());
+  // Sin "RESULTS DETAILS" (acta PANEL + "Live Results" añadido) se usa todo el texto.
   const start = lines.findIndex((l) => /^RESULTS DETAILS\b/i.test(l));
-  if (start < 0) return new Map();
-  let end = lines.findIndex((l, i) => i > start && /^TECHNICAL PANEL/i.test(l));
+  let end = start < 0 ? -1 : lines.findIndex((l, i) => i > start && /^TECHNICAL PANEL/i.test(l));
   if (end < 0) end = lines.length;
   const body = lines.slice(start + 1, end);
   const recStart = /^\d+\.\d\d \d+\.\d\d -?\d+(?:\.\d+)? \d+\.\d\d/;
   const records = [];
   for (const l of body) {
     if (recStart.test(l)) records.push(l);
-    else if (records.length && l) records[records.length - 1] += " " + l;
+    else if (records.length && l && !/^(WORLDSKATE|Verified)/i.test(l)) records[records.length - 1] += " " + l;
   }
   const out = new Map();
   for (const rec of records) {

@@ -32,3 +32,12 @@ node --import tsx scores/import-pdf.mjs "C:\ruta\acta1.pdf" --competition "Nombr
 - Es idempotente: repetir un PDF actualiza, no duplica.
 - Los patinadores se reconocen por nombre sin acentos. Al final avisa de los casos dudosos
   (mismo nombre con otro país, o varios con el mismo nombre) para revisarlos.
+
+## Ver los datos en local
+
+```
+node --import tsx scores/web.mjs
+```
+
+Abre http://localhost:3030 (buscador de patinadores, fichas con resultados detallados
+y competiciones). Es solo lectura y no forma parte del build de la web.

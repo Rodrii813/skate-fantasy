@@ -69,7 +69,16 @@ if (!opt.competition) {
 export async function readPdf(file) {
   const buf = new Uint8Array(fs.readFileSync(file));
   const { text } = await extractText(buf);
-  const full = Array.isArray(text) ? text.join("\n") : text;
+  let full = Array.isArray(text) ? text.join("\n") : text;
+  // Acta solo-PANEL: si hay un "Live Results" en la misma carpeta, se usa para puesto/nación.
+  if (!/^RESULTS DETAILS/im.test(full)) {
+    const dir = path.dirname(file);
+    const live = fs.readdirSync(dir).find((f) => /live.?results/i.test(f) && /\.pdf$/i.test(f));
+    if (live) {
+      const t2 = (await extractText(new Uint8Array(fs.readFileSync(path.join(dir, live))))).text;
+      full += "\n" + (Array.isArray(t2) ? t2.join("\n") : t2);
+    }
+  }
   const header = parseHeader(full);
   if (!header) throw new Error("No encuentro la cabecera (RESULTS DETAILS) en " + path.basename(file));
   const details = parseJudgesDetailTables(full);
