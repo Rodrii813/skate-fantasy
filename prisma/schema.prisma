@@ -162,6 +162,9 @@ model Competition {
   website   String?  // web oficial o enlace a streaming
   startDate DateTime
   endDate   DateTime
+  // Zona horaria IANA de la sede: el admin introduce las horas en esta zona
+  // (se guardan en UTC). Por defecto la del Mundial 2026 (Paraguay).
+  timezone  String   @default("America/Asuncion")
   events    Event[]
 }
 

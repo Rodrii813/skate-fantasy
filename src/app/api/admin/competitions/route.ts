@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { name, location, startDate, endDate } = body;
+    const { name, location, startDate, endDate, timezone, season } = body;
 
     const comp = await prisma.competition.create({
       data: {
@@ -31,6 +31,8 @@ export async function POST(req: Request) {
         location: location || null,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
+        ...(timezone ? { timezone } : {}),
+        ...(season ? { season: String(season) } : {}),
       },
     });
     return NextResponse.json({ ok: true, competition: comp });
@@ -45,7 +47,7 @@ export async function PUT(req: Request) {
 
   try {
     const body = await req.json();
-    const { id, name, location, startDate, endDate } = body;
+    const { id, name, location, startDate, endDate, timezone, season } = body;
 
     const comp = await prisma.competition.update({
       where: { id },
@@ -54,6 +56,8 @@ export async function PUT(req: Request) {
         location: location || null,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
+        ...(timezone ? { timezone } : {}),
+        ...(season ? { season: String(season) } : {}),
       },
     });
     return NextResponse.json({ ok: true, competition: comp });

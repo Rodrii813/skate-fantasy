@@ -110,7 +110,7 @@ export const dictionaries = {
     calendario: {
       title: "Calendario",
       subtitle:
-        "Programa oficial de la competición, evento a evento. Los días son los de la sede (Paraguay); las horas se muestran en tu zona horaria.",
+        "Programa oficial de la competición, evento a evento. Las horas se muestran en tu zona horaria.",
       showHoursIn: "Mostrar horas en:",
       unscheduled: "Horario por confirmar",
       prediction: "🎯 Predicción",
@@ -888,7 +888,7 @@ export const dictionaries = {
     calendario: {
       title: "Calendar",
       subtitle:
-        "Official schedule, event by event. Days are shown in the host venue's day (Paraguay); times are shown in your own timezone.",
+        "Official schedule, event by event. Times are shown in your own timezone.",
       showHoursIn: "Show times in:",
       unscheduled: "Schedule to be confirmed",
       prediction: "🎯 Prediction",

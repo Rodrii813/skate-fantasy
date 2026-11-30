@@ -235,11 +235,15 @@ export default function EventsManager({
   };
 
   // El servidor interpreta lo que se escriba aquí como hora de la sede
-  // (Paraguay) — ver api/admin/events/route.ts — así que al precargar el
+  // de la competición — ver api/admin/events/route.ts — así que al precargar el
   // formulario para editar hay que hacer la conversión inversa en esa misma
   // zona, y no con la hora local del navegador del admin (que puede estar
   // en cualquier país).
-  const toDatetimeLocalValue = (isoDate: string) => utcToZonedInputValue(isoDate, VENUE_TIMEZONE);
+  // Zona horaria de la competición elegida en el formulario (cae a Paraguay).
+  const venueTz: string =
+    competitions.find((c: any) => c.id === competitionId)?.timezone || VENUE_TIMEZONE;
+  const evTzOf = (ev: any): string => ev?.competition?.timezone || VENUE_TIMEZONE;
+  const toDatetimeLocalValue = (isoDate: string, tz: string = venueTz) => utcToZonedInputValue(isoDate, tz);
 
   const handleEditClick = (ev: any) => {
     setEditingEventId(ev.id);
@@ -248,8 +252,8 @@ export default function EventsManager({
     setDisciplineId(ev.disciplineId || ev.discipline?.id || "");
     setCategoryId(ev.categoryId || ev.category?.id || "");
     setGender(ev.gender || "");
-    setRosterLocksAt(ev.rosterLocksAt ? toDatetimeLocalValue(ev.rosterLocksAt) : "");
-    setScheduledAt(ev.scheduledAt ? toDatetimeLocalValue(ev.scheduledAt) : "");
+    setRosterLocksAt(ev.rosterLocksAt ? toDatetimeLocalValue(ev.rosterLocksAt, evTzOf(ev)) : "");
+    setScheduledAt(ev.scheduledAt ? toDatetimeLocalValue(ev.scheduledAt, evTzOf(ev)) : "");
     setShowFormat(ev.showFormat || "");
     setIsTest(Boolean(ev.isTest));
     setExpandedEventIds((prev) => new Set(prev).add(ev.id));
@@ -681,7 +685,7 @@ export default function EventsManager({
           <div className="space-y-1">
             <label className="text-slate-400 font-semibold">
               Cierre de Plantillas (Roster Locks At){" "}
-              <span className="font-normal text-slate-500">— hora de Paraguay</span>
+              <span className="font-normal text-slate-500">— hora de la sede ({venueTz})</span>
             </label>
             <input
               type="datetime-local"
@@ -706,7 +710,7 @@ export default function EventsManager({
           <div className="space-y-1">
             <label className="text-slate-400 font-semibold">
               Fecha y hora en pista (calendario público){" "}
-              <span className="font-normal text-slate-500">— hora de Paraguay</span>
+              <span className="font-normal text-slate-500">— hora de la sede ({venueTz})</span>
             </label>
             <input
               type="datetime-local"
@@ -765,6 +769,7 @@ export default function EventsManager({
 
         <div className="space-y-3">
           {initialEvents.map((ev) => {
+          const evTz: string = ev.competition?.timezone || VENUE_TIMEZONE;
             const genderLabel =
               ev.gender === "FEMALE" ? "Femenino" : ev.gender === "MALE" ? "Masculino" : null;
             // Disciplinas que ya tienen plantilla de slots de Fantasy definida
@@ -848,7 +853,7 @@ export default function EventsManager({
                     const predictionsOpensValue =
                       predictionsOpensInputs[ev.id] ??
                       (hasPredictionsOpensAt
-                        ? toDatetimeLocalValue(ev.predictionsOpensAt)
+                        ? toDatetimeLocalValue(ev.predictionsOpensAt, evTz)
                         : getRememberedValue(LAST_VALUE_KEYS.predictionsOpensAt));
                     return (
                       <div className="mt-3 space-y-1.5 bg-slate-950/50 border border-slate-800/80 rounded-xl p-3">
@@ -874,7 +879,7 @@ export default function EventsManager({
                             }}
                             className="bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"
                           />
-                          <span className="text-[10px] text-slate-500">— hora de Paraguay</span>
+                          <span className="text-[10px] text-slate-500">— hora de la sede ({evTz})</span>
                           <button
                             type="button"
                             onClick={() => handleSavePredictionsOpensAt(ev.id)}
@@ -929,7 +934,7 @@ export default function EventsManager({
                       {ev.segments.map((seg: any) => {
                         const currentValue =
                           segmentLocksInputs[seg.id] ??
-                          (seg.locksAt ? toDatetimeLocalValue(seg.locksAt) : "");
+                          (seg.locksAt ? toDatetimeLocalValue(seg.locksAt, evTz) : "");
                         return (
                           <div key={seg.id} className="flex flex-wrap items-center gap-2">
                             <span className="text-xs text-slate-300 font-semibold w-24 shrink-0">
@@ -950,7 +955,7 @@ export default function EventsManager({
                               }}
                               className="bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"
                             />
-                            <span className="text-[10px] text-slate-500">— hora de Paraguay</span>
+                            <span className="text-[10px] text-slate-500">— hora de la sede ({evTz})</span>
                             <button
                               type="button"
                               onClick={() => handleSaveSegmentLocksAt(ev.id, seg.id)}
@@ -1009,7 +1014,7 @@ export default function EventsManager({
                         const currentOpensValue =
                           segmentOpensInputs[seg.id] ??
                           (hasRealOpensAt
-                            ? toDatetimeLocalValue(seg.opensAt)
+                            ? toDatetimeLocalValue(seg.opensAt, evTz)
                             : getRememberedValue(LAST_VALUE_KEYS.segmentOpensAt));
                         return (
                           <div key={seg.id} className="flex flex-wrap items-center gap-2">
@@ -1031,7 +1036,7 @@ export default function EventsManager({
                               }}
                               className="bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"
                             />
-                            <span className="text-[10px] text-slate-500">— hora de Paraguay</span>
+                            <span className="text-[10px] text-slate-500">— hora de la sede ({evTz})</span>
                             <button
                               type="button"
                               onClick={() => handleSaveSegmentOpensAt(ev.id, seg.id)}
@@ -1095,14 +1100,14 @@ export default function EventsManager({
                         const scheduleValue =
                           segmentScheduleInputs[scheduleKey] ??
                           (seg.scheduledAt
-                            ? toDatetimeLocalValue(seg.scheduledAt)
+                            ? toDatetimeLocalValue(seg.scheduledAt, evTz)
                             : getRememberedValue(LAST_VALUE_KEYS.segmentSchedule));
                         const scheduleLabelValue =
                           segmentScheduleInputs[scheduleLabelKey] ?? seg.scheduleLabel ?? "";
                         const splitLabelValue = segmentScheduleInputs[splitLabelKey] ?? seg.splitLabel ?? "";
                         const splitScheduleValue =
                           segmentScheduleInputs[splitScheduleKey] ??
-                          (seg.splitScheduledAt ? toDatetimeLocalValue(seg.splitScheduledAt) : "");
+                          (seg.splitScheduledAt ? toDatetimeLocalValue(seg.splitScheduledAt, evTz) : "");
                         return (
                           <div key={seg.id} className="space-y-1.5">
                             <div className="flex flex-wrap items-center gap-2">
@@ -1124,7 +1129,7 @@ export default function EventsManager({
                                 }}
                                 className="bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-slate-100"
                               />
-                              <span className="text-[10px] text-slate-500">— hora de Paraguay</span>
+                              <span className="text-[10px] text-slate-500">— hora de la sede ({evTz})</span>
                               <input
                                 type="text"
                                 placeholder="Etiqueta Ej. Less Top 10"

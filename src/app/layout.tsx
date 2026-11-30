@@ -32,7 +32,7 @@ const inter = Inter({
 });
 
 const BASE_URL = process.env.NEXTAUTH_URL || "https://rollartfantasy.com";
-const SITE_TITLE = "Rollart Fantasy — World Skate Games";
+const SITE_TITLE = "Rollart Fantasy — Artistic Skating Fantasy & Predictions";
 const SITE_DESCRIPTION =
   "Elige a tus patinadores para cada elemento y compite en el ranking global.";
 

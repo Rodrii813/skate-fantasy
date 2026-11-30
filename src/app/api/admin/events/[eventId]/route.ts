@@ -66,24 +66,37 @@ export async function PATCH(
       return NextResponse.json({ error: "Formato de Show inválido" }, { status: 400 });
     }
 
+    // Zona horaria de la sede: la de la competición (nueva si se cambia, si no la actual).
+    const compForTz = await prisma.competition.findUnique({
+      where: {
+        id:
+          competitionId ??
+          (await prisma.event.findUnique({ where: { id: eventId }, select: { competitionId: true } }))
+            ?.competitionId ??
+          "",
+      },
+      select: { timezone: true },
+    });
+    const tz = compForTz?.timezone || VENUE_TIMEZONE;
+
     const data: Record<string, unknown> = {};
     if (name !== undefined) data.name = name;
     if (competitionId !== undefined) data.competitionId = competitionId;
     if (disciplineId !== undefined) data.disciplineId = disciplineId;
     if (categoryId !== undefined) data.categoryId = categoryId;
     // Mismo criterio que el POST: el datetime-local del admin es hora de la
-    // sede (Paraguay), se convierte a UTC de verdad antes de guardar.
-    if (rosterLocksAt !== undefined) data.rosterLocksAt = zonedTimeToUtc(rosterLocksAt, VENUE_TIMEZONE);
+    // sede de la competición, se convierte a UTC de verdad antes de guardar.
+    if (rosterLocksAt !== undefined) data.rosterLocksAt = zonedTimeToUtc(rosterLocksAt, tz);
     if (gender !== undefined) data.gender = gender || null;
     if (scheduledAt !== undefined)
-      data.scheduledAt = scheduledAt ? zonedTimeToUtc(scheduledAt, VENUE_TIMEZONE) : null;
+      data.scheduledAt = scheduledAt ? zonedTimeToUtc(scheduledAt, tz) : null;
     if (showFormat !== undefined) data.showFormat = showFormat || null;
     if (isTest !== undefined) data.isTest = Boolean(isTest);
     // Apertura de Predicciones: hora programada (hora de la sede, vacío =
     // sin hora propia) y override manual para abrirlas ya — ver
     // getPredictionsStatus en src/lib/segments.ts.
     if (predictionsOpensAt !== undefined)
-      data.predictionsOpensAt = predictionsOpensAt ? zonedTimeToUtc(predictionsOpensAt, VENUE_TIMEZONE) : null;
+      data.predictionsOpensAt = predictionsOpensAt ? zonedTimeToUtc(predictionsOpensAt, tz) : null;
     if (predictionsManuallyOpened !== undefined)
       data.predictionsManuallyOpened = Boolean(predictionsManuallyOpened);
 

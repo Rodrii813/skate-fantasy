@@ -66,6 +66,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Formato de Show inválido" }, { status: 400 });
     }
 
+    // Zona horaria de la sede de la competición (por defecto Paraguay).
+    const comp = await prisma.competition.findUnique({
+      where: { id: competitionId },
+      select: { timezone: true },
+    });
+    const tz = comp?.timezone || VENUE_TIMEZONE;
+
     const newEvent = await prisma.event.create({
       data: {
         name,
@@ -73,12 +80,12 @@ export async function POST(req: Request) {
         disciplineId,
         categoryId,
         // El input datetime-local del admin se interpreta como hora de la
-        // sede (Paraguay), no como UTC directo, y se convierte de verdad
+        // sede de la competición, no como UTC directo, y se convierte de verdad
         // antes de guardar — si no, la hora quedaba desplazada respecto al
         // instante real que el admin quiso decir.
-        rosterLocksAt: zonedTimeToUtc(rosterLocksAt, VENUE_TIMEZONE),
+        rosterLocksAt: zonedTimeToUtc(rosterLocksAt, tz),
         gender: gender || null,
-        scheduledAt: scheduledAt ? zonedTimeToUtc(scheduledAt, VENUE_TIMEZONE) : null,
+        scheduledAt: scheduledAt ? zonedTimeToUtc(scheduledAt, tz) : null,
         showFormat: showFormat || null,
         isTest: Boolean(isTest),
       },

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import AdminNav from "../AdminNav";
+import { COMMON_TIMEZONES } from "@/lib/timezone";
 
 export default function AdminCompetitionsPage() {
   const [competitions, setCompetitions] = useState<any[]>([]);
@@ -13,6 +14,8 @@ export default function AdminCompetitionsPage() {
   const [location, setLocation] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [timezone, setTimezone] = useState("America/Asuncion");
+  const [season, setSeason] = useState("2027");
 
   const loadCompetitions = async () => {
     setLoading(true);
@@ -30,8 +33,8 @@ export default function AdminCompetitionsPage() {
     e.preventDefault();
     const method = editingId ? "PUT" : "POST";
     const body = editingId
-      ? { id: editingId, name, location, startDate, endDate }
-      : { name, location, startDate, endDate };
+      ? { id: editingId, name, location, startDate, endDate, timezone, season }
+      : { name, location, startDate, endDate, timezone, season };
 
     const res = await fetch("/api/admin/competitions", {
       method,
@@ -44,6 +47,8 @@ export default function AdminCompetitionsPage() {
       setLocation("");
       setStartDate("");
       setEndDate("");
+      setTimezone("America/Asuncion");
+      setSeason("2027");
       setEditingId(null);
       loadCompetitions();
     }
@@ -55,6 +60,8 @@ export default function AdminCompetitionsPage() {
     setLocation(comp.location || "");
     setStartDate(comp.startDate ? comp.startDate.substring(0, 10) : "");
     setEndDate(comp.endDate ? comp.endDate.substring(0, 10) : "");
+    setTimezone(comp.timezone || "America/Asuncion");
+    setSeason(comp.season || "2027");
   };
 
   const handleDelete = async (id: string, compName: string) => {
@@ -96,6 +103,35 @@ export default function AdminCompetitionsPage() {
               className="bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100 md:col-span-2"
             />
             <div className="space-y-1">
+              <label className="text-slate-400 text-[11px]">Zona horaria de la sede (las horas de los eventos se escriben en esta zona)</label>
+              <input
+                type="text"
+                list="tz-list"
+                value={timezone}
+                onChange={(e) => setTimezone(e.target.value)}
+                placeholder="Europe/Madrid"
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100"
+                required
+              />
+              <datalist id="tz-list">
+                {COMMON_TIMEZONES.map((z: any) => {
+                  const v = typeof z === "string" ? z : z.value ?? z.id;
+                  return <option key={v} value={v} />;
+                })}
+              </datalist>
+            </div>
+            <div className="space-y-1">
+              <label className="text-slate-400 text-[11px]">Temporada</label>
+              <input
+                type="text"
+                value={season}
+                onChange={(e) => setSeason(e.target.value)}
+                placeholder="2027"
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100"
+                required
+              />
+            </div>
+            <div className="space-y-1">
               <label className="text-slate-400 text-[11px]">Fecha de Inicio</label>
               <input
                 type="date"
@@ -133,6 +169,8 @@ export default function AdminCompetitionsPage() {
                   setLocation("");
                   setStartDate("");
                   setEndDate("");
+                  setTimezone("America/Asuncion");
+                  setSeason("2027");
                 }}
                 className="bg-slate-800 text-slate-300 px-3 py-2 rounded-xl text-xs"
               >
