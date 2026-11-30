@@ -33,6 +33,16 @@ export default async function CompetitionsPage() {
     },
   });
 
+  // Temporada de la competición en curso/próxima (o la última disputada),
+  // en vez del "Temporada 2026" fijo del diccionario.
+  const now = new Date();
+  const current =
+    competitions.filter((c) => c.endDate >= now)[0] ?? competitions[competitions.length - 1];
+  const locale = getLocale();
+  const seasonBadge = current
+    ? `${locale === "en" ? "Season" : "Temporada"} ${current.season}`
+    : t.season;
+
   return (
     // Antes: "bg-slate-950" tapaba con un gris plano el degradado de fondo
     // (rink + halos teal/dorado) que ya pone globals.css en el <body> para
@@ -58,7 +68,7 @@ export default async function CompetitionsPage() {
               {t.viewCalendar}
             </Link>
             <span className="text-xs font-mono bg-gold/10 border border-gold/30 px-3 py-1.5 rounded-lg text-gold">
-              {t.season}
+              {seasonBadge}
             </span>
           </div>
         </div>

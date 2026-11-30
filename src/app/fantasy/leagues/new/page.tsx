@@ -21,8 +21,10 @@ export default async function NewLeaguePage() {
   const t = dict.leagues.new;
   const genderLabel = dict.common.gender;
 
+  // Más recientes primero: con varias temporadas, lo habitual es crear una
+  // liga con las competiciones actuales, no con las del año pasado.
   const competitions = await prisma.competition.findMany({
-    orderBy: { startDate: "asc" },
+    orderBy: { startDate: "desc" },
     include: {
       events: {
         orderBy: [{ discipline: { name: "asc" } }, { category: { order: "asc" } }],
