@@ -14,7 +14,8 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import { translateCategoryName, translateDisciplineName } from "@/lib/i18n/categoryTranslations";
 import DraftStatusAccordion, { type DraftStatusColumn } from "./DraftStatusAccordion";
 import RankMatrix, { type RankMatrixGroup } from "./RankMatrix";
-import ArchivedCompetitionSelect from "./ArchivedCompetitionSelect";
+import SeasonCompetitionPicker from "@/app/_components/SeasonCompetitionPicker";
+import { pickDefaultCompetition } from "@/lib/seasons";
 import RankSummaryCards from "./RankSummaryCards";
 import { getMyLeagueRanks } from "./rankSummary";
 
@@ -78,9 +79,7 @@ export default async function FantasyHubPage({
     );
   }
 
-  const selectedCompetitionId = searchParams.competition || competitions[0].id;
-  const activeCompetition =
-    competitions.find((c) => c.id === selectedCompetitionId) || competitions[0];
+  const activeCompetition = pickDefaultCompetition(competitions, searchParams.competition);
 
   // Puesto global de la competición (tarjeta "Global") y todo lo que depende
   // del usuario actual (qué tiene drafteado, su equipo por prueba, sus
@@ -146,11 +145,6 @@ export default async function FantasyHubPage({
   // haría interminable. Si TODAS las competiciones ya terminaron (ninguna
   // activa), se muestran igualmente como pestañas para no dejar la página
   // sin ningún selector visible.
-  const now = new Date();
-  const activeCompetitions = competitions.filter((c) => c.endDate >= now);
-  const archivedCompetitions = competitions.filter((c) => c.endDate < now);
-  const competitionTabs = activeCompetitions.length > 0 ? activeCompetitions : competitions;
-  const archivedForSelect = activeCompetitions.length > 0 ? archivedCompetitions : [];
 
   // Datos para el acordeón de Draft Status (ver DraftStatusAccordion.tsx):
   // todo ya traducido/calculado aquí en el servidor, el componente cliente
@@ -324,28 +318,12 @@ export default async function FantasyHubPage({
         {/* Selector de Competición: activas como pestañas, terminadas en un
             desplegable aparte (ver comentario junto a `archivedCompetitions`
             más arriba). */}
-        <div className="flex flex-wrap items-center gap-2">
-          {competitionTabs.map((c) => (
-            <Link
-              key={c.id}
-              href={`/fantasy?competition=${c.id}`}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
-                c.id === activeCompetition.id
-                  ? "bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-900/20"
-                  : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
-              }`}
-            >
-              {c.name}
-            </Link>
-          ))}
-          {archivedForSelect.length > 0 && (
-            <ArchivedCompetitionSelect
-              competitions={archivedForSelect}
-              selectedId={archivedForSelect.some((c) => c.id === activeCompetition.id) ? activeCompetition.id : null}
-              placeholder={t.archivedCompetitionsPlaceholder}
-            />
-          )}
-        </div>
+        <SeasonCompetitionPicker
+          competitions={competitions}
+          activeId={activeCompetition.id}
+          hrefPrefix="/fantasy?competition="
+          seasonLabel={locale === "en" ? "Season" : "Temporada"}
+        />
 
         {/* Tarjetas de resumen: tu puesto global de esta competición y tu
             puesto en cada liga privada — mismo componente que usa

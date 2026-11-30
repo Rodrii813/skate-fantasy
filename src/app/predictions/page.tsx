@@ -1,3 +1,5 @@
+import SeasonCompetitionPicker from "@/app/_components/SeasonCompetitionPicker";
+import { pickDefaultCompetition } from "@/lib/seasons";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -76,7 +78,7 @@ export default async function PredictionsPage({
   const activeCompetition =
     competitionsWithEvents.find((c) => c.id === searchParams.competition) ||
     competitionsWithEvents.find((c) => c.events.some((e) => e.id === searchParams.event)) ||
-    competitionsWithEvents[0];
+    (competitionsWithEvents.length > 0 ? pickDefaultCompetition(competitionsWithEvents) : undefined);
 
   // Evento activo: el indicado por la URL si pertenece a la competición
   // elegida, si no el primero de esa competición.
@@ -285,21 +287,12 @@ export default async function PredictionsPage({
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   {t.selectCompetition}
                 </label>
-                <div className="flex flex-wrap gap-2">
-                  {competitionsWithEvents.map((c) => (
-                    <Link
-                      key={c.id}
-                      href={`/predictions?competition=${c.id}`}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
-                        c.id === activeCompetition?.id
-                          ? "bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-900/20"
-                          : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
-                      }`}
-                    >
-                      {c.name}
-                    </Link>
-                  ))}
-                </div>
+                <SeasonCompetitionPicker
+                  competitions={competitionsWithEvents}
+                  activeId={activeCompetition?.id}
+                  hrefPrefix="/predictions?competition="
+                  seasonLabel={locale === "en" ? "Season" : "Temporada"}
+                />
               </div>
             )}
 

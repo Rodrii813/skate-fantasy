@@ -11,7 +11,8 @@ import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { translateCategoryName, translateDisciplineName } from "@/lib/i18n/categoryTranslations";
 import RankSummaryCards from "../RankSummaryCards";
-import ArchivedCompetitionSelect from "../ArchivedCompetitionSelect";
+import SeasonCompetitionPicker from "@/app/_components/SeasonCompetitionPicker";
+import { pickDefaultCompetition } from "@/lib/seasons";
 import { getMyLeagueRanks } from "../rankSummary";
 import LiveRefresh from "../LiveRefresh";
 import ProgramScoresAccordion, { type ProgramScoresColumn } from "./ProgramScoresAccordion";
@@ -70,15 +71,8 @@ export default async function FantasyLeaderboardPage({
     );
   }
 
-  const selectedCompetitionId = searchParams.competition || competitions[0].id;
-  const activeCompetition =
-    competitions.find((c) => c.id === selectedCompetitionId) || competitions[0];
+  const activeCompetition = pickDefaultCompetition(competitions, searchParams.competition);
 
-  const now = new Date();
-  const activeCompetitions = competitions.filter((c) => c.endDate >= now);
-  const archivedCompetitions = competitions.filter((c) => c.endDate < now);
-  const competitionTabs = activeCompetitions.length > 0 ? activeCompetitions : competitions;
-  const archivedForSelect = activeCompetitions.length > 0 ? archivedCompetitions : [];
 
   // Tarjetas de resumen (puesto global + puesto por liga) y el desglose por
   // prueba (Program Scores) son consultas independientes entre sí — se
@@ -206,28 +200,12 @@ export default async function FantasyLeaderboardPage({
         </div>
 
         {/* Selector de Competición: mismo patrón que el Fantasy Hub. */}
-        <div className="flex flex-wrap items-center gap-2">
-          {competitionTabs.map((c) => (
-            <Link
-              key={c.id}
-              href={`/fantasy/leaderboard?competition=${c.id}`}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
-                c.id === activeCompetition.id
-                  ? "bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-900/20"
-                  : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
-              }`}
-            >
-              {c.name}
-            </Link>
-          ))}
-          {archivedForSelect.length > 0 && (
-            <ArchivedCompetitionSelect
-              competitions={archivedForSelect}
-              selectedId={archivedForSelect.some((c) => c.id === activeCompetition.id) ? activeCompetition.id : null}
-              placeholder={tf.archivedCompetitionsPlaceholder}
-            />
-          )}
-        </div>
+        <SeasonCompetitionPicker
+          competitions={competitions}
+          activeId={activeCompetition.id}
+          hrefPrefix="/fantasy/leaderboard?competition="
+          seasonLabel={locale === "en" ? "Season" : "Temporada"}
+        />
 
         <RankSummaryCards
           globalLabel={t.globalCardLabel}
