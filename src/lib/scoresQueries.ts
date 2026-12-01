@@ -3,12 +3,12 @@ import { normalizeName } from "@/lib/normalizeName";
 
 export const originOf = (e: { country?: string | null; club?: string | null }) => e.country || e.club || "";
 
-export async function getSeasons(): Promise<string[]> {
+async function _getSeasons(): Promise<string[]> {
   const rows = await db.competition.findMany({ select: { season: true }, distinct: ["season"] });
   return rows.map((r: { season: string }) => r.season).sort((a: string, b: string) => b.localeCompare(a, undefined, { numeric: true }));
 }
 
-export async function getCompetitionsBySeason(season: string) {
+async function _getCompetitionsBySeason(season: string) {
   const comps = await db.competition.findMany({
     where: { season },
     orderBy: [{ startDate: "desc" }, { name: "asc" }],
@@ -17,7 +17,7 @@ export async function getCompetitionsBySeason(season: string) {
   return comps;
 }
 
-export async function searchPeople(q: string, country?: string) {
+async function _searchPeople(q: string, country?: string) {
   const norm = normalizeName(q || "");
   const where: Record<string, unknown> = {};
   if (norm) where.OR = [{ normName: { contains: norm } }, { aliases: { some: { alias: { contains: norm } } } }];
@@ -47,7 +47,7 @@ export function effectiveFinal<T extends { finalRank: number | null; points: num
   return entries.map((e, i) => (rank.has(i) ? { ...e, finalRank: rank.get(i) as number, points: Math.round((sums[i] as number) * 100) / 100 } : e));
 }
 
-export async function getCompetition(id: string) {
+async function _getCompetition(id: string) {
   const comp = await db.competition.findUnique({
     where: { id },
     include: {
@@ -73,7 +73,7 @@ export async function getCompetition(id: string) {
   return { ...comp, events } as typeof comp;
 }
 
-export async function getEvent(id: string) {
+async function _getEvent(id: string) {
   const event = await db.event.findUnique({
     where: { id },
     include: {
@@ -95,7 +95,7 @@ export async function getEvent(id: string) {
   return { ...event, entries };
 }
 
-export async function getSegment(id: string) {
+async function _getSegment(id: string) {
   const segment = await db.segment.findUnique({
     where: { id },
     include: {
@@ -116,7 +116,7 @@ const personInclude = {
   results: { include: { segment: true } },
 } as const;
 
-export async function getPerson(id: string) {
+async function _getPerson(id: string) {
   const person = await db.person.findUnique({ where: { id } });
   if (!person) return null;
   const [own, asPartner] = await Promise.all([
@@ -246,7 +246,7 @@ function levelOf(code: string): { family: string; level: string | null } {
   return { family: code, level: null };
 }
 
-export async function getElementStats(id: string, discipline?: string) {
+async function _getElementStats(id: string, discipline?: string) {
   const person = await db.person.findUnique({ where: { id } });
   if (!person) return null;
   // Cada modalidad (Free Skating, Solo Dance, Parejas…) se calcula por separado.
@@ -369,6 +369,26 @@ export interface PanelJudge {
 }
 
 import { judgeKey, buildJudgeCanon } from "@/lib/judgeScores";
+import { unstable_cache } from "next/cache";
+
+// Caché de datos (7 días): los resultados solo cambian cuando se importan actas, así que no hace falta
+// consultar la base de datos en cada visita. unstable_cache serializa a JSON; se revive las fechas.
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+function revive(v: any): any {
+  if (typeof v === "string" && ISO.test(v)) return new Date(v);
+  if (Array.isArray(v)) return v.map(revive);
+  if (v && typeof v === "object") {
+    const o: any = {};
+    for (const k in v) o[k] = revive(v[k]);
+    return o;
+  }
+  return v;
+}
+function cached<A extends any[], R>(name: string, fn: (...a: A) => Promise<R>): (...a: A) => Promise<R> {
+  const c = unstable_cache(async (...a: A) => fn(...a), ["scores", name], { revalidate: 604800, tags: ["scores"] });
+  return async (...a: A) => revive(await c(...a)) as R;
+}
+
 
 async function allPanels() {
   const all = await db.segment.findMany({
@@ -379,7 +399,7 @@ async function allPanels() {
   return { segs: segs as any[], canon: buildJudgeCanon(list) };
 }
 
-export async function getJudges() {
+async function _getJudges() {
   const { segs, canon } = await allPanels();
   const map = new Map<string, { key: string; names: Map<string, number>; country: string; segments: number; comps: Set<string> }>();
   for (const s of segs) {
@@ -405,7 +425,7 @@ export async function getJudges() {
 }
 
 // Segmentos en los que ha puntuado un juez (con resultados y panel).
-export async function getJudgeSegments(key: string) {
+async function _getJudgeSegments(key: string) {
   const { segs: panels, canon } = await allPanels();
   const target = canon.get(key) ?? key;
   const ids = panels
@@ -434,3 +454,14 @@ export async function getJudgeSegments(key: string) {
   const name = [...names.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]?.[0] ?? "";
   return { name, country: out[0]?.judge.country ?? "", items: out };
 }
+
+export const getSeasons = cached("getSeasons", _getSeasons);
+export const getCompetitionsBySeason = cached("getCompetitionsBySeason", _getCompetitionsBySeason);
+export const searchPeople = cached("searchPeople", _searchPeople);
+export const getCompetition = cached("getCompetition", _getCompetition);
+export const getEvent = cached("getEvent", _getEvent);
+export const getSegment = cached("getSegment", _getSegment);
+export const getPerson = cached("getPerson", _getPerson);
+export const getElementStats = cached("getElementStats", _getElementStats);
+export const getJudges = cached("getJudges", _getJudges);
+export const getJudgeSegments = cached("getJudgeSegments", _getJudgeSegments);
