@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const sg = (n: number, dec = 2) => (n > 0 ? "+" : "") + n.toFixed(dec);
 
-type Row = { r: any; jc: number; js: { tes: number; pcs: number; total: number }[] };
+type Row = { r: any; jc: number; js: { tes: number; pcs: number; total: number; exact: boolean }[] };
 
 function Table({
   title,
