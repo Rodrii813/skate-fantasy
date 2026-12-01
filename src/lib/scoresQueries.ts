@@ -135,6 +135,7 @@ async function _getPerson(id: string) {
         date: (e.event.competition.startDate ?? null) as Date | null,
         eventId: e.event.id as string,
         event: e.event.name as string,
+        category: (e.event.category ?? null) as string | null,
         discipline: (e.event.discipline ?? "Otros") as string,
         finalRank: e.finalRank as number | null,
         points: e.points as number | null,
@@ -463,7 +464,7 @@ export const searchPeople = cached("searchPeople", _searchPeople);
 export const getCompetition = cached("getCompetition", _getCompetition);
 export const getEvent = cached("getEvent", _getEvent);
 export const getSegment = cached("getSegment", _getSegment);
-export const getPerson = cached("getPerson", _getPerson);
+export const getPerson = cached("getPerson-v2", _getPerson);
 export const getElementStats = cached("getElementStats", _getElementStats);
 export const getJudges = cached("getJudges", _getJudges);
 export const getJudgeSegments = cached("getJudgeSegments", _getJudgeSegments);

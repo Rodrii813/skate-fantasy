@@ -38,7 +38,8 @@ function Table({
 }) {
   const ranks = judges.map((j) => rankDesc(rows.map((x) => x.js[j]?.[field] ?? -Infinity)));
   const trend = judges.map((j) => mean(rows.map((x) => (x.js[j]?.[field] ?? 0) - mean(x.js.map((s) => s[field])))));
-  const th = "w-14 px-1 py-1 text-center font-medium sm:w-16";
+  const th = "min-w-[3.1rem] px-1 py-1 text-center font-medium sm:w-16";
+  const sticky = "sticky left-0 z-10 bg-[#141a2e]";
   return (
     <section className="space-y-2">
       <h2 className="font-display text-lg font-bold text-white">{title}</h2>
@@ -46,7 +47,7 @@ function Table({
         <table className="w-full text-[11px] tabular-nums sm:text-xs">
           <thead>
             <tr className="text-ice-100/50">
-              <th className="px-2 py-1.5 text-left font-medium">Patinador</th>
+              <th className={`${sticky} px-2 py-1.5 text-left font-medium`}>Patinador</th>
               {judges.map((j) => {
                 const h = heads[j];
                 return (
@@ -66,11 +67,13 @@ function Table({
           <tbody>
             {rows.map((x, idx) => (
               <tr key={x.r.id} className="border-t border-white/5">
-                <td className="whitespace-nowrap px-2 py-1.5">
-                  <span className="mr-2 inline-block">
+                <td className={`${sticky} px-2 py-1.5`}>
+                  <div className="flex w-[8.5rem] items-center gap-1.5 sm:w-auto">
                     <RankBadge rank={x.r.rank} />
-                  </span>
-                  <SkaterLink person={x.r.entry.person} partner={x.r.entry.partner} />
+                    <span className="truncate sm:whitespace-nowrap sm:overflow-visible">
+                      <SkaterLink person={x.r.entry.person} partner={x.r.entry.partner} />
+                    </span>
+                  </div>
                 </td>
                 {judges.map((j) => (
                   <td key={j} className="px-1 py-1.5 text-center">
@@ -90,7 +93,7 @@ function Table({
           </tbody>
           <tfoot>
             <tr className="border-t border-white/10 text-ice-100/70">
-              <td className="px-2 py-1.5 text-left">Tendencia vs. panel</td>
+              <td className={`${sticky} px-2 py-1.5 text-left`}>Tendencia</td>
               {trend.map((t, j) => (
                 <td key={j} className={`px-1 py-1.5 text-center ${t < -0.05 ? "text-rose-400" : t > 0.05 ? "text-accent" : ""}`}>
                   {sg(t)}
@@ -135,7 +138,7 @@ export default async function TalliesPage({ params }: { params: { id: string } }
         ]}
       />
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white">
+        <h1 className="font-display text-2xl font-extrabold sm:text-3xl tracking-tight text-white">
           {ev.name} · {seg.name}
         </h1>
         <p className="mt-1 text-sm text-ice-100/60">Notas por juez</p>

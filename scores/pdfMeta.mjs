@@ -115,7 +115,7 @@ export function parseFinalResult(text) {
   let end = lines.findIndex((l, i) => i > start && (/\s-\s\d{2}\/\d{2}\/\d{4}$/.test(l) || /^RESULTS DETAILS/i.test(l)));
   if (end < 0) end = lines.findIndex((l, i) => i > start && /^WORLDSKATE/i.test(l));
   if (end < 0) end = lines.length;
-  const body = lines.slice(start + 1, end).filter((l) => !PAGE_NOISE.test(l));
+  const body = lines.slice(start + 1, end).filter((l) => !PAGE_NOISE.test(l) && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(l) && !/^\d{2}\/\d{2}\/\d{4}$/.test(l));
   const rows = [];
   let cur = null;
   const head = /^(\d{1,3}) (\d{1,3}|-) (\d{1,3}|-)(?=\S)(.*)$/;

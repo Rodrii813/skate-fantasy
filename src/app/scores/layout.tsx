@@ -7,10 +7,10 @@ export const metadata: Metadata = {
 
 export default function ScoresLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen text-ice-50 p-4 md:p-8">
+    <div className="min-h-screen text-ice-50 px-3 py-4 md:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-white/10 pb-4">
-          <Link href="/scores" className="font-display text-2xl font-extrabold tracking-tight text-white">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-white/10 pb-3 sm:gap-x-6 sm:pb-4">
+          <Link href="/scores" className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
             Rollart <span className="text-gold">Scores</span>
           </Link>
           <Link href="/scores/j" className="text-sm text-accent hover:underline">
@@ -22,7 +22,7 @@ export default function ScoresLayout({ children }: { children: React.ReactNode }
           <Link href="/scores/records" className="text-sm text-accent hover:underline">
             Récords
           </Link>
-          <form action="/scores" className="flex-1 min-w-[220px] max-w-md">
+          <form action="/scores" className="order-last w-full sm:order-none sm:w-auto sm:min-w-[220px] sm:max-w-md sm:flex-1">
             <input
               type="text"
               name="q"

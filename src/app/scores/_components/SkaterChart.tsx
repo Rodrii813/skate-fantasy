@@ -1,16 +1,22 @@
-// Gráfica de resultados de un patinador en el tiempo (como "Event Results in Intl
-// Competition" de SkatingScores): una línea por segmento y el total del evento, con el
-// puesto junto a cada punto. SVG puro; cada punto lleva su tooltip (<title>).
+"use client";
+// Gráfica de resultados de un patinador (estilo SkatingScores): una línea por segmento y el total,
+// puntos juntos (anchura fija por competición, se desliza en horizontal y arranca en lo más reciente),
+// puesto sobre cada punto con círculo de medalla, y una línea vertical con la categoría escrita en
+// vertical cuando el patinador cambia de categoría (Junior → Senior).
+import { useEffect, useRef, useState } from "react";
+
 type Entry = {
   entryId: string;
   competition: string;
   event: string;
+  category?: string | null;
   date: Date | null;
   finalRank: number | null;
   results: { total: number; rank: number | null; segment: string }[];
 };
 
 const COLORS = { total: "#f5c542", s1: "#60a5fa", s2: "#34d399" };
+const MEDAL: Record<number, string> = { 1: "#f5c542", 2: "#c0c7d1", 3: "#d4915a" };
 
 const niceStep = (range: number) => {
   const raw = range / 5;
@@ -19,26 +25,41 @@ const niceStep = (range: number) => {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * pow;
 };
 
-// Nombre más habitual del segmento i entre las participaciones ("Short Program", "Style Dance"...).
-export function segmentName(entries: { results: { segment: string }[] }[], i: number, fallback: string) {
-  const count = new Map<string, number>();
-  for (const e of entries) {
-    const n = e.results[i]?.segment;
-    if (n) count.set(n, (count.get(n) ?? 0) + 1);
-  }
-  const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
-  return top ? top[0] : fallback;
-}
+const catLabel = (c?: string | null) => {
+  const t = (c ?? "").toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ]/g, "");
+  if (!t) return "";
+  if (t.startsWith("JUV") || t.startsWith("JUNIOR")) return "JUNIOR";
+  if (t.startsWith("SEN")) return "SENIOR";
+  return t.slice(0, 8);
+};
 
-type Pt = { label: string; title: string; vals: Record<"total" | "s1" | "s2", { v: number; rank: number | null; seg: string } | null> };
 
-export default function SkaterChart({ entries }: { entries: Entry[] }) {
+type Pt = { label: string; title: string; cat: string; vals: Record<"total" | "s1" | "s2", { v: number; rank: number | null; seg: string } | null> };
+
+export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[]; name1: string; name2: string }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [avail, setAvail] = useState(0);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const measure = () => setAvail(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [entries.length, avail]);
+
   const pts: Pt[] = [...entries]
     .filter((e) => e.results.length)
-    .sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0))
+    .sort((a, b) => (a.date ? new Date(a.date).getTime() : 0) - (b.date ? new Date(b.date).getTime() : 0))
     .map((e) => ({
       label: e.competition,
       title: `${e.competition} · ${e.event}`,
+      cat: catLabel(e.category),
       vals: {
         s1: e.results[0] ? { v: e.results[0].total, rank: e.results[0].rank, seg: e.results[0].segment } : null,
         s2: e.results[1] ? { v: e.results[1].total, rank: e.results[1].rank, seg: e.results[1].segment } : null,
@@ -47,26 +68,36 @@ export default function SkaterChart({ entries }: { entries: Entry[] }) {
     }));
   if (pts.length < 2) return null;
 
-  const name1 = segmentName(entries, 0, "1º segmento");
-  const name2 = segmentName(entries, 1, "2º segmento");
-
-  // Una anchura mínima por punto: con muchas competiciones la gráfica se desplaza en horizontal.
-  const W = Math.max(760, pts.length * 70),
-    H = 470,
-    L = 44,
-    R = 24,
-    T = 22,
-    B = 190;
+  // Etiqueta más larga: reserva sitio a la izquierda y abajo para que ningún nombre se corte.
+  const longest = Math.max(...pts.map((p) => p.label.length));
+  const labelPx = longest * 5.4; // ancho aprox. de la etiqueta a 10px
+  const B = Math.min(190, Math.max(80, labelPx * 0.87 + 18)); // alto = largo·sen(60°)
+  const PAD = Math.max(30, labelPx * 0.5 + 8); // sobresale a la izquierda = largo·cos(60°)
+  const H = 250 + B;
+  const T = 26;
+  // Paso mínimo fijo (puntos juntos, se notan altibajos); si hay pocos puntos en PC, se reparte hasta 110px.
+  const fill = avail > 0 ? (avail - PAD - 30) / Math.max(pts.length - 1, 1) : 0;
+  const STEP = Math.min(110, Math.max(54, fill));
+  const W = PAD + 30 + (pts.length - 1) * STEP;
   const vals = pts.flatMap((p) => [p.vals.s1, p.vals.s2, p.vals.total]).filter(Boolean).map((o) => (o as { v: number }).v);
   const max = Math.max(...vals);
   const min = Math.min(...vals);
-  const step = niceStep(Math.max(max - min, 1) * 1.2);
-  const yMax = Math.ceil((max + step * 0.2) / step) * step;
-  const yMin = Math.max(0, Math.floor((min - step * 0.2) / step) * step); // el eje NO empieza en 0: se ven las diferencias
-  const x = (i: number) => L + (i * (W - L - R)) / (pts.length - 1);
+  const step = niceStep(Math.max(max - min, 1) * 1.15);
+  const yMax = Math.ceil((max + step * 0.35) / step) * step;
+  const yMin = Math.max(0, Math.floor((min - step * 0.35) / step) * step);
+  const x = (i: number) => PAD + i * STEP;
   const y = (v: number) => T + ((yMax - v) * (H - T - B)) / (yMax - yMin || 1);
   const ticks: number[] = [];
   for (let v = yMin; v <= yMax + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
+
+  // Grupos consecutivos por categoría
+  const groups: { cat: string; from: number; to: number }[] = [];
+  pts.forEach((p, i) => {
+    const g = groups[groups.length - 1];
+    if (g && g.cat === p.cat) g.to = i;
+    else groups.push({ cat: p.cat, from: i, to: i });
+  });
+  const multi = groups.length > 1;
 
   const series: { key: "total" | "s1" | "s2"; name: string; color: string }[] = [
     { key: "total", name: "Total", color: COLORS.total },
@@ -76,78 +107,132 @@ export default function SkaterChart({ entries }: { entries: Entry[] }) {
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-1">
-        <h2 className="font-display text-base font-bold text-white">Resultados por competición</h2>
-        <div className="flex gap-3 text-[11px] text-ice-100/70">
-          {series.map((s) => (
-            <span key={s.key} className="inline-flex items-center gap-1">
-              <span className="inline-block h-0.5 w-4 rounded" style={{ background: s.color }} />
-              {s.name}
-            </span>
-          ))}
-        </div>
+      <h2 className="px-1 font-display text-base font-bold text-white">Resultados por competición</h2>
+      <div className="mb-2 mt-1 flex flex-wrap gap-x-3 gap-y-1 px-1 text-[11px] text-ice-100/70">
+        {series.map((s) => (
+          <span key={s.key} className="inline-flex items-center gap-1">
+            <span className="inline-block h-0.5 w-4 rounded" style={{ background: s.color }} />
+            {s.name}
+          </span>
+        ))}
       </div>
-      <div className="overflow-x-auto">
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} style={{ minWidth: "100%", maxWidth: "none" }} role="img" aria-label="Evolución de las puntuaciones del patinador">
+      <div className="flex">
+        {/* Eje Y fijo (no se desliza) */}
+        <svg width={34} height={H} className="shrink-0">
           {ticks.map((t) => (
-            <g key={t}>
-              <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,0.08)" />
-              <text x={L - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="rgba(255,255,255,0.5)">
-                {t}
-              </text>
-            </g>
-          ))}
-          {pts.map((p, i) => (
-            <text
-              key={i}
-              transform={`translate(${x(i) + 4},${H - B + 12}) rotate(-50)`}
-              textAnchor="end"
-              fontSize="10"
-              fill="rgba(255,255,255,0.65)"
-            >
-              {p.label}
+            <text key={t} x={30} y={y(t) + 3} textAnchor="end" fontSize="10" fill="rgba(255,255,255,0.55)">
+              {t}
             </text>
           ))}
-          {series.map((s) => {
-            const segs: string[] = [];
-            let cur = "";
-            pts.forEach((p, i) => {
-              const o = p.vals[s.key];
-              if (!o) {
-                if (cur) segs.push(cur);
-                cur = "";
-              } else cur += `${cur ? "L" : "M"}${x(i).toFixed(1)},${y(o.v).toFixed(1)}`;
-            });
-            if (cur) segs.push(cur);
-            return (
-              <g key={s.key}>
-                {segs.map((d, k) => (
-                  <path key={k} d={d} fill="none" stroke={s.color} strokeWidth="1.8" strokeLinejoin="round" />
-                ))}
-                {pts.map((p, i) => {
-                  const o = p.vals[s.key];
-                  if (!o) return null;
-                  return (
-                    <g key={i}>
-                      <circle cx={x(i)} cy={y(o.v)} r="3.2" fill={s.color}>
-                        <title>{`${p.title}\n${s.key === "total" ? "Total" : o.seg}: ${o.v.toFixed(2)}${o.rank != null ? ` · puesto ${o.rank}` : ""}`}</title>
-                      </circle>
-                      {o.rank != null && (
-                        <text x={x(i)} y={y(o.v) - 7} textAnchor="middle" fontSize="9" fontWeight="700" fill={s.color}>
-                          {o.rank}
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-              </g>
-            );
-          })}
         </svg>
+        <div ref={scroller} className="overflow-x-auto">
+          <svg width={W} height={H} style={{ maxWidth: "none" }} role="img" aria-label="Evolución de las puntuaciones del patinador">
+            {multi &&
+              groups.map((g, k) =>
+                k % 2 === 1 ? (
+                  <rect
+                    key={k}
+                    x={k === 0 ? 0 : (x(g.from - 1) + x(g.from)) / 2}
+                    y={T - 8}
+                    width={(g.to === pts.length - 1 ? W : (x(g.to) + x(g.to + 1)) / 2) - (x(g.from - 1) + x(g.from)) / 2}
+                    height={H - B - T + 8}
+                    fill="rgba(255,255,255,0.04)"
+                  />
+                ) : null,
+              )}
+            {ticks.map((t) => (
+              <line key={t} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,0.08)" />
+            ))}
+            {pts.map((_, i) => (
+              <line key={i} x1={x(i)} x2={x(i)} y1={T - 8} y2={H - B} stroke="rgba(255,255,255,0.05)" />
+            ))}
+            {multi &&
+              groups.slice(1).map((g, k) => {
+                const xm = (x(g.from - 1) + x(g.from)) / 2;
+                const left = groups[k];
+                return (
+                  <g key={k}>
+                    <line x1={xm} x2={xm} y1={T - 8} y2={H - B} stroke="rgba(255,255,255,0.45)" strokeWidth="1.5" />
+                    {[left, g].map((gg, side) => {
+                      const letters = gg.cat.split("");
+                      const cx = side === 0 ? xm - 9 : xm + 9;
+                      return (
+                        <text key={side} fontSize="9" fontWeight="700" fill="rgba(255,255,255,0.4)" textAnchor="middle">
+                          {letters.map((ch, j) => (
+                            <tspan key={j} x={cx} y={T + 4 + j * 11}>
+                              {ch}
+                            </tspan>
+                          ))}
+                        </text>
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            {pts.map((p, i) => (
+              <text
+                key={i}
+                transform={`translate(${x(i) + 5},${H - B + 12}) rotate(-60)`}
+                textAnchor="end"
+                fontSize="10"
+                fill="rgba(255,255,255,0.7)"
+              >
+                {p.label}
+              </text>
+            ))}
+            {series.map((s) => {
+              const segs: string[] = [];
+              let cur = "";
+              pts.forEach((p, i) => {
+                const o = p.vals[s.key];
+                if (!o) {
+                  if (cur) segs.push(cur);
+                  cur = "";
+                } else cur += `${cur ? "L" : "M"}${x(i).toFixed(1)},${y(o.v).toFixed(1)}`;
+              });
+              if (cur) segs.push(cur);
+              return (
+                <g key={s.key}>
+                  {segs.map((d, k) => (
+                    <path key={k} d={d} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" />
+                  ))}
+                  {pts.map((p, i) => {
+                    const o = p.vals[s.key];
+                    if (!o) return null;
+                    const medal = o.rank != null ? MEDAL[o.rank] : undefined;
+                    return (
+                      <g key={i}>
+                        <circle cx={x(i)} cy={y(o.v)} r="4" fill={s.color}>
+                          <title>{`${p.title}\n${s.key === "total" ? "Total" : o.seg}: ${o.v.toFixed(2)}${o.rank != null ? ` · puesto ${o.rank}` : ""}`}</title>
+                        </circle>
+                        {o.rank != null && (
+                          <g>
+                            {medal && <circle cx={x(i)} cy={y(o.v) - 14} r="8" fill={medal} opacity="0.9" />}
+                            <text
+                              x={x(i)}
+                              y={y(o.v) - 11}
+                              textAnchor="middle"
+                              fontSize="10"
+                              fontWeight="700"
+                              fill={medal ? "#0b1020" : "rgba(255,255,255,0.8)"}
+                            >
+                              {o.rank}
+                            </text>
+                          </g>
+                        )}
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
       </div>
-      <p className="px-1 text-[10px] text-ice-100/40">
-        El número sobre cada punto es el puesto en ese segmento (y el puesto final en el total). El eje no empieza en 0 para que se vean las
-        diferencias. Las puntuaciones de categorías distintas (juvenil, sénior…) no son directamente comparables.
+      <p className="px-1 pt-2 text-[10px] text-ice-100/40">
+        Desliza para ver todas las competiciones. El círculo sobre cada punto es el puesto (oro, plata, bronce) en ese segmento y, en el total, el
+        puesto final. El eje no empieza en 0 para que se vean los altibajos.{" "}
+        {multi && "La línea vertical separa categorías distintas, cuyas notas no son directamente comparables."}
       </p>
     </div>
   );

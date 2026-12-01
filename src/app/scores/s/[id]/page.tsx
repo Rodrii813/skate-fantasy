@@ -40,7 +40,7 @@ export default async function SegmentProtocolPage({
         ]}
       />
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white">
+        <h1 className="font-display text-2xl font-extrabold sm:text-3xl tracking-tight text-white">
           {ev.name} · {seg.name}
         </h1>
         <div className="mt-2 flex flex-wrap gap-2 text-xs">

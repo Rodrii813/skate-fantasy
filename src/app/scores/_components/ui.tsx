@@ -13,8 +13,24 @@ export function RankBadge({ rank }: { rank: number | null | undefined }) {
       ? "bg-bronze text-white"
       : "bg-white/10 text-ice-100";
   return (
-    <span className={`inline-flex min-w-[1.6rem] justify-center rounded-md px-1.5 text-xs font-bold ${cls}`}>
+    <span className={`inline-flex min-w-[1.5rem] justify-center rounded-md px-1 text-[11px] font-bold leading-5 sm:px-1.5 sm:text-xs ${cls}`}>
       {rank}
+    </span>
+  );
+}
+
+const IOC: Record<string, string> = {ESP:"ES",ITA:"IT",FRA:"FR",GER:"DE",GBR:"GB",USA:"US",CAN:"CA",ARG:"AR",BRA:"BR",CHI:"CL",COL:"CO",MEX:"MX",URU:"UY",PAR:"PY",PER:"PE",VEN:"VE",ECU:"EC",BOL:"BO",POR:"PT",NED:"NL",BEL:"BE",SUI:"CH",AUT:"AT",CZE:"CZ",SVK:"SK",POL:"PL",HUN:"HU",ROU:"RO",BUL:"BG",GRE:"GR",TUR:"TR",UKR:"UA",RUS:"RU",BLR:"BY",LAT:"LV",LTU:"LT",EST:"EE",FIN:"FI",SWE:"SE",NOR:"NO",DEN:"DK",ISL:"IS",IRL:"IE",SLO:"SI",CRO:"HR",SRB:"RS",BIH:"BA",MKD:"MK",ALB:"AL",MDA:"MD",GEO:"GE",ARM:"AM",AZE:"AZ",KAZ:"KZ",UZB:"UZ",ISR:"IL",CYP:"CY",MLT:"MT",LUX:"LU",AND:"AD",MON:"MC",SMR:"SM",LIE:"LI",JPN:"JP",CHN:"CN",KOR:"KR",PRK:"KP",TPE:"TW",HKG:"HK",MAC:"MO",IND:"IN",PAK:"PK",THA:"TH",SGP:"SG",MAS:"MY",INA:"ID",PHI:"PH",VIE:"VN",AUS:"AU",NZL:"NZ",RSA:"ZA",EGY:"EG",MAR:"MA",TUN:"TN",ALG:"DZ",NAM:"NA",KEN:"KE",CRC:"CR",PAN:"PA",GUA:"GT",ESA:"SV",HON:"HN",NCA:"NI",DOM:"DO",PUR:"PR",CUB:"CU",JAM:"JM",TTO:"TT",BER:"BM",IRI:"IR",UAE:"AE",KSA:"SA",QAT:"QA",LBN:"LB",JOR:"JO",MNE:"ME",KOS:"XK"};
+const flagEmoji = (c: string) => String.fromCodePoint(...c.split("").map((ch) => 0x1f1a5 + ch.charCodeAt(0)));
+
+// Bandera (móvil) + código (PC). Si el texto no es un código de país, se muestra tal cual.
+export function Flag({ code, className = "" }: { code?: string | null; className?: string }) {
+  if (!code) return null;
+  const iso = /^[A-Z]{3}$/.test(code) ? IOC[code] : undefined;
+  if (!iso) return <span className={className}>{code}</span>;
+  return (
+    <span className={`whitespace-nowrap ${className}`} title={code}>
+      <span className="sm:hidden">{flagEmoji(iso)}</span>
+      <span className="hidden sm:inline">{code}</span>
     </span>
   );
 }

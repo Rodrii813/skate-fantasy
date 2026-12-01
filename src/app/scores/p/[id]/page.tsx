@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
 import { getPerson } from "@/lib/scoresQueries";
-import { Crumbs, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
-import SkaterChart, { segmentName } from "../../_components/SkaterChart";
+import { Crumbs, Flag, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
+import SkaterChart from "../../_components/SkaterChart";
+import { segmentName } from "../../_components/segmentName";
 import { ChartWall, isLoggedIn } from "../../_components/gate";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export default async function PersonPage({ params, searchParams }: { params: { i
     <div className="space-y-5">
       <Crumbs items={[{ href: "/scores", label: "Resultados" }, { label: person.name }]} />
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white">{person.name}</h1>
+        <h1 className="font-display text-2xl font-extrabold sm:text-3xl tracking-tight text-white">{person.name}</h1>
         <p className="mt-1 text-sm text-ice-100/60">
           {[person.country, `${entries.length} participación${entries.length === 1 ? "" : "es"}`].filter(Boolean).join(" · ")}
         </p>
@@ -87,60 +88,63 @@ export default async function PersonPage({ params, searchParams }: { params: { i
         ))}
       </div>
 
-      {(await isLoggedIn()) ? <SkaterChart entries={entries} /> : <ChartWall path={`/scores/p/${params.id}`} />}
+      {(await isLoggedIn()) ? <SkaterChart entries={entries} name1={name1} name2={name2} /> : <ChartWall path={`/scores/p/${params.id}`} />}
 
       {seasons.map((season) => (
         <div key={season} className="overflow-hidden rounded-2xl border border-white/10">
           <div className="bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ice-100/80">
             Temporada {season}
           </div>
-          <div className="overflow-x-auto bg-white/[0.03]">
-            <table className="w-full text-sm">
-              <tbody>
-                {entries
-                  .filter((e) => e.season === season)
-                  .map((e) => (
-                    <tr key={e.entryId} className="border-t border-white/5 first:border-0 align-top">
-                      <td className="px-3 py-2.5 w-24 text-xs text-ice-100/50 whitespace-nowrap">{fmtDate(e.date)}</td>
-                      <td className="px-2 py-2.5">
-                        <Link href={`/scores/c/${e.competitionId}`} className="font-semibold text-accent hover:underline">
-                          {e.competition}
-                        </Link>
-                        <div className="text-xs text-ice-100/60">
-                          <Link href={`/scores/e/${e.eventId}`} className="hover:underline">
-                            {e.event}
+          <div className="divide-y divide-white/5 bg-white/[0.03]">
+            {entries
+              .filter((e) => e.season === season)
+              .map((e) => (
+                <div key={e.entryId} className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-start sm:gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="shrink-0 text-[11px] text-ice-100/50">{fmtDate(e.date)}</span>
+                      <Link href={`/scores/c/${e.competitionId}`} className="text-sm font-semibold leading-snug text-accent hover:underline">
+                        {e.competition}
+                      </Link>
+                    </div>
+                    <div className="mt-0.5 text-xs text-ice-100/60">
+                      <Link href={`/scores/e/${e.eventId}`} className="hover:underline">
+                        {e.event}
+                      </Link>
+                      {e.partner && (
+                        <>
+                          {" · con "}
+                          <Link href={`/scores/p/${e.partner.id}`} className="text-accent hover:underline">
+                            {e.partner.name}
                           </Link>
-                          {e.partner && (
-                            <>
-                              {" · con "}
-                              <Link href={`/scores/p/${e.partner.id}`} className="text-accent hover:underline">
-                                {e.partner.name}
-                              </Link>
-                            </>
-                          )}
-                          {e.origin && <span className="text-ice-100/40"> · {e.origin}</span>}
-                        </div>
-                      </td>
-                      {e.results.map((r) => (
-                        <td key={r.id} className="px-2 py-2.5 text-right whitespace-nowrap">
-                          <Link href={`/scores/s/${r.segmentId}?entry=${e.entryId}`} className="block text-[10px] text-ice-100/50 hover:underline">
-                            {r.segment}
-                          </Link>
-                          <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            {f2(r.total)} <RankBadge rank={r.rank} />
-                          </span>
-                        </td>
-                      ))}
-                      <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                        <span className="block text-[10px] text-ice-100/50">Final</span>
-                        <span className="inline-flex items-center gap-1.5 tabular-nums">
-                          {e.results.length > 0 && f2(e.results.reduce((a, r) => a + r.total, 0))} <RankBadge rank={e.finalRank} />
+                        </>
+                      )}
+                      {e.origin && (
+                        <span className="text-ice-100/40">
+                          {" · "}
+                          <Flag code={e.origin} />
                         </span>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 gap-4 sm:gap-5">
+                    {e.results.map((r) => (
+                      <Link key={r.id} href={`/scores/s/${r.segmentId}?entry=${e.entryId}`} className="block text-left sm:text-right">
+                        <span className="block whitespace-nowrap text-[10px] text-ice-100/50">{r.segment}</span>
+                        <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-ice-50">
+                          {f2(r.total)} <RankBadge rank={r.rank} />
+                        </span>
+                      </Link>
+                    ))}
+                    <div className="text-left sm:text-right">
+                      <span className="block text-[10px] text-ice-100/50">Final</span>
+                      <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-ice-50">
+                        {e.results.length > 0 && f2(e.results.reduce((a, r) => a + r.total, 0))} <RankBadge rank={e.finalRank} />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
           </div>
         </div>
       ))}

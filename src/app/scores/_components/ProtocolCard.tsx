@@ -1,4 +1,4 @@
-import { RankBadge, SkaterLink, f2 } from "./ui";
+import { Flag, RankBadge, SkaterLink, f2 } from "./ui";
 
 // Protocolo detallado de un patinador en un segmento (formato SkaterDetailTable,
 // guardado en SegmentResult.detail): elementos con notas de cada juez y
@@ -13,7 +13,7 @@ export default function ProtocolCard({ result }: { result: any }) {
   const JHead = () => (
     <>
       {Array.from({ length: jc }, (_, i) => (
-        <th key={i} className="w-5 px-0 py-1 text-center font-medium sm:w-8 sm:px-0.5">
+        <th key={i} className="min-w-[1.6rem] px-0 py-1 text-center font-medium sm:min-w-[2.6rem] sm:px-0.5">
           J{i + 1}
         </th>
       ))}
@@ -22,12 +22,12 @@ export default function ProtocolCard({ result }: { result: any }) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-white/10 px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 bg-white/10 px-3 py-2.5 sm:gap-x-3 sm:px-4">
         <RankBadge rank={result.rank} />
         <span className="font-bold">
           <SkaterLink person={entry.person} partner={entry.partner} />
         </span>
-        <span className="text-xs text-ice-100/50">{entry.country || entry.club || ""}</span>
+        <Flag code={entry.country || entry.club || ""} className="text-xs text-ice-100/50" />
         <span className="ml-auto text-right">
           <span className="block text-lg font-extrabold leading-none text-gold tabular-nums">{f2(result.total)}</span>
           <span className="text-[10px] text-ice-100/60 tabular-nums">
@@ -75,7 +75,7 @@ export default function ProtocolCard({ result }: { result: any }) {
                   return (
                     <tr key={`${e.n}-${i}`} className={i === 0 ? "border-t border-white/10" : ""}>
                       <td className="px-0.5 py-1 sm:px-1 text-center text-ice-100/40">{i === 0 ? e.n : ""}</td>
-                      <td className="px-0.5 py-1 sm:px-1 text-left">
+                      <td className="sticky left-0 z-10 bg-[#141a2e] px-0.5 py-1 text-left sm:px-1">
                         <b className="text-ice-50">{r.code}</b>
                         {(r.marks || r.flags) && <span className="ml-1 text-ice-100/50">{r.marks}{r.flags}</span>}
                         <span className="ml-2 hidden text-ice-100/50 sm:inline">{r.name}</span>
@@ -96,38 +96,44 @@ export default function ProtocolCard({ result }: { result: any }) {
                 <td className="px-0.5 py-1 sm:px-1 text-right">{sg(d.qoeTotal)}</td>
                 <td className="px-0.5 py-1 sm:px-1 text-right font-bold">{f2(d.tes)}</td>
               </tr>
+            </tbody>
+          </table>
+          <table className="mt-3 w-full text-[10px] tabular-nums sm:text-xs">
+            <tbody>
               <tr className="border-t border-white/10 text-ice-100/50">
                 <th className="px-0.5 py-1 sm:px-1" />
-                <th className="px-0.5 py-1 sm:px-1 text-left font-medium">Componentes</th>
+                <th className="sticky left-0 z-10 bg-[#141a2e] px-1 py-1 text-left font-medium">Componentes</th>
                 <th className="px-0.5 py-1 sm:px-1 text-right font-medium">Factor</th>
-                <JHead />
-                <th />
+                {Array.from({ length: jc }, (_, i) => (
+                  <th key={i} className="min-w-[2.1rem] px-1 py-1 text-center font-medium sm:min-w-[2.6rem]">
+                    J{i + 1}
+                  </th>
+                ))}
                 <th className="px-0.5 py-1 sm:px-1 text-right font-medium">Pts</th>
               </tr>
               {(d.components || []).map((c: any, i: number) => (
                 <tr key={i}>
                   <td />
-                  <td className="px-0.5 py-1 sm:px-1 text-left">{c.name}</td>
+                  <td className="sticky left-0 z-10 max-w-[8.5rem] bg-[#141a2e] px-1 py-1 text-left leading-tight sm:max-w-none">{c.name}</td>
                   <td className="px-0.5 py-1 sm:px-1 text-right text-ice-100/50">×{c.factor}</td>
                   {Array.from({ length: jc }, (_, k) => (
-                    <td key={k} className="px-0 py-1 text-center sm:px-0.5">
+                    <td key={k} className="min-w-[2.1rem] px-1 py-1 text-center sm:min-w-[2.6rem]">
                       {c.judges?.[k] ?? ""}
                     </td>
                   ))}
-                  <td />
                   <td className="px-0.5 py-1 sm:px-1 text-right font-semibold">{f2(c.score)}</td>
                 </tr>
               ))}
               <tr className="border-t border-white/20 text-gold">
                 <td />
                 <td className="px-0.5 py-1 sm:px-1 text-left font-bold">PCS</td>
-                <td colSpan={jc + 2} />
+                <td colSpan={jc + 1} />
                 <td className="px-0.5 py-1 sm:px-1 text-right font-bold">{f2(d.pcs)}</td>
               </tr>
               <tr className="text-ice-100/60">
                 <td />
                 <td className="px-0.5 py-1 sm:px-1 text-left">Deducciones</td>
-                <td colSpan={jc + 2} />
+                <td colSpan={jc + 1} />
                 <td className="px-0.5 py-1 sm:px-1 text-right">{f2(d.ded)}</td>
               </tr>
             </tbody>
