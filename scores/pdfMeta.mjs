@@ -42,7 +42,19 @@ export function deriveEventInfo(eventName) {
   else if (/Quartet/i.test(n)) discipline = "Quartets";
   else if (/Show/i.test(n)) discipline = "Show";
   else if (/Precision/i.test(n)) discipline = "Precision";
-  return { gender, category: cat ? cat[1] : null, discipline };
+  return { gender, category: cat ? cat[1] : categoryFromName(n), discipline };
+}
+
+// Categorías que no están en la lista conocida (Espoir, Minis, Tots...): lo que queda del nombre de la
+// prueba al quitar modalidad y género.
+export function categoryFromName(name) {
+  const rest = name
+    .replace(/\b(Inline|Free Skating|Solo Dance|Couple Dance|Pair Dance|Dance Couple|Pairs|Quartets?|Show|Precision|Men|Male|Ladies|Women|Female|Free|Style|Dance|Skating|Group|Groups)\b/gi, " ")
+    .replace(/[-–_/]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (rest.length < 2 || rest.length > 30) return null;
+  return rest.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export function segmentOrder(name) {

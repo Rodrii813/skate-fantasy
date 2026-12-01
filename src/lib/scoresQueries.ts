@@ -466,3 +466,124 @@ export const getPerson = cached("getPerson", _getPerson);
 export const getElementStats = cached("getElementStats", _getElementStats);
 export const getJudges = cached("getJudges", _getJudges);
 export const getJudgeSegments = cached("getJudgeSegments", _getJudgeSegments);
+
+// ---------- Rankings (/scores/top) ----------
+export interface TopParams {
+  discs: string[];
+  genders: string[]; // "MEN" | "LADIES" | "NONE"
+  cats: string[]; // texto de categoría | "NONE"
+  circuits: string[];
+  countries: string[]; // códigos IOC
+  comp: string; // texto contenido en el nombre de la competición
+  skater: string; // texto contenido en el nombre del patinador/pareja
+  from: string;
+  to: string;
+  metric: "short" | "long" | "combined";
+  stat: "total" | "tes" | "pcs";
+  unique: boolean; // solo la mejor marca de cada patinador
+  limit: number;
+}
+
+async function _getTopOptions() {
+  const rows = await db.event.findMany({ select: { discipline: true, gender: true, category: true, competition: { select: { season: true, circuit: true } } } });
+  const uniq = (xs: (string | null)[]) => Array.from(new Set(xs.filter((x): x is string => !!x))).sort((a, b) => a.localeCompare(b));
+  const ent = await db.entry.findMany({ select: { country: true }, distinct: ["country"] });
+  return {
+    disciplines: uniq(rows.map((r: any) => r.discipline)),
+    categories: uniq(rows.map((r: any) => r.category)),
+    seasons: uniq(rows.map((r: any) => r.competition.season)),
+    circuits: uniq(rows.map((r: any) => r.competition.circuit)),
+    countries: uniq(ent.map((e: any) => e.country)),
+    hasNoGender: rows.some((r: any) => !r.gender),
+    hasNoCategory: rows.some((r: any) => !r.category),
+  };
+}
+
+function orNull(field: string, values: string[]) {
+  if (!values.length) return {};
+  const real = values.filter((v) => v !== "NONE");
+  const ors: any[] = [];
+  if (real.length) ors.push({ [field]: { in: real } });
+  if (values.includes("NONE")) ors.push({ [field]: null });
+  return { OR: ors };
+}
+
+async function _getTop(p: TopParams) {
+  const evWhere: any = {
+    competition: {
+      season: { gte: p.from, lte: p.to },
+      ...(p.circuits.length ? { circuit: { in: p.circuits } } : {}),
+      ...(p.comp ? { name: { contains: p.comp, mode: "insensitive" } } : {}),
+    },
+    ...(p.discs.length ? { discipline: { in: p.discs } } : {}),
+    AND: [orNull("gender", p.genders), orNull("category", p.cats)],
+  };
+  const sk = normalizeName(p.skater || "");
+  const entryWhere: any = {
+    ...(p.countries.length ? { country: { in: p.countries } } : {}),
+    ...(sk
+      ? { OR: [{ person: { normName: { contains: sk } } }, { partner: { normName: { contains: sk } } }] }
+      : {}),
+  };
+  const eventSel = {
+    select: {
+      id: true, name: true, discipline: true, gender: true, category: true,
+      competition: { select: { id: true, name: true, season: true } },
+    },
+  };
+  const entrySel = {
+    select: {
+      id: true, country: true, club: true,
+      person: { select: { id: true, name: true } },
+      partner: { select: { id: true, name: true } },
+    },
+  };
+  type Row = { value: number; entry: any; event: any; segment: string | null; segmentId: string | null; date: Date | null };
+  // Un patinador/pareja solo una vez (su mejor marca). La clave es la persona principal + pareja.
+  const dedupe = (rows: Row[]) => {
+    const seen = new Set<string>();
+    return rows.filter((r) => {
+      const k = `${r.entry.person.id}|${r.entry.partner?.id ?? ""}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  };
+  let rows: Row[];
+  if (p.metric === "combined") {
+    const entries = (await db.entry.findMany({
+      where: { event: evWhere, ...entryWhere },
+      select: { ...entrySel.select, eventId: true, points: true, event: eventSel, results: { select: { total: true } } },
+    })) as any[];
+    rows = entries
+      .map((e) => {
+        const sum = e.results.length ? e.results.reduce((a: number, r: any) => a + r.total, 0) : null;
+        return { value: (e.points ?? sum) as number, entry: e, event: e.event, segment: null, segmentId: null, date: null } as Row;
+      })
+      .filter((r) => r.value != null && r.value > 0)
+      .sort((a, b) => b.value - a.value);
+  } else {
+    const rs = (await db.segmentResult.findMany({
+      where: { segment: { order: p.metric === "short" ? 1 : 2, event: evWhere }, entry: entryWhere },
+      orderBy: { [p.stat]: "desc" },
+      ...(p.unique ? {} : { take: p.limit }),
+      select: {
+        total: true, tes: true, pcs: true,
+        entry: entrySel,
+        segment: { select: { id: true, name: true, date: true, event: eventSel } },
+      },
+    })) as any[];
+    rows = rs.map((r) => ({
+      value: r[p.stat] as number,
+      entry: r.entry,
+      event: r.segment.event,
+      segment: r.segment.name as string,
+      segmentId: r.segment.id as string,
+      date: r.segment.date as Date | null,
+    }));
+  }
+  return (p.unique ? dedupe(rows) : rows).slice(0, p.limit);
+}
+
+export const getTopOptions = cached("getTopOptions-v2", _getTopOptions);
+export const getTop = cached("getTop-v2", _getTop);
