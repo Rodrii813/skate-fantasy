@@ -23,6 +23,9 @@ model Competition {
   location  String?
   startDate DateTime?
   endDate   DateTime?
+  // Bloque en la portada: "World Skate", "Europa", "España", "Italia",
+  // "Regional"... (texto libre; sin valor sale en "Otras").
+  circuit   String?
   events    Event[]
 
   @@unique([season, name])

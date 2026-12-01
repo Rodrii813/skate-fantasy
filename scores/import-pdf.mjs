@@ -24,7 +24,7 @@ for (let i = 0; i < argv.length; i++) {
   else inputs.push(a.replace(/["\\\s]+$/, ""));
 }
 if (!inputs.length) {
-  console.error('Uso: import-pdf.mjs <carpeta-o-pdfs...> [--competition "Nombre"] [--season 2026] [--apply]');
+  console.error('Uso: import-pdf.mjs <carpeta-o-pdfs...> [--competition "Nombre"] [--season 2026] [--circuit "España"] [--apply]');
   console.error("Si pasas UNA carpeta, su nombre se usa como nombre de la competición.");
   process.exit(1);
 }
@@ -117,8 +117,8 @@ async function apply(parsed) {
       const season = String(opt.season);
       const comp = await db.competition.upsert({
         where: { season_name: { season, name: opt.competition } },
-        create: { name: opt.competition, season, location: header.location, startDate: header.date, endDate: header.date },
-        update: {},
+        create: { name: opt.competition, season, location: header.location, startDate: header.date, endDate: header.date, circuit: opt.circuit || null },
+        update: opt.circuit ? { circuit: opt.circuit } : {},
       });
       const upd = {};
       if (header.date && (!comp.startDate || header.date < comp.startDate)) upd.startDate = header.date;

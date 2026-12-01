@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { scoresConfigured } from "@/lib/scoresDb";
+import { getSegment } from "@/lib/scoresQueries";
+import { Crumbs, NotConfigured } from "../../_components/ui";
+import ProtocolCard from "../../_components/ProtocolCard";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  if (!scoresConfigured) return { title: "Protocolo" };
+  const s = await getSegment(params.id);
+  return { title: s ? `${s.event.name} · ${s.name}` : "Protocolo" };
+}
+
+export default async function SegmentProtocolPage({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams: { entry?: string };
+}) {
+  if (!scoresConfigured) return <NotConfigured />;
+  const seg = await getSegment(params.id);
+  if (!seg) notFound();
+  const ev = seg.event;
+  // ?entry=… → solo el protocolo de ese patinador (enlaces desde su perfil y los resultados finales).
+  const only = searchParams.entry ? seg.results.filter((r: any) => r.entry.id === searchParams.entry) : [];
+  const results = only.length ? only : seg.results;
+  const single = only.length === 1;
+
+  return (
+    <div className="space-y-5">
+      <Crumbs
+        items={[
+          { href: "/scores", label: "Resultados" },
+          { href: `/scores/c/${ev.competition.id}`, label: ev.competition.name },
+          { href: `/scores/e/${ev.id}`, label: ev.name },
+          { label: seg.name },
+        ]}
+      />
+      <div>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white">
+          {ev.name} · {seg.name}
+        </h1>
+        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+          <Link href={`/scores/e/${ev.id}`} className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40">
+            Resultados finales
+          </Link>
+          {ev.segments.map((s: any) => (
+            <Link
+              key={s.id}
+              href={`/scores/s/${s.id}`}
+              className={`rounded-lg border px-2.5 py-1 ${
+                s.id === seg.id ? "border-indigo-500 bg-indigo-600/20 text-indigo-200" : "border-white/15 text-accent hover:border-white/40"
+              }`}
+            >
+              {s.name}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {single && (
+        <p className="text-sm text-ice-100/60">
+          Protocolo de un patinador ·{" "}
+          <Link href={`/scores/s/${seg.id}`} className="text-accent hover:underline">
+            Ver los {seg.results.length} patinadores del segmento
+          </Link>
+        </p>
+      )}
+
+      <div className="grid gap-4">
+        {results.map((r: any) => (
+          <ProtocolCard key={r.id} result={r} />
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,139 @@
+import { RankBadge, SkaterLink, f2 } from "./ui";
+
+// Protocolo detallado de un patinador en un segmento (formato SkaterDetailTable,
+// guardado en SegmentResult.detail): elementos con notas de cada juez y
+// componentes. Solo sirve para MOSTRAR el desglose.
+const sg = (n: number | null | undefined) => (n == null ? "" : (n > 0 ? "+" : "") + n);
+const jcls = (j: number) => (j < 0 ? "text-rose-400" : j > 0 ? "text-accent" : "text-ice-100/40");
+
+export default function ProtocolCard({ result }: { result: any }) {
+  const d = result.detail as any;
+  const entry = result.entry;
+  const jc: number = d?.judgeCount || 0;
+  const JHead = () => (
+    <>
+      {Array.from({ length: jc }, (_, i) => (
+        <th key={i} className="w-5 px-0 py-1 text-center font-medium sm:w-8 sm:px-0.5">
+          J{i + 1}
+        </th>
+      ))}
+    </>
+  );
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-white/10 px-4 py-2.5">
+        <RankBadge rank={result.rank} />
+        <span className="font-bold">
+          <SkaterLink person={entry.person} partner={entry.partner} />
+        </span>
+        <span className="text-xs text-ice-100/50">{entry.country || entry.club || ""}</span>
+        <span className="ml-auto text-right">
+          <span className="block text-lg font-extrabold leading-none text-gold tabular-nums">{f2(result.total)}</span>
+          <span className="text-[10px] text-ice-100/60 tabular-nums">
+            TES {f2(result.tes)} · PCS {f2(result.pcs)} · DED {f2(result.ded)}
+          </span>
+        </span>
+      </div>
+
+      {!d || !Array.isArray(d.elements) ? (
+        <p className="p-4 text-xs text-ice-100/50">Sin detalle.</p>
+      ) : (
+        <div className="overflow-x-auto px-1 pb-3 sm:px-2">
+          <table className="mt-2 w-full text-[10px] tabular-nums sm:text-xs">
+            <thead>
+              <tr className="text-ice-100/50">
+                <th className="w-6 px-0.5 py-1 sm:px-1 text-center font-medium">#</th>
+                <th className="px-0.5 py-1 sm:px-1 text-left font-medium">Elemento</th>
+                <th className="px-0.5 py-1 sm:px-1 text-right font-medium">Base</th>
+                <JHead />
+                <th className="px-0.5 py-1 sm:px-1 text-right font-medium">QOE</th>
+                <th className="px-0.5 py-1 sm:px-1 text-right font-medium">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.elements.map((e: any) =>
+                e.rows.map((r: any, i: number) => {
+                  const n = e.rows.length;
+                  let js: React.ReactNode;
+                  if (r.judges?.length)
+                    js = r.judges.map((j: number, k: number) => (
+                      <td key={k} className={`px-0 py-1 text-center sm:px-0.5 ${jcls(j)}`}>
+                        {sg(j) || "0"}
+                      </td>
+                    ));
+                  else if (e.judges?.length)
+                    js =
+                      i === 0
+                        ? e.judges.map((j: number, k: number) => (
+                            <td key={k} rowSpan={n} className={`px-0 py-1 text-center sm:px-0.5 ${jcls(j)}`}>
+                              {sg(j) || "0"}
+                            </td>
+                          ))
+                        : null;
+                  else js = <td colSpan={jc} />;
+                  return (
+                    <tr key={`${e.n}-${i}`} className={i === 0 ? "border-t border-white/10" : ""}>
+                      <td className="px-0.5 py-1 sm:px-1 text-center text-ice-100/40">{i === 0 ? e.n : ""}</td>
+                      <td className="px-0.5 py-1 sm:px-1 text-left">
+                        <b className="text-ice-50">{r.code}</b>
+                        {(r.marks || r.flags) && <span className="ml-1 text-ice-100/50">{r.marks}{r.flags}</span>}
+                        <span className="ml-2 hidden text-ice-100/50 sm:inline">{r.name}</span>
+                      </td>
+                      <td className="px-0.5 py-1 sm:px-1 text-right">{f2(r.base)}</td>
+                      {js}
+                      <td className="px-0.5 py-1 sm:px-1 text-right">{sg(r.qoe)}</td>
+                      <td className="px-0.5 py-1 sm:px-1 text-right font-semibold">{f2(r.score)}</td>
+                    </tr>
+                  );
+                })
+              )}
+              <tr className="border-t border-white/20 text-gold">
+                <td />
+                <td className="px-0.5 py-1 sm:px-1 text-left font-bold">TES</td>
+                <td className="px-0.5 py-1 sm:px-1 text-right">{f2(d.baseTotal)}</td>
+                <td colSpan={jc} />
+                <td className="px-0.5 py-1 sm:px-1 text-right">{sg(d.qoeTotal)}</td>
+                <td className="px-0.5 py-1 sm:px-1 text-right font-bold">{f2(d.tes)}</td>
+              </tr>
+              <tr className="border-t border-white/10 text-ice-100/50">
+                <th className="px-0.5 py-1 sm:px-1" />
+                <th className="px-0.5 py-1 sm:px-1 text-left font-medium">Componentes</th>
+                <th className="px-0.5 py-1 sm:px-1 text-right font-medium">Factor</th>
+                <JHead />
+                <th />
+                <th className="px-0.5 py-1 sm:px-1 text-right font-medium">Pts</th>
+              </tr>
+              {(d.components || []).map((c: any, i: number) => (
+                <tr key={i}>
+                  <td />
+                  <td className="px-0.5 py-1 sm:px-1 text-left">{c.name}</td>
+                  <td className="px-0.5 py-1 sm:px-1 text-right text-ice-100/50">×{c.factor}</td>
+                  {Array.from({ length: jc }, (_, k) => (
+                    <td key={k} className="px-0 py-1 text-center sm:px-0.5">
+                      {c.judges?.[k] ?? ""}
+                    </td>
+                  ))}
+                  <td />
+                  <td className="px-0.5 py-1 sm:px-1 text-right font-semibold">{f2(c.score)}</td>
+                </tr>
+              ))}
+              <tr className="border-t border-white/20 text-gold">
+                <td />
+                <td className="px-0.5 py-1 sm:px-1 text-left font-bold">PCS</td>
+                <td colSpan={jc + 2} />
+                <td className="px-0.5 py-1 sm:px-1 text-right font-bold">{f2(d.pcs)}</td>
+              </tr>
+              <tr className="text-ice-100/60">
+                <td />
+                <td className="px-0.5 py-1 sm:px-1 text-left">Deducciones</td>
+                <td colSpan={jc + 2} />
+                <td className="px-0.5 py-1 sm:px-1 text-right">{f2(d.ded)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

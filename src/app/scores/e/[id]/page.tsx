@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { scoresConfigured } from "@/lib/scoresDb";
+import { getEvent, originOf } from "@/lib/scoresQueries";
+import { Crumbs, NotConfigured, RankBadge, SkaterLink, f2 } from "../../_components/ui";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  if (!scoresConfigured) return { title: "Resultados" };
+  const e = await getEvent(params.id);
+  return { title: e ? `${e.name} · ${e.competition.name}` : "Resultados" };
+}
+
+export default async function EventResultsPage({ params }: { params: { id: string } }) {
+  if (!scoresConfigured) return <NotConfigured />;
+  const ev = await getEvent(params.id);
+  if (!ev) notFound();
+
+  return (
+    <div className="space-y-5">
+      <Crumbs
+        items={[
+          { href: "/scores", label: "Resultados" },
+          { href: `/scores/c/${ev.competition.id}`, label: ev.competition.name },
+          { label: ev.name },
+        ]}
+      />
+      <div>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white">{ev.name}</h1>
+        <p className="text-sm text-ice-100/60 mt-1">Resultados finales · {ev.competition.name}</p>
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border border-white/10">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-white/10 text-left text-xs uppercase tracking-wider text-ice-100/70">
+              <th className="px-3 py-2.5 w-12">#</th>
+              <th className="px-2 py-2.5">Patinador</th>
+              <th className="px-2 py-2.5">Origen</th>
+              {ev.segments.map((s: any) => (
+                <th key={s.id} className="px-2 py-2.5 text-right">
+                  <Link href={`/scores/s/${s.id}`} className="text-accent hover:underline">
+                    {s.name}
+                  </Link>
+                </th>
+              ))}
+              <th className="px-3 py-2.5 text-right">Total</th>
+              <th className="px-3 py-2.5 text-right">Pts</th>
+            </tr>
+          </thead>
+          <tbody className="bg-white/[0.03]">
+            {ev.entries.map((e: any) => {
+              const total = e.results.reduce((s: number, r: any) => s + r.total, 0);
+              return (
+                <tr key={e.id} className="border-t border-white/5">
+                  <td className="px-3 py-2">
+                    <RankBadge rank={e.finalRank} />
+                  </td>
+                  <td className="px-2 py-2">
+                    <SkaterLink person={e.person} partner={e.partner} />
+                  </td>
+                  <td className="px-2 py-2 text-xs text-ice-100/50">{originOf(e)}</td>
+                  {ev.segments.map((s: any) => {
+                    const r = e.results.find((x: any) => x.segmentId === s.id);
+                    return (
+                      <td key={s.id} className="px-2 py-2 text-right tabular-nums">
+                        {r ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Link href={`/scores/s/${s.id}?entry=${e.id}`} className="text-ice-50 hover:text-accent hover:underline">
+                              {f2(r.total)}
+                            </Link>{" "}
+                            <RankBadge rank={r.rank} />
+                          </span>
+                        ) : (
+                          <span className="text-ice-100/30">–</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td className="px-3 py-2 text-right font-bold tabular-nums text-gold">{e.results.length ? f2(total) : "–"}</td>
+                  <td className="px-3 py-2 text-right text-xs tabular-nums text-ice-100/60">{e.points != null ? f2(e.points) : ""}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
