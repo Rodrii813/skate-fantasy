@@ -119,6 +119,7 @@ export default async function TalliesPage({ params }: { params: { id: string } }
   const panel = ((seg as any).judges ?? []) as PanelJudge[];
   const heads = judges.map((j) => panel.find((p) => p.n === j + 1));
   const referee = panel.find((p) => p.n === 0);
+  const allExact = rows.length > 0 && rows.every((x) => x.js.length > 0 && x.js.every((j) => j.exact));
 
   return (
     <div className="space-y-5">
@@ -186,13 +187,23 @@ export default async function TalliesPage({ params }: { params: { id: string } }
           )}
 
           <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-ice-100/60">
-            El acta solo publica la <b>nota</b> de cada juez (−3 a +3), no los puntos. El <b>PCS por juez es exacto</b> (nota × factor). La{" "}
-            <b>técnica y el total por juez son estimados</b>: cada nota se convierte en puntos con el valor que el panel dio a ese elemento. El
-            puesto (#) es el que ocuparía el patinador si solo contara ese juez.
+            El acta solo publica la <b>nota</b> de cada juez (−3 a +3). El <b>PCS por juez es exacto</b> (nota × factor).{" "}
+            {allExact ? (
+              <>
+                La <b>técnica y el total también son exactos</b>: cada nota se convierte en puntos con la tabla oficial de valores y el resultado
+                reproduce el QOE del acta.
+              </>
+            ) : (
+              <>
+                La <b>técnica y el total son estimados</b> en este segmento (no hay tabla de valores aplicable a todos sus elementos): cada nota se
+                convierte en puntos con el valor que el panel dio a ese elemento.
+              </>
+            )}{" "}
+            El puesto (#) es el que ocuparía el patinador si solo contara ese juez.
           </p>
 
-          <Table title="Total por juez (estimado)" field="total" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.total} />
-          <Table title="Técnica por juez (estimada)" field="tes" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.tes} />
+          <Table title={allExact ? "Total por juez" : "Total por juez (estimado)"} field="total" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.total} />
+          <Table title={allExact ? "Técnica por juez" : "Técnica por juez (estimada)"} field="tes" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.tes} />
           <Table
             title="Componentes por juez"
             field="pcs"

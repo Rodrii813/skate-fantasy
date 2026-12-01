@@ -587,3 +587,99 @@ async function _getTop(p: TopParams) {
 
 export const getTopOptions = cached("getTopOptions-v2", _getTopOptions);
 export const getTop = cached("getTop-v2", _getTop);
+
+// ---------- Récords de elementos (/scores/records) ----------
+export interface RecordParams {
+  discs: string[];
+  genders: string[];
+  cats: string[];
+  circuits: string[];
+  countries: string[];
+  comp: string;
+  skater: string;
+  from: string;
+  to: string;
+  group: string; // "all" | "Saltos" | "Piruetas" | "Pasos y secuencias" | "Elevaciones"
+  element: string; // texto contenido en el código (3Lz, 4T...)
+  unique: boolean;
+  limit: number;
+}
+
+async function _getRecords(p: RecordParams) {
+  const evWhere: any = {
+    competition: {
+      season: { gte: p.from, lte: p.to },
+      ...(p.circuits.length ? { circuit: { in: p.circuits } } : {}),
+      ...(p.comp ? { name: { contains: p.comp, mode: "insensitive" } } : {}),
+    },
+    ...(p.discs.length ? { discipline: { in: p.discs } } : {}),
+    AND: [orNull("gender", p.genders), orNull("category", p.cats)],
+  };
+  const sk = normalizeName(p.skater || "");
+  const entryWhere: any = {
+    ...(p.countries.length ? { country: { in: p.countries } } : {}),
+    ...(sk ? { OR: [{ person: { normName: { contains: sk } } }, { partner: { normName: { contains: sk } } }] } : {}),
+  };
+  const rs = (await db.segmentResult.findMany({
+    where: { segment: { event: evWhere }, entry: entryWhere },
+    select: {
+      detail: true,
+      entry: {
+        select: {
+          id: true, country: true, club: true,
+          person: { select: { id: true, name: true } },
+          partner: { select: { id: true, name: true } },
+        },
+      },
+      segment: {
+        select: {
+          id: true, name: true, date: true,
+          event: { select: { id: true, name: true, competition: { select: { id: true, name: true, season: true } } } },
+        },
+      },
+    },
+  })) as any[];
+
+  const needle = (p.element || "").trim().toLowerCase();
+  const all: { value: number; base: number; code: string; group: string; entry: any; segment: any }[] = [];
+  for (const r of rs) {
+    const els = r.detail?.elements;
+    if (!Array.isArray(els)) continue;
+    for (const e of els) {
+      const rows: any[] = e.rows || [];
+      if (!rows.length) continue;
+      const group = groupOf(String(e.type || ""));
+      if (p.group !== "all" && group !== p.group) continue;
+      const code = rows.map((x) => String(x.code) + String(x.marks || "")).join("+");
+      if (needle && !code.toLowerCase().includes(needle)) continue;
+      const value = rows.reduce((a, x) => a + (typeof x.score === "number" ? x.score : 0), 0);
+      const base = rows.reduce((a, x) => a + (typeof x.base === "number" ? x.base : 0), 0);
+      if (value <= 0) continue;
+      all.push({ value, base, code, group, entry: r.entry, segment: r.segment });
+    }
+  }
+  all.sort((a, b) => b.value - a.value);
+  let out = all;
+  if (p.unique) {
+    const seen = new Set<string>();
+    out = all.filter((x) => {
+      const k = `${x.entry.person.id}|${x.entry.partner?.id ?? ""}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+  return out.slice(0, p.limit).map((x) => ({
+    value: Math.round(x.value * 100) / 100,
+    base: Math.round(x.base * 100) / 100,
+    code: x.code,
+    group: x.group,
+    entry: x.entry,
+    segmentId: x.segment.id as string,
+    segmentName: x.segment.name as string,
+    date: x.segment.date as Date | null,
+    event: x.segment.event,
+  }));
+}
+
+export const getRecords = cached("getRecords-v1", _getRecords);

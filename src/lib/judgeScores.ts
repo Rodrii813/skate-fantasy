@@ -1,4 +1,8 @@
-// Estimación de la puntuación de cada juez a partir del detalle de un acta.
+// Puntuación de cada juez a partir del detalle de un acta.
+//
+// Con las tablas de valores (goeTables.ts) cada nota (−3..+3) se convierte EXACTAMENTE en puntos de GOE;
+// solo se acepta si la media recortada resultante coincide con el QOE que publica el acta (así se detectan
+// tablas que no aplican). Donde no hay tabla o no cuadra, se usa la estimación de abajo.
 //
 // El acta solo publica la NOTA de cada juez en cada elemento (−3..+3) y el QOE del
 // panel (media recortada: se descartan la nota más alta y la más baja con 5+ jueces).
@@ -8,10 +12,27 @@
 // (% de la base) de los demás elementos con ese signo. Por eso TES y Total son
 // ESTIMACIONES; el PCS por juez es exacto (nota × factor de cada componente).
 
+import { GOE_TABLES } from "@/lib/goeTables";
+
 export interface JudgeScore {
-  tes: number; // estimado
+  tes: number; // exacto si exact, si no estimado
   pcs: number; // exacto
-  total: number; // estimado
+  total: number; // exacto si exact, si no estimado
+  exact: boolean; // todos los elementos del segmento se han reconstruido con las tablas
+}
+
+const TABLE_ORDER = ["fs", "pairs", "precision", "quartets"];
+
+// Puntos de GOE de cada juez para una fila, o null si ninguna tabla reproduce el QOE del acta.
+function exactGoe(code: string, marks: number[], qoe: number | null): number[] | null {
+  if (qoe == null || !marks.length) return null;
+  for (const name of TABLE_ORDER) {
+    const t = GOE_TABLES[name]?.[code];
+    if (!t) continue;
+    const vals = marks.map((m) => (m > 0 ? t[0][3 - m] ?? 0 : m < 0 ? -(t[1][-m - 1] ?? 0) : 0));
+    if (Math.abs(trimmedMean(vals) - qoe) <= 0.011) return vals;
+  }
+  return null;
 }
 
 const median = (a: number[], dflt: number) => {
@@ -37,7 +58,7 @@ export function judgeScores(result: { tes: number; pcs: number; total: number; d
   if (!jc) return [];
 
   // Filas con notas: saltos/pasos/elevaciones traen las notas en la fila; las piruetas en la cabecera.
-  const items: { marks: number[]; q: number; base: number; s: number | null }[] = [];
+  const items: { marks: number[]; q: number; base: number; s: number | null; vals: number[] | null }[] = [];
   for (const e of d.elements ?? []) {
     for (const r of e.rows ?? []) {
       const marks: number[] = (r.judges?.length ? r.judges : e.judges) ?? [];
@@ -45,7 +66,8 @@ export function judgeScores(result: { tes: number; pcs: number; total: number; d
       const q = Number(r.qoe) || 0;
       const base = Number(r.base) || 0;
       const tm = trimmedMean(marks);
-      items.push({ marks, q, base, s: Math.abs(tm) > 1e-9 && q !== 0 ? q / tm : null });
+      const vals = exactGoe(String(r.code), marks.map(Number), r.qoe == null ? null : q);
+      items.push({ marks, q, base, s: Math.abs(tm) > 1e-9 && q !== 0 ? q / tm : null, vals });
     }
   }
   const ratio = (pos: boolean) =>
@@ -61,10 +83,16 @@ export function judgeScores(result: { tes: number; pcs: number; total: number; d
   const baseTotal = Number(d.baseTotal) || items.reduce((a, i) => a + i.base, 0);
   const dedSigned = result.total - result.tes - result.pcs; // ya con su signo
 
+  // Exacto si cada fila con notas se reconstruyó con tabla (o su nota media es 0 y no aporta nada).
+  const exact = items.every((i) => i.vals != null || i.marks.every((m) => !Number(m)));
   const out: JudgeScore[] = [];
   for (let j = 0; j < jc; j++) {
     let goe = 0;
     for (const i of items) {
+      if (i.vals) {
+        goe += i.vals[j] ?? 0;
+        continue;
+      }
       const m = Number(i.marks[j]) || 0;
       if (!m) continue;
       goe += i.s != null ? m * i.s : m * i.base * (m > 0 ? posR : negR);
@@ -72,7 +100,7 @@ export function judgeScores(result: { tes: number; pcs: number; total: number; d
     let pcs = 0;
     for (const c of d.components ?? []) pcs += (Number(c.judges?.[j]) || 0) * (Number(c.factor) || 1);
     const tes = baseTotal + goe;
-    out.push({ tes, pcs, total: tes + pcs + dedSigned });
+    out.push({ tes, pcs, total: tes + pcs + dedSigned, exact });
   }
   return out;
 }

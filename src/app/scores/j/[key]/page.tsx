@@ -58,7 +58,7 @@ export default async function JudgePage({ params }: { params: { key: string } })
           </span>
         </div>
         <p className="mt-2 text-[11px] text-ice-100/40">
-          Diferencia media por patinador frente a la media de los jueces del panel (negativo = más estricto). El PCS es exacto; técnica y total son estimados.
+          Diferencia media por patinador frente a la media de los jueces del panel (negativo = más estricto). El PCS es exacto; técnica y total son exactos cuando la tabla de valores reproduce el acta y estimados en el resto.
         </p>
       </div>
 

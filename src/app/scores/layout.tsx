@@ -21,6 +21,9 @@ export default function ScoresLayout({ children }: { children: React.ReactNode }
           <Link href="/scores/top" className="text-sm text-accent hover:underline">
             Rankings
           </Link>
+          <Link href="/scores/records" className="text-sm text-accent hover:underline">
+            Récords
+          </Link>
           <form action="/scores" className="flex-1 min-w-[220px] max-w-md">
             <input
               type="text"
