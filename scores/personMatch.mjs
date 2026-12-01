@@ -1,5 +1,8 @@
 import { normalizeName } from "../src/lib/normalizeName.ts";
 
+// Clave sin orden de palabras ni signos: "GARCIA-LOPEZ Juan" == "Juan Garcia Lopez".
+const tokenKey = (norm) => norm.replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).sort().join(" ");
+
 const accents = (s) => (s.match(/[^\x00-\x7F]/g) || []).length;
 
 // Encuentra (o crea) a la Persona de un resultado. Devuelve { person, how }
@@ -9,11 +12,39 @@ export async function resolvePerson(db, name, country) {
   const norm = normalizeName(name);
   const alias = await db.personAlias.findUnique({ where: { alias: norm } });
   let cands;
+  let viaSubset = false;
   if (alias) {
     const p = await db.person.findUnique({ where: { id: alias.personId } });
     cands = p ? [p] : [];
   } else {
     cands = await db.person.findMany({ where: { normName: norm } });
+    if (!cands.length) {
+      // Mismo nombre con otro orden de palabras / guiones / puntos.
+      if (!db.__tokenIdx) {
+        db.__tokenIdx = new Map();
+        for (const p of await db.person.findMany()) {
+          const k = tokenKey(p.normName);
+          db.__tokenIdx.set(k, [...(db.__tokenIdx.get(k) || []), p]);
+        }
+      }
+      cands = db.__tokenIdx.get(tokenKey(norm)) || [];
+    }
+    if (!cands.length && country) {
+      // "Madalena Costa" == "Madalena Rodrigues Costa": mismo país y las palabras de uno
+      // (mínimo 2) están todas en el otro. Solo si hay UNA persona candidata.
+      if (!db.__people) db.__people = await db.person.findMany();
+      const mine = tokenKey(norm).split(" ");
+      const hits = db.__people.filter((p) => {
+        if (p.country !== country) return false;
+        const theirs = tokenKey(p.normName).split(" ");
+        const [small, big] = mine.length <= theirs.length ? [mine, theirs] : [theirs, mine];
+        return small.length >= 2 && small.every((t) => big.includes(t));
+      });
+      if (hits.length === 1) {
+        cands = hits;
+        viaSubset = true;
+      }
+    }
   }
   let match = null;
   let how = "created";
@@ -33,11 +64,23 @@ export async function resolvePerson(db, name, country) {
   }
   if (!match) {
     const person = await db.person.create({ data: { name, normName: norm, country: country || null } });
+    if (db.__people) db.__people.push(person);
+    if (db.__tokenIdx) {
+      const k = tokenKey(norm);
+      db.__tokenIdx.set(k, [...(db.__tokenIdx.get(k) || []), person]);
+    }
     return { person, how };
   }
   const data = {};
   if (country && !match.country) data.country = country;
   if (accents(name) > accents(match.name)) data.name = name;
+  if (viaSubset) {
+    // Se queda el nombre más completo y se guarda la otra grafía como alias.
+    if (name.split(/\s+/).length > match.name.split(/\s+/).length) data.name = name;
+    try {
+      await db.personAlias.create({ data: { personId: match.id, alias: norm } });
+    } catch {}
+  }
   if (Object.keys(data).length) match = await db.person.update({ where: { id: match.id }, data });
   return { person: match, how };
 }

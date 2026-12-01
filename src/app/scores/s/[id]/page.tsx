@@ -47,6 +47,9 @@ export default async function SegmentProtocolPage({
           <Link href={`/scores/e/${ev.id}`} className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40">
             Resultados finales
           </Link>
+          <Link href={`/scores/s/${seg.id}/tallies`} className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40">
+            Notas por juez
+          </Link>
           {ev.segments.map((s: any) => (
             <Link
               key={s.id}

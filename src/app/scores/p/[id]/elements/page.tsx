@@ -102,9 +102,11 @@ const TITLES: Partial<Record<ElementGroup, string>> = {
   "Piruetas por posición": "Piruetas (por posición)",
 };
 
-export default async function ElementRatesPage({ params }: { params: { id: string } }) {
+export default async function ElementRatesPage({ params, searchParams }: { params: { id: string }; searchParams: { d?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
-  const data = await getElementStats(params.id);
+  const disc = searchParams.d || undefined;
+  const back = `/scores/p/${params.id}${disc ? `?d=${encodeURIComponent(disc)}` : ""}`;
+  const data = await getElementStats(params.id, disc);
   if (!data) notFound();
   const { person, stats } = data;
   const groups: ElementGroup[] = ["Saltos", "Saltos por tipo", "Piruetas", "Piruetas por posición", "Pasos y secuencias", "Elevaciones", "Otros"];
@@ -115,17 +117,17 @@ export default async function ElementRatesPage({ params }: { params: { id: strin
       <Crumbs
         items={[
           { href: "/scores", label: "Resultados" },
-          { href: `/scores/p/${person.id}`, label: person.name },
+          { href: back, label: person.name },
           { label: "Element success rates" },
         ]}
       />
       <div>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-white">Element success rates</h1>
         <p className="mt-1 text-sm text-ice-100/60">
-          <Link href={`/scores/p/${person.id}`} className="text-accent hover:underline">
+          <Link href={back} className="text-accent hover:underline">
             {person.name}
           </Link>{" "}
-          · sobre todos sus resultados importados.
+          · {disc ? `modalidad ${disc}` : "sobre todos sus resultados importados"}.
         </p>
         <ul className="mt-2 max-w-3xl list-disc space-y-0.5 pl-4 text-xs text-ice-100/50">
           <li>“Sin error” = porcentaje de veces con QOE ≥ 0.</li>

@@ -46,12 +46,11 @@ export default async function EventResultsPage({ params }: { params: { id: strin
                 </th>
               ))}
               <th className="px-3 py-2.5 text-right">Total</th>
-              <th className="px-3 py-2.5 text-right">Pts</th>
             </tr>
           </thead>
           <tbody className="bg-white/[0.03]">
             {ev.entries.map((e: any) => {
-              const total = e.results.reduce((s: number, r: any) => s + r.total, 0);
+              const total = e.points ?? e.results.reduce((s: number, r: any) => s + r.total, 0); // total oficial del acta si lo trae
               return (
                 <tr key={e.id} className="border-t border-white/5">
                   <td className="px-3 py-2">
@@ -79,7 +78,6 @@ export default async function EventResultsPage({ params }: { params: { id: strin
                     );
                   })}
                   <td className="px-3 py-2 text-right font-bold tabular-nums text-gold">{e.results.length ? f2(total) : "–"}</td>
-                  <td className="px-3 py-2 text-right text-xs tabular-nums text-ice-100/60">{e.points != null ? f2(e.points) : ""}</td>
                 </tr>
               );
             })}

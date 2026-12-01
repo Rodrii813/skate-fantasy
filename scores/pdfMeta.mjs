@@ -22,9 +22,9 @@ export function parseHeader(text) {
   const evLine = head[di + 1];
   if (!evLine) return null;
   const cut = evLine.lastIndexOf(" - ");
-  if (cut < 0) return null;
-  const eventName = clean(evLine.slice(0, cut));
-  const segmentName = clean(evLine.slice(cut + 3));
+  // Pruebas de un solo segmento (p.ej. "Quartets Seniores") no llevan " - segmento".
+  const eventName = clean(cut < 0 ? evLine : evLine.slice(0, cut));
+  const segmentName = cut < 0 ? (/quartet/i.test(evLine) ? "Quartets" : "Final") : clean(evLine.slice(cut + 3));
   const titleHint = head[di + 2] ? clean(head[di + 2]) : null;
   return { location, date, eventName, segmentName, titleHint };
 }
@@ -39,7 +39,8 @@ export function deriveEventInfo(eventName) {
   else if (/Solo Dance/i.test(n)) discipline = "Solo Dance";
   else if (/Couple Dance|Pair Dance|Dance Couple/i.test(n)) discipline = "Couple Dance";
   else if (/Pairs/i.test(n)) discipline = "Pairs";
-  else if (/Show|Quartet/i.test(n)) discipline = "Show";
+  else if (/Quartet/i.test(n)) discipline = "Quartets";
+  else if (/Show/i.test(n)) discipline = "Show";
   else if (/Precision/i.test(n)) discipline = "Precision";
   return { gender, category: cat ? cat[1] : null, discipline };
 }
@@ -53,6 +54,9 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Tabla "RESULTS DETAILS": una fila por patinador con TES PCS DED Total +
 // (nación | club) + nombre + puesto. Se localiza cada nombre conocido (los de
 // las tablas de detalle) para separar bien nación/club, nombre y puesto.
+// Pies y cabeceras que se repiten al cambiar de página dentro de una tabla.
+const PAGE_NOISE = /^(WORLDSKATE|Verified|Pl\.\s|\d{1,2}:\d\d:\d\d\s*[AP]M$)/i;
+
 export function parseResultsTable(text, names) {
   const lines = text.split("\n").map((l) => l.trim());
   // Sin "RESULTS DETAILS" (acta PANEL + "Live Results" añadido) se usa todo el texto.
@@ -64,23 +68,26 @@ export function parseResultsTable(text, names) {
   const records = [];
   for (const l of body) {
     if (recStart.test(l)) records.push(l);
-    else if (records.length && l && !/^(WORLDSKATE|Verified)/i.test(l)) records[records.length - 1] += " " + l;
+    else if (records.length && l && !PAGE_NOISE.test(l)) records[records.length - 1] += " " + l;
   }
   const out = new Map();
   for (const rec of records) {
     const m = rec.match(/^\d+\.\d\d \d+\.\d\d -?\d+(?:\.\d+)? \d+\.\d\d\s*(.*)$/);
     if (!m) continue;
     const rest = clean(m[1]);
+    // Se prueban todos los nombres y se queda el más largo (un nombre puede ser prefijo de otro).
+    // Tras el nombre puede venir el título del programa (grupos, cuartetos, precisión) antes del puesto.
+    let best = null;
     for (const name of names) {
       // Parejas: en el acta el nombre va "A B" en dos líneas, en el detalle "A - B".
       const nm = clean(name).replace(/\s+-\s*/g, " ");
-      const r = rest.match(new RegExp("^(.*?)" + escapeRe(nm).replace(/ /g, "\\s+(?:-\\s*)?") + "\\s*(\\d+)\\s*R?$"));
-      if (r) {
-        const origin = clean(r[1]);
-        const isNation = /^[A-Z]{3}$/.test(origin);
-        out.set(name, { rank: Number(r[2]), country: isNation ? origin : null, club: origin && !isNation ? origin : null });
-        break;
-      }
+      const r = rest.match(new RegExp("^(.*?)" + escapeRe(nm).replace(/ /g, "\\s+(?:-\\s*)?") + "(?:\\s+.+?)?\\s*(?<!\\d)(\\d+)\\s*R?$"));
+      if (r && (!best || nm.length > best.len)) best = { name, len: nm.length, r };
+    }
+    if (best) {
+      const origin = clean(best.r[1]);
+      const isNation = /^[A-Z]{3}$/.test(origin);
+      out.set(best.name, { rank: Number(best.r[2]), country: isNation ? origin : null, club: origin && !isNation ? origin : null });
     }
   }
   return out;
@@ -91,9 +98,12 @@ export function parseFinalResult(text) {
   const lines = text.split("\n").map((l) => l.trim());
   const start = lines.findIndex((l) => /^FINAL RESULT$/i.test(l));
   if (start < 0) return [];
-  let end = lines.findIndex((l, i) => i > start && /^WORLDSKATE/i.test(l));
+  // La tabla puede seguir en otra página: termina en la cabecera "lugar - fecha" de la página de
+  // detalles (o en "RESULTS DETAILS"), no en el primer pie de página.
+  let end = lines.findIndex((l, i) => i > start && (/\s-\s\d{2}\/\d{2}\/\d{4}$/.test(l) || /^RESULTS DETAILS/i.test(l)));
+  if (end < 0) end = lines.findIndex((l, i) => i > start && /^WORLDSKATE/i.test(l));
   if (end < 0) end = lines.length;
-  const body = lines.slice(start + 1, end).filter((l) => !/^Pl\.\s/.test(l));
+  const body = lines.slice(start + 1, end).filter((l) => !PAGE_NOISE.test(l));
   const rows = [];
   let cur = null;
   const head = /^(\d{1,3}) (\d{1,3}|-) (\d{1,3}|-)(?=\S)(.*)$/;
@@ -123,7 +133,12 @@ export function nameKey(n) {
 // "A - B" -> ["A", "B"]; un nombre sin " - " es una sola persona.
 export function splitTeam(name) {
   const parts = name.split(/\s+-\s*/).map((x) => x.trim()).filter(Boolean);
-  return parts.length === 2 ? parts : [name.trim()];
+  if (parts.length === 2) return parts;
+  // Parejas escritas "NOMBRE APELLIDO-NOMBRE APELLIDO" (guion sin espacios): se separan solo si
+  // cada lado tiene al menos 2 palabras, para no romper nombres como "YING-FAN CHEN".
+  const hy = name.split("-").map((x) => x.trim()).filter(Boolean);
+  if (hy.length === 2 && hy.every((x) => x.split(/\s+/).length >= 2)) return hy;
+  return [name.trim()];
 }
 
 export { normalizeName };

@@ -55,6 +55,8 @@ model Segment {
   name     String // "Short Program", "Free Program", "Style Dance"...
   order    Int // 1 = primer segmento, 2 = segundo
   date     DateTime?
+  // Panel de jueces del acta: [{ n: 0=árbitro | 1..N, role, country, name }]
+  judges   Json?
   results  SegmentResult[]
 
   @@unique([eventId, name])

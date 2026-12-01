@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
 import { getPerson } from "@/lib/scoresQueries";
 import { Crumbs, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
+import SkaterChart, { segmentName } from "../../_components/SkaterChart";
 
 export const dynamic = "force-dynamic";
 
@@ -12,15 +13,27 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
   return { title: p ? p.person.name : "Patinador" };
 }
 
-export default async function PersonPage({ params }: { params: { id: string } }) {
+export default async function PersonPage({ params, searchParams }: { params: { id: string }; searchParams: { d?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
   const data = await getPerson(params.id);
   if (!data) notFound();
-  const { person, entries } = data;
+  const { person, entries: allEntries } = data;
+
+  // Quien compite en varias modalidades (Free Skating, Solo Dance…) tiene un perfil por modalidad:
+  // gráfica, récords y tablas no se mezclan.
+  const counts = new Map<string, number>();
+  for (const e of allEntries) counts.set(e.discipline, (counts.get(e.discipline) ?? 0) + 1);
+  const modalities = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const selected = searchParams.d && modalities.includes(searchParams.d) ? searchParams.d : modalities[0];
+  const entries = modalities.length > 1 ? allEntries.filter((e) => e.discipline === selected) : allEntries;
+  const dq = modalities.length > 1 ? `?d=${encodeURIComponent(selected)}` : "";
 
   const seasons = Array.from(new Set(entries.map((e) => e.season))).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-  const bestTotal = entries.flatMap((e) => e.results).reduce((m, r) => Math.max(m, r.total), 0);
-  const podiums = entries.filter((e) => e.finalRank != null && e.finalRank <= 3).length;
+  const best = (i: number) => entries.reduce((m, e) => Math.max(m, e.results[i]?.total ?? 0), 0);
+  const bestEvent = entries.reduce((m, e) => Math.max(m, e.results.reduce((acc, r) => acc + r.total, 0)), 0);
+  const name1 = segmentName(entries, 0, "1º segmento");
+  const name2 = segmentName(entries, 1, "2º segmento");
+  const medals = (n: number) => entries.filter((e) => e.finalRank === n).length;
 
   return (
     <div className="space-y-5">
@@ -32,7 +45,7 @@ export default async function PersonPage({ params }: { params: { id: string } })
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
           <Link
-            href={`/scores/p/${person.id}/elements`}
+            href={`/scores/p/${person.id}/elements${dq}`}
             className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40"
           >
             Element success rates
@@ -40,11 +53,31 @@ export default async function PersonPage({ params }: { params: { id: string } })
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 sm:max-w-md">
+      {modalities.length > 1 && (
+        <div className="flex flex-wrap gap-2 text-xs">
+          {modalities.map((m) => (
+            <Link
+              key={m}
+              href={`/scores/p/${person.id}?d=${encodeURIComponent(m)}`}
+              className={`rounded-lg border px-3 py-1.5 ${
+                m === selected ? "border-indigo-500 bg-indigo-600/20 text-indigo-200" : "border-white/15 text-accent hover:border-white/40"
+              }`}
+            >
+              {m} <span className="text-ice-100/40">({counts.get(m)})</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {[
           ["Competiciones", String(new Set(entries.map((e) => e.competitionId)).size)],
-          ["Podios", String(podiums)],
-          ["Mejor total", bestTotal ? f2(bestTotal) : "–"],
+          ["🥇 Oros", String(medals(1))],
+          ["🥈 Platas", String(medals(2))],
+          ["🥉 Bronces", String(medals(3))],
+          [`Mejor ${name1}`, best(0) ? f2(best(0)) : "–"],
+          [`Mejor ${name2}`, best(1) ? f2(best(1)) : "–"],
+          ["Mejor total", bestEvent ? f2(bestEvent) : "–"],
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-ice-100/50">{k}</div>
@@ -52,6 +85,8 @@ export default async function PersonPage({ params }: { params: { id: string } })
           </div>
         ))}
       </div>
+
+      <SkaterChart entries={entries} />
 
       {seasons.map((season) => (
         <div key={season} className="overflow-hidden rounded-2xl border border-white/10">
@@ -97,7 +132,9 @@ export default async function PersonPage({ params }: { params: { id: string } })
                       ))}
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">
                         <span className="block text-[10px] text-ice-100/50">Final</span>
-                        <RankBadge rank={e.finalRank} />
+                        <span className="inline-flex items-center gap-1.5 tabular-nums">
+                          {e.results.length > 0 && f2(e.results.reduce((a, r) => a + r.total, 0))} <RankBadge rank={e.finalRank} />
+                        </span>
                       </td>
                     </tr>
                   ))}

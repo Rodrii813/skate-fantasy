@@ -36,25 +36,41 @@ export async function searchPeople(q: string, country?: string) {
   }));
 }
 
+// Clasificación final "efectiva" de una prueba: la oficial del acta si existe; si ninguna participación
+// la tiene (actas de un solo segmento o sin "FINAL RESULT"), se calcula sumando los segmentos.
+export function effectiveFinal<T extends { finalRank: number | null; points: number | null; results: { total: number }[] }>(entries: T[]): T[] {
+  if (entries.some((e) => e.finalRank != null)) return entries;
+  const sums = entries.map((e) => (e.results.length ? e.results.reduce((a, r) => a + r.total, 0) : null));
+  const order = sums.map((v, i) => ({ v, i })).filter((x) => x.v != null).sort((a, b) => (b.v as number) - (a.v as number));
+  const rank = new Map<number, number>();
+  order.forEach((o, pos) => rank.set(o.i, pos > 0 && Math.abs((o.v as number) - (order[pos - 1].v as number)) < 1e-9 ? (rank.get(order[pos - 1].i) as number) : pos + 1));
+  return entries.map((e, i) => (rank.has(i) ? { ...e, finalRank: rank.get(i) as number, points: Math.round((sums[i] as number) * 100) / 100 } : e));
+}
+
 export async function getCompetition(id: string) {
-  return db.competition.findUnique({
+  const comp = await db.competition.findUnique({
     where: { id },
     include: {
       events: {
         orderBy: { name: "asc" },
         include: {
           segments: { orderBy: { order: "asc" }, select: { id: true, name: true, order: true } },
-          entries: {
-            where: { finalRank: { not: null } },
-            orderBy: { finalRank: "asc" },
-            take: 3,
-            include: { person: true, partner: true },
-          },
+          entries: { include: { person: true, partner: true, results: { select: { total: true } } } },
           _count: { select: { entries: true } },
         },
       },
     },
   });
+  if (!comp) return comp;
+  // Top 3 de cada prueba con la clasificación efectiva.
+  const events = (comp.events as any[]).map((ev) => {
+    const top = effectiveFinal(ev.entries as any[])
+      .filter((e: any) => e.finalRank != null)
+      .sort((a: any, b: any) => a.finalRank - b.finalRank)
+      .slice(0, 3);
+    return { ...ev, entries: top };
+  });
+  return { ...comp, events } as typeof comp;
 }
 
 export async function getEvent(id: string) {
@@ -70,7 +86,7 @@ export async function getEvent(id: string) {
   });
   if (!event) return null;
   const sumTotal = (e: any) => e.results.reduce((s: number, r: any) => s + r.total, 0);
-  const entries = [...event.entries].sort((a: any, b: any) => {
+  const entries = [...effectiveFinal(event.entries as any[])].sort((a: any, b: any) => {
     if (a.finalRank != null && b.finalRank != null) return a.finalRank - b.finalRank;
     if (a.finalRank != null) return -1;
     if (b.finalRank != null) return 1;
@@ -118,6 +134,7 @@ export async function getPerson(id: string) {
         date: (e.event.competition.startDate ?? null) as Date | null,
         eventId: e.event.id as string,
         event: e.event.name as string,
+        discipline: (e.event.discipline ?? "Otros") as string,
         finalRank: e.finalRank as number | null,
         points: e.points as number | null,
         origin: originOf(e),
@@ -137,6 +154,26 @@ export async function getPerson(id: string) {
       };
     })
     .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
+
+  // Participaciones sin clasificación oficial: se calcula con todos los participantes de esa prueba.
+  const pending = entries.filter((e) => e.finalRank == null).map((e) => e.eventId);
+  if (pending.length) {
+    const all = (await db.entry.findMany({
+      where: { eventId: { in: [...new Set(pending)] } },
+      select: { id: true, eventId: true, finalRank: true, points: true, results: { select: { total: true } } },
+    })) as any[];
+    const byEvent = new Map<string, any[]>();
+    for (const x of all) byEvent.set(x.eventId, [...(byEvent.get(x.eventId) ?? []), x]);
+    const eff = new Map<string, { finalRank: number | null; points: number | null }>();
+    for (const list of byEvent.values()) for (const x of effectiveFinal(list)) eff.set(x.id, { finalRank: x.finalRank, points: x.points });
+    for (const e of entries) {
+      const v = eff.get(e.entryId);
+      if (v && e.finalRank == null) {
+        e.finalRank = v.finalRank;
+        e.points = v.points;
+      }
+    }
+  }
   return { person, entries };
 }
 
@@ -209,11 +246,13 @@ function levelOf(code: string): { family: string; level: string | null } {
   return { family: code, level: null };
 }
 
-export async function getElementStats(id: string) {
+export async function getElementStats(id: string, discipline?: string) {
   const person = await db.person.findUnique({ where: { id } });
   if (!person) return null;
+  // Cada modalidad (Free Skating, Solo Dance, Parejas…) se calcula por separado.
+  const disc = discipline ? { event: { discipline: discipline === "Otros" ? null : discipline } } : {};
   const results = await db.segmentResult.findMany({
-    where: { entry: { OR: [{ personId: id }, { partnerId: id }] } },
+    where: { entry: { OR: [{ personId: id }, { partnerId: id }], ...disc } },
     select: { detail: true },
   });
   const map = new Map<string, ElementStat>();
@@ -319,4 +358,79 @@ export async function getElementStats(id: string) {
     (a, b) => (a.key === TOTAL_SPINS ? -1 : b.key === TOTAL_SPINS ? 1 : 0) || b.n - a.n || a.key.localeCompare(b.key)
   );
   return { person, stats };
+}
+
+// ── Jueces ────────────────────────────────────────────────────────────────
+export interface PanelJudge {
+  n: number;
+  role: string;
+  country: string;
+  name: string;
+}
+
+import { judgeKey, buildJudgeCanon } from "@/lib/judgeScores";
+
+async function allPanels() {
+  const all = await db.segment.findMany({
+    select: { id: true, judges: true, event: { select: { competitionId: true } } },
+  });
+  const segs = (all as any[]).filter((s) => Array.isArray(s.judges) && s.judges.length);
+  const list = (segs as any[]).flatMap((s) => ((s.judges ?? []) as PanelJudge[]).map((j) => ({ name: j.name, country: j.country })));
+  return { segs: segs as any[], canon: buildJudgeCanon(list) };
+}
+
+export async function getJudges() {
+  const { segs, canon } = await allPanels();
+  const map = new Map<string, { key: string; names: Map<string, number>; country: string; segments: number; comps: Set<string> }>();
+  for (const s of segs) {
+    for (const j of (s.judges ?? []) as PanelJudge[]) {
+      const slug = judgeKey(j.name);
+      const key = canon.get(slug) ?? slug;
+      const cur = map.get(key) ?? { key, names: new Map(), country: j.country, segments: 0, comps: new Set<string>() };
+      cur.names.set(j.name, (cur.names.get(j.name) ?? 0) + 1);
+      if (j.n > 0) cur.segments++;
+      cur.comps.add(s.event.competitionId);
+      map.set(key, cur);
+    }
+  }
+  return [...map.values()]
+    .map((j) => ({
+      key: j.key,
+      name: [...j.names.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0][0],
+      country: j.country,
+      segments: j.segments,
+      comps: j.comps.size,
+    }))
+    .sort((a, b) => b.segments - a.segments || a.name.localeCompare(b.name));
+}
+
+// Segmentos en los que ha puntuado un juez (con resultados y panel).
+export async function getJudgeSegments(key: string) {
+  const { segs: panels, canon } = await allPanels();
+  const target = canon.get(key) ?? key;
+  const ids = panels
+    .filter((s) => ((s.judges ?? []) as PanelJudge[]).some((x) => (canon.get(judgeKey(x.name)) ?? judgeKey(x.name)) === target))
+    .map((s) => s.id as string);
+  const segs = await db.segment.findMany({
+    where: { id: { in: ids } },
+    include: {
+      event: { include: { competition: true } },
+      results: { include: { entry: { include: { person: true, partner: true } } }, orderBy: [{ rank: "asc" }] },
+    },
+  });
+  const out: { seg: any; n: number; judge: PanelJudge }[] = [];
+  const names = new Map<string, number>();
+  for (const s of segs as any[]) {
+    const j = ((s.judges ?? []) as PanelJudge[]).find((x) => {
+      const slug = judgeKey(x.name);
+      return (canon.get(slug) ?? slug) === target;
+    });
+    if (j) {
+      out.push({ seg: s, n: j.n, judge: j });
+      names.set(j.name, (names.get(j.name) ?? 0) + 1);
+    }
+  }
+  out.sort((a, b) => (b.seg.event.competition.startDate?.getTime?.() ?? 0) - (a.seg.event.competition.startDate?.getTime?.() ?? 0));
+  const name = [...names.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0]?.[0] ?? "";
+  return { name, country: out[0]?.judge.country ?? "", items: out };
 }

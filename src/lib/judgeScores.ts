@@ -1,0 +1,145 @@
+// Estimación de la puntuación de cada juez a partir del detalle de un acta.
+//
+// El acta solo publica la NOTA de cada juez en cada elemento (−3..+3) y el QOE del
+// panel (media recortada: se descartan la nota más alta y la más baja con 5+ jueces).
+// Para pasar las notas a puntos se calcula, elemento a elemento, cuánto vale "un punto
+// de nota" (QOE del panel / media recortada de las notas) y se aplica a la nota de
+// cada juez. Si el elemento tiene QOE 0 y no se puede deducir, se usa el valor medio
+// (% de la base) de los demás elementos con ese signo. Por eso TES y Total son
+// ESTIMACIONES; el PCS por juez es exacto (nota × factor de cada componente).
+
+export interface JudgeScore {
+  tes: number; // estimado
+  pcs: number; // exacto
+  total: number; // estimado
+}
+
+const median = (a: number[], dflt: number) => {
+  if (!a.length) return dflt;
+  const s = [...a].sort((x, y) => x - y);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+export function trimmedMean(marks: number[]): number {
+  const v = marks.filter((x) => Number.isFinite(x));
+  if (!v.length) return 0;
+  if (v.length >= 5) {
+    const s = [...v].sort((a, b) => a - b).slice(1, -1);
+    return s.reduce((x, y) => x + y, 0) / s.length;
+  }
+  return v.reduce((x, y) => x + y, 0) / v.length;
+}
+
+export function judgeScores(result: { tes: number; pcs: number; total: number; detail: any }): JudgeScore[] {
+  const d = result.detail;
+  const jc: number = d?.judgeCount || 0;
+  if (!jc) return [];
+
+  // Filas con notas: saltos/pasos/elevaciones traen las notas en la fila; las piruetas en la cabecera.
+  const items: { marks: number[]; q: number; base: number; s: number | null }[] = [];
+  for (const e of d.elements ?? []) {
+    for (const r of e.rows ?? []) {
+      const marks: number[] = (r.judges?.length ? r.judges : e.judges) ?? [];
+      if (!marks.length) continue;
+      const q = Number(r.qoe) || 0;
+      const base = Number(r.base) || 0;
+      const tm = trimmedMean(marks);
+      items.push({ marks, q, base, s: Math.abs(tm) > 1e-9 && q !== 0 ? q / tm : null });
+    }
+  }
+  const ratio = (pos: boolean) =>
+    median(
+      items
+        .filter((i) => i.s != null && i.base > 0 && (pos ? trimmedMean(i.marks) > 0 : trimmedMean(i.marks) < 0))
+        .map((i) => (i.s as number) / i.base),
+      pos ? 0.1 : 0.08,
+    );
+  const posR = ratio(true);
+  const negR = ratio(false);
+
+  const baseTotal = Number(d.baseTotal) || items.reduce((a, i) => a + i.base, 0);
+  const dedSigned = result.total - result.tes - result.pcs; // ya con su signo
+
+  const out: JudgeScore[] = [];
+  for (let j = 0; j < jc; j++) {
+    let goe = 0;
+    for (const i of items) {
+      const m = Number(i.marks[j]) || 0;
+      if (!m) continue;
+      goe += i.s != null ? m * i.s : m * i.base * (m > 0 ? posR : negR);
+    }
+    let pcs = 0;
+    for (const c of d.components ?? []) pcs += (Number(c.judges?.[j]) || 0) * (Number(c.factor) || 1);
+    const tes = baseTotal + goe;
+    out.push({ tes, pcs, total: tes + pcs + dedSigned });
+  }
+  return out;
+}
+
+// Puesto de cada fila según un valor (mayor = mejor); empates comparten puesto.
+export function rankDesc(values: number[]): number[] {
+  const order = values.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
+  const rk: number[] = Array(values.length);
+  order.forEach((o, pos) => {
+    rk[o.i] = pos > 0 && Math.abs(o.v - order[pos - 1].v) < 1e-9 ? rk[order[pos - 1].i] : pos + 1;
+  });
+  return rk;
+}
+
+export const judgeKey = (name: string) =>
+  name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+function lev(a: string, b: string): number {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m || !n) return Math.max(m, n);
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+
+const toks = (slug: string) => slug.split("-").filter(Boolean);
+
+// Une las grafías de un mismo juez ("Bruno Aceña" / "Bruno Aseña", "Costa" / "Rodrigues Costa"):
+// mismo país y nombre casi igual (≤2 letras de diferencia) o nombre contenido en el otro.
+// Devuelve slug -> slug canónico (el más frecuente del grupo).
+export function buildJudgeCanon(list: { name: string; country: string }[]): Map<string, string> {
+  const info = new Map<string, { country: string; count: number }>();
+  for (const j of list) {
+    const k = judgeKey(j.name);
+    const cur = info.get(k) ?? { country: j.country, count: 0 };
+    cur.count++;
+    info.set(k, cur);
+  }
+  const keys = [...info.keys()];
+  const parent = new Map(keys.map((k) => [k, k]));
+  const find = (k: string): string => (parent.get(k) === k ? k : find(parent.get(k) as string));
+  for (let i = 0; i < keys.length; i++)
+    for (let j = i + 1; j < keys.length; j++) {
+      const a = keys[i], b = keys[j];
+      if (info.get(a)!.country !== info.get(b)!.country) continue;
+      const ta = toks(a), tb = toks(b);
+      const [small, big] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
+      const subset = small.length >= 2 && small.every((t) => big.includes(t));
+      const close = Math.min(a.length, b.length) >= 10 && lev(a, b) <= 2;
+      if (subset || close) parent.set(find(a), find(b));
+    }
+  const groups = new Map<string, string[]>();
+  for (const k of keys) groups.set(find(k), [...(groups.get(find(k)) ?? []), k]);
+  const canon = new Map<string, string>();
+  for (const members of groups.values()) {
+    const best = [...members].sort((x, y) => info.get(y)!.count - info.get(x)!.count || y.length - x.length)[0];
+    for (const m of members) canon.set(m, best);
+  }
+  return canon;
+}

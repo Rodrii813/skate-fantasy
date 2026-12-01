@@ -15,6 +15,9 @@ export default function ScoresLayout({ children }: { children: React.ReactNode }
           <Link href="/scores" className="font-display text-2xl font-extrabold tracking-tight text-white">
             Rollart <span className="text-gold">Scores</span>
           </Link>
+          <Link href="/scores/j" className="text-sm text-accent hover:underline">
+            Jueces
+          </Link>
           <form action="/scores" className="flex-1 min-w-[220px] max-w-md">
             <input
               type="text"

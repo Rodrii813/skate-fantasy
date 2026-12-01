@@ -11,6 +11,7 @@ import path from "node:path";
 import { extractText } from "unpdf";
 import { parseJudgesDetailTables } from "../src/lib/pdfJudgesDetailTable.ts";
 import { parseHeader, deriveEventInfo, segmentOrder, parseResultsTable, parseFinalResult, nameKey, splitTeam } from "./pdfMeta.mjs";
+import { isShowActa, parseShowActa } from "./pdfShow.mjs";
 import { resolvePerson } from "./personMatch.mjs";
 import { normalizeName } from "../src/lib/normalizeName.ts";
 
@@ -70,6 +71,12 @@ export async function readPdf(file) {
   const buf = new Uint8Array(fs.readFileSync(file));
   const { text } = await extractText(buf);
   let full = Array.isArray(text) ? text.join("\n") : text;
+  // Actas de SHOW (grupos): solo componentes por juez, sin elementos.
+  if (isShowActa(full)) {
+    const sh = parseShowActa(full);
+    if (!sh || !sh.details.length) throw new Error("No se han podido leer resultados detallados en " + path.basename(file));
+    return { file, ...sh, judges: parseJudgesPanel(full), noSplit: true };
+  }
   // Acta solo-PANEL: si hay un "Live Results" en la misma carpeta, se usa para puesto/nación.
   if (!/^RESULTS DETAILS/im.test(full)) {
     const dir = path.dirname(file);
@@ -85,13 +92,29 @@ export async function readPdf(file) {
   if (!details.length) throw new Error("No se han podido leer resultados detallados en " + path.basename(file));
   const table = parseResultsTable(full, details.map((d) => d.name));
   const final = parseFinalResult(full);
-  return { file, header, details, table, final };
+  const judges = parseJudgesPanel(full);
+  return { file, header, details, table, final, judges };
+}
+
+// Panel de jueces del acta ("Judge 1 POR NOMBRE APELLIDO"); sale repetido en cada página.
+export function parseJudgesPanel(full) {
+  const out = [];
+  const seen = new Set();
+  for (const m of full.matchAll(/^(Referee|Judge\s+(\d+))\s+([A-Z]{2,3})\s+([^\n]+)$/gm)) {
+    const name = m[4].replace(/(Event Manager|Technical Controller|Controller|Specialist|Assistant|Data Operator).*$/, "").replace(/[.\s]+$/, "").trim();
+    const n = m[2] ? Number(m[2]) : 0;
+    if (!name || seen.has(n)) continue;
+    seen.add(n);
+    out.push({ n, role: n ? "Judge" : "Referee", country: m[3], name });
+  }
+  return out.sort((a, b) => a.n - b.n);
 }
 
 function summarize(p) {
-  const { header, details, table, final } = p;
+  const { header, details, table, final, judges } = p;
   console.log(`\n== ${path.basename(p.file)}`);
   console.log(`   ${header.eventName} · ${header.segmentName} · ${header.location} · ${header.date?.toISOString().slice(0, 10)}`);
+  console.log(`   jueces: ${judges.filter((j) => j.n).map((j) => `J${j.n} ${j.country}`).join(", ") || "no encontrados"}`);
   console.log(`   título del acta: ${header.titleHint}`);
   console.log(`   patinadores con detalle: ${details.length} · con puesto/origen: ${table.size} · clasificación final: ${final.length}`);
   for (const d of details) {
@@ -112,7 +135,7 @@ async function apply(parsed) {
   };
   try {
     for (const p of parsed) {
-      const { header, details, table, final } = p;
+      const { header, details, table, final, judges } = p;
       const info = deriveEventInfo(header.eventName);
       const season = String(opt.season);
       const comp = await db.competition.upsert({
@@ -129,19 +152,33 @@ async function apply(parsed) {
       const event = await db.event.upsert({
         where: { competitionId_name: { competitionId: comp.id, name: header.eventName } },
         create: { competitionId: comp.id, name: header.eventName, ...info },
-        update: {},
+        update: info, // por si cambia la clasificación (modalidad, categoría, género)
       });
       const segment = await db.segment.upsert({
         where: { eventId_name: { eventId: event.id, name: header.segmentName } },
-        create: { eventId: event.id, name: header.segmentName, order: segmentOrder(header.segmentName), date: header.date },
-        update: { date: header.date },
+        create: { eventId: event.id, name: header.segmentName, order: segmentOrder(header.segmentName), date: header.date, judges: judges.length ? judges : undefined },
+        update: { date: header.date, ...(judges.length ? { judges } : {}) },
       });
       const finalByName = new Map(final.map((f) => [nameKey(f.name), f]));
 
       for (const d of details) {
         const t = table.get(d.name) || {};
         // Parejas: "A - B" son dos personas; la primera es la principal del Entry.
-        const [nameA, nameB] = splitTeam(d.name);
+        const noSplit = p.noSplit || ["Show", "Precision", "Quartets"].includes(info.discipline);
+        // Si el PDF parte el nombre de la pareja entre líneas (la pareja queda fuera del detalle),
+        // se busca en la clasificación final un nombre que empiece igual y se completa con él.
+        let f = finalByName.get(nameKey(d.name));
+        let fullName = d.name;
+        if (!f && !noSplit) {
+          const k = nameKey(d.name);
+          const cands = final.filter((x) => nameKey(x.name).startsWith(k + " "));
+          if (cands.length === 1) {
+            f = cands[0];
+            const rest = nameKey(f.name).slice(k.length).trim();
+            if (rest) fullName = d.name.trim() + " - " + rest.toUpperCase();
+          }
+        }
+        const [nameA, nameB] = noSplit ? [d.name.trim()] : splitTeam(fullName);
         const { person, how } = await resolvePerson(db, nameA, t.country || null);
         let partner = null;
         if (nameB) {
@@ -150,11 +187,12 @@ async function apply(parsed) {
           countPerson(r2.how, nameB);
         }
         countPerson(how, nameA);
-        const f = finalByName.get(nameKey(d.name));
         const entryData = {
           partnerId: partner ? partner.id : undefined,
           country: t.country || undefined,
           club: t.club || undefined,
+          // Solo la clasificación oficial del acta ("FINAL RESULT"). Si no hay, la web la calcula
+          // sumando los segmentos; así un acta de un solo segmento no pisa el total de la prueba.
           finalRank: f ? f.rank : undefined,
           points: f ? f.points : undefined,
         };
