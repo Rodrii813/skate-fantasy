@@ -650,7 +650,10 @@ async function _getRecords(p: RecordParams) {
     for (const e of els) {
       const rows: any[] = e.rows || [];
       if (!rows.length) continue;
-      const type = String(e.type || "").trim() || "Otros";
+      // El tipo del acta no es fiable (a veces una combinación sale como "Spin"): se decide por el nº de filas.
+      let type = String(e.type || "").trim() || "Otros";
+      if (/^(Combo)?Spin$/i.test(type)) type = rows.length > 1 ? "ComboSpin" : "Spin";
+      else if (/^(Combo)?Jump$/i.test(type)) type = rows.length > 1 ? "ComboJump" : "Jump";
       const group = groupOf(type);
       types.set(type, (types.get(type) ?? 0) + 1);
       if (p.group.startsWith("g:") && group !== p.group.slice(2)) continue;
@@ -689,4 +692,4 @@ async function _getRecords(p: RecordParams) {
   return { rows: rowsOut, types: Array.from(types, ([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n) };
 }
 
-export const getRecords = cached("getRecords-v3", _getRecords);
+export const getRecords = cached("getRecords-v4", _getRecords);
