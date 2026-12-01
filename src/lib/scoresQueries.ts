@@ -1,5 +1,6 @@
 import { scoresDb as db } from "@/lib/scoresDb";
 import { normalizeName } from "@/lib/normalizeName";
+import { cleanCode } from "@/lib/elementCode";
 
 export const originOf = (e: { country?: string | null; club?: string | null }) => e.country || e.club || "";
 
@@ -654,7 +655,7 @@ async function _getRecords(p: RecordParams) {
       types.set(type, (types.get(type) ?? 0) + 1);
       if (p.group.startsWith("g:") && group !== p.group.slice(2)) continue;
       if (p.group.startsWith("t:") && type !== p.group.slice(2)) continue;
-      const code = rows.map((x) => String(x.code) + String(x.marks || "")).join("+");
+      const code = rows.map((x) => cleanCode(String(x.code)) + String(x.marks || "")).join("+");
       if (needle && !code.toLowerCase().includes(needle)) continue;
       const value = rows.reduce((a, x) => a + (typeof x.score === "number" ? x.score : 0), 0);
       const base = rows.reduce((a, x) => a + (typeof x.base === "number" ? x.base : 0), 0);
@@ -688,4 +689,4 @@ async function _getRecords(p: RecordParams) {
   return { rows: rowsOut, types: Array.from(types, ([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n) };
 }
 
-export const getRecords = cached("getRecords-v2", _getRecords);
+export const getRecords = cached("getRecords-v3", _getRecords);

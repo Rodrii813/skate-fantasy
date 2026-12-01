@@ -13,6 +13,7 @@
 // ESTIMACIONES; el PCS por juez es exacto (nota × factor de cada componente).
 
 import { GOE_TABLES } from "@/lib/goeTables";
+import { codeCandidates } from "@/lib/elementCode";
 
 export interface JudgeScore {
   tes: number; // exacto si exact, si no estimado
@@ -27,18 +28,19 @@ const TABLE_ORDER = ["fs", "pairs", "precision", "quartets", "dance"];
 function exactGoe(code: string, marksStr: string, marks: number[], qoe: number | null): number[] | null {
   if (qoe == null || !marks.length) return null;
   // Elementos sin nivel / sin salto: no puntúan, las notas no cuentan.
-  if (/^(NL|No ?Level|NJ)/i.test(code) && Math.abs(qoe) <= 0.011) return marks.map(() => 0);
-  // Salto con <<< (degradado): puntúa como el salto de una vuelta menos (2A<<< = 1A).
-  let c = code;
-  if (marksStr.includes("<<<")) {
-    const m = c.match(/^(\d)(.+)$/);
-    if (m && Number(m[1]) > 1) c = `${Number(m[1]) - 1}${m[2]}`;
-  }
-  for (const name of TABLE_ORDER) {
-    const t = GOE_TABLES[name]?.[c];
-    if (!t) continue;
-    const vals = marks.map((m) => (m > 0 ? t[0][3 - m] ?? 0 : m < 0 ? -(t[1][-m - 1] ?? 0) : 0));
-    if (Math.abs(trimmedMean(vals) - qoe) <= 0.011) return vals;
+  if ((/NL|No ?Level/.test(code) || /^NJ/.test(code)) && Math.abs(qoe) <= 0.011) return marks.map(() => 0);
+  for (let c of codeCandidates(code)) {
+    // Salto con <<< (degradado): puntúa como el salto de una vuelta menos (2A<<< = 1A).
+    if (marksStr.includes("<<<")) {
+      const m = c.match(/^(\d)(.+)$/);
+      if (m && Number(m[1]) > 1) c = `${Number(m[1]) - 1}${m[2]}`;
+    }
+    for (const name of TABLE_ORDER) {
+      const t = GOE_TABLES[name]?.[c];
+      if (!t) continue;
+      const vals = marks.map((m) => (m > 0 ? t[0][3 - m] ?? 0 : m < 0 ? -(t[1][-m - 1] ?? 0) : 0));
+      if (Math.abs(trimmedMean(vals) - qoe) <= 0.011) return vals;
+    }
   }
   return null;
 }
