@@ -12,12 +12,21 @@ const one = (v: string | string[] | undefined) => arr(v)[0];
 
 const GENDER_LABEL: Record<string, string> = { MEN: "Hombres", LADIES: "Mujeres", NONE: "Parejas / mixto" };
 const GROUPS = [
-  { id: "Saltos", label: "Saltos" },
-  { id: "Piruetas", label: "Piruetas" },
-  { id: "Pasos y secuencias", label: "Pasos y secuencias" },
-  { id: "Elevaciones", label: "Elevaciones" },
   { id: "all", label: "Todos los elementos" },
+  { id: "g:Saltos", label: "Todos los saltos" },
+  { id: "g:Piruetas", label: "Todas las piruetas" },
+  { id: "g:Pasos y secuencias", label: "Pasos y secuencias" },
+  { id: "g:Elevaciones", label: "Elevaciones" },
 ];
+// Nombres legibles de los tipos que trae el acta; el resto se muestra tal cual.
+const TYPE_LABEL: Record<string, string> = {
+  Jump: "Saltos individuales",
+  ComboJump: "Combinaciones de saltos",
+  Spin: "Piruetas individuales",
+  ComboSpin: "Combinaciones de piruetas",
+  "Step Sequence": "Secuencias de pasos",
+};
+const typeLabel = (t: string) => TYPE_LABEL[t] ?? t;
 
 export default async function TopPage({ searchParams }: { searchParams: SP }) {
   if (!scoresConfigured) return <NotConfigured />;
@@ -41,18 +50,19 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
   let from = one(searchParams.from) && seasons.includes(one(searchParams.from)!) ? one(searchParams.from)! : lo;
   let to = one(searchParams.to) && seasons.includes(one(searchParams.to)!) ? one(searchParams.to)! : hi;
   if (from > to) [from, to] = [to, from];
-  const group = GROUPS.find((g) => g.id === one(searchParams.m))?.id ?? "Saltos";
+  const kind = one(searchParams.m) || "g:Saltos";
   const element = (one(searchParams.e) || "").trim();
   const limit = [25, 50, 100, 200].includes(Number(one(searchParams.n))) ? Number(one(searchParams.n)) : 50;
 
-  const rows = await getRecords({ discs, genders, cats, circuits, countries, comp, skater, from, to, group, element, unique, limit });
+  const { rows, types } = await getRecords({ discs, genders, cats, circuits, countries, comp, skater, from, to, group: kind, element, unique, limit });
+  const kindLabel = kind.startsWith("t:") ? typeLabel(kind.slice(2)) : GROUPS.find((g) => g.id === kind)?.label ?? "";
 
   const summary = [
     discs.length ? discs.join(", ") : "Todas las modalidades",
     genders.length ? genders.map((g) => GENDER_LABEL[g]).join(" + ") : "todos los géneros",
     cats.length ? cats.map((c) => (c === "NONE" ? "sin categoría" : c)).join(" + ") : "todas las categorías",
     from === to ? from : `${from}–${to}`,
-    GROUPS.find((g) => g.id === group)?.label,
+    kindLabel,
     ...(element ? [`“${element}”`] : []),
     ...(circuits.length ? [circuits.join(" + ")] : []),
     ...(countries.length ? [countries.join(", ")] : []),
@@ -161,8 +171,13 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
           </div>
           <div>
             <div className={label}>Tipo de elemento</div>
-            <select name="m" defaultValue={group} className={sel}>
-              {GROUPS.map((g) => <option key={g.id} value={g.id} className="bg-[#161b2e] text-white">{g.label}</option>)}
+            <select name="m" defaultValue={kind} className={sel}>
+              <optgroup label="Agrupados" className="bg-[#161b2e] text-white">
+                {GROUPS.map((g) => <option key={g.id} value={g.id} className="bg-[#161b2e] text-white">{g.label}</option>)}
+              </optgroup>
+              <optgroup label="Tipo exacto (según el acta)" className="bg-[#161b2e] text-white">
+                {types.map((t) => <option key={t.type} value={"t:" + t.type} className="bg-[#161b2e] text-white">{typeLabel(t.type)}</option>)}
+              </optgroup>
             </select>
           </div>
           <div>
@@ -207,7 +222,7 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
                   <td className="px-3 py-2.5"><RankBadge rank={i + 1} /></td>
                   <td className="px-3 py-2.5 font-semibold text-white">
                     {r.code}
-                    <div className="text-[11px] font-normal text-ice-100/40">{r.group}</div>
+                    <div className="text-[11px] font-normal text-ice-100/40">{typeLabel(r.type)}</div>
                   </td>
                   <td className="px-3 py-2.5">
                     <SkaterLink person={r.entry.person} partner={r.entry.partner} />

@@ -599,7 +599,7 @@ export interface RecordParams {
   skater: string;
   from: string;
   to: string;
-  group: string; // "all" | "Saltos" | "Piruetas" | "Pasos y secuencias" | "Elevaciones"
+  group: string; // "all" | "g:Saltos" | "g:Piruetas"... (grupo) | "t:ComboJump"... (tipo exacto del acta)
   element: string; // texto contenido en el código (3Lz, 4T...)
   unique: boolean;
   limit: number;
@@ -641,21 +641,25 @@ async function _getRecords(p: RecordParams) {
   })) as any[];
 
   const needle = (p.element || "").trim().toLowerCase();
-  const all: { value: number; base: number; code: string; group: string; entry: any; segment: any }[] = [];
+  const types = new Map<string, number>(); // tipos de elemento presentes (con el resto de filtros aplicados)
+  const all: { value: number; base: number; code: string; group: string; type: string; entry: any; segment: any }[] = [];
   for (const r of rs) {
     const els = r.detail?.elements;
     if (!Array.isArray(els)) continue;
     for (const e of els) {
       const rows: any[] = e.rows || [];
       if (!rows.length) continue;
-      const group = groupOf(String(e.type || ""));
-      if (p.group !== "all" && group !== p.group) continue;
+      const type = String(e.type || "").trim() || "Otros";
+      const group = groupOf(type);
+      types.set(type, (types.get(type) ?? 0) + 1);
+      if (p.group.startsWith("g:") && group !== p.group.slice(2)) continue;
+      if (p.group.startsWith("t:") && type !== p.group.slice(2)) continue;
       const code = rows.map((x) => String(x.code) + String(x.marks || "")).join("+");
       if (needle && !code.toLowerCase().includes(needle)) continue;
       const value = rows.reduce((a, x) => a + (typeof x.score === "number" ? x.score : 0), 0);
       const base = rows.reduce((a, x) => a + (typeof x.base === "number" ? x.base : 0), 0);
       if (value <= 0) continue;
-      all.push({ value, base, code, group, entry: r.entry, segment: r.segment });
+      all.push({ value, base, code, group, type, entry: r.entry, segment: r.segment });
     }
   }
   all.sort((a, b) => b.value - a.value);
@@ -669,17 +673,19 @@ async function _getRecords(p: RecordParams) {
       return true;
     });
   }
-  return out.slice(0, p.limit).map((x) => ({
+  const rowsOut = out.slice(0, p.limit).map((x) => ({
     value: Math.round(x.value * 100) / 100,
     base: Math.round(x.base * 100) / 100,
     code: x.code,
     group: x.group,
+    type: x.type,
     entry: x.entry,
     segmentId: x.segment.id as string,
     segmentName: x.segment.name as string,
     date: x.segment.date as Date | null,
     event: x.segment.event,
   }));
+  return { rows: rowsOut, types: Array.from(types, ([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n) };
 }
 
-export const getRecords = cached("getRecords-v1", _getRecords);
+export const getRecords = cached("getRecords-v2", _getRecords);
