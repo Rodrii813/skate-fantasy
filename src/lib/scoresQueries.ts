@@ -375,6 +375,7 @@ import { unstable_cache } from "next/cache";
 // consultar la base de datos en cada visita. unstable_cache serializa a JSON; se revive las fechas.
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 function revive(v: any): any {
+  if (v instanceof Date) return v; // en el primer cálculo (sin caché) llegan fechas reales
   if (typeof v === "string" && ISO.test(v)) return new Date(v);
   if (Array.isArray(v)) return v.map(revive);
   if (v && typeof v === "object") {
