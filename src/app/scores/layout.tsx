@@ -1,10 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-// Mientras se prueba, la sección no se indexa (quitar `robots` al lanzarla).
 export const metadata: Metadata = {
   title: { default: "Rollart Scores", template: "%s · Rollart Scores" },
-  robots: { index: false, follow: false },
 };
 
 export default function ScoresLayout({ children }: { children: React.ReactNode }) {

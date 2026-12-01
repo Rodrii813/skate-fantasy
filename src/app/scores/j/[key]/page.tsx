@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
+import { LoginWall, isLoggedIn } from "../../_components/gate";
 import { getJudgeSegments } from "@/lib/scoresQueries";
 import { judgeScores, rankDesc } from "@/lib/judgeScores";
 import { Crumbs, NotConfigured, RankBadge, SkaterLink, f2, fmtDate } from "../../_components/ui";
@@ -12,6 +13,7 @@ const sg = (n: number) => (n > 0 ? "+" : "") + n.toFixed(2);
 
 export default async function JudgePage({ params }: { params: { key: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
+  if (!(await isLoggedIn())) return <LoginWall what="el perfil del juez" path={`/scores/j/${params.key}`} />;
   const found = await getJudgeSegments(params.key);
   const list = found.items;
   if (!list.length) notFound();

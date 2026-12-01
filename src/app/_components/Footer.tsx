@@ -3,6 +3,7 @@ import Image from "next/image";
 import logoMark from "./logo-mark.png";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { getDictionary } from "@/lib/i18n/dictionary";
+import ShareFooterButton from "./ShareFooterButton";
 
 // Cuentas oficiales de Rollart Fantasy en redes — un único sitio donde
 // cambiarlas si algún día cambian de usuario, en vez de tenerlas repetidas
@@ -37,6 +38,12 @@ export default function Footer() {
             <Link href="/terminos" className="hover:text-ice-100/80">
               {t.terms}
             </Link>
+            <ShareFooterButton
+              label={dict.home.cardShareCta}
+              copiedLabel={dict.home.cardShareCopied}
+              shareTitle={dict.home.cardShareNativeTitle}
+              shareText={dict.home.cardShareNativeText}
+            />
           </nav>
           <div className="flex items-center gap-3 border-l border-white/10 pl-4">
             <a

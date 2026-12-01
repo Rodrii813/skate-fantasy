@@ -27,7 +27,7 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 // en tarjetas con más aire, y una animación de apertura/cierre con
 // max-height + opacity en vez de un simple if/render.
 
-type NavIcon = "trophy" | "calendar" | "fantasy" | "target" | "book" | "shield";
+type NavIcon = "trophy" | "calendar" | "fantasy" | "target" | "book" | "shield" | "chart";
 
 function NavGlyph({ icon, className }: { icon: NavIcon; className?: string }) {
   const common = {
@@ -76,6 +76,13 @@ function NavGlyph({ icon, className }: { icon: NavIcon; className?: string }) {
         <svg {...common}>
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z" />
           <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+        </svg>
+      );
+    case "chart":
+      return (
+        <svg {...common}>
+          <path d="M4 20h16" />
+          <path d="M7 20v-7M12 20V6M17 20v-10" />
         </svg>
       );
     case "shield":
@@ -196,6 +203,7 @@ export default function NavBar() {
   const items: { href: string; label: string; icon: NavIcon }[] = [
     { href: "/competitions", label: t.competitions, icon: "trophy" },
     { href: "/calendario", label: t.calendar, icon: "calendar" },
+    { href: "/scores", label: "Rollart Scores", icon: "chart" },
     { href: "/fantasy", label: t.fantasy, icon: "fantasy" },
     { href: "/predictions", label: t.predictions, icon: "target" },
     { href: "/fantasy/normas", label: t.rules, icon: "book" },
@@ -207,7 +215,7 @@ export default function NavBar() {
   const navLinks = (
     <>
       {items.map((item) => (
-        <Link key={item.href} href={item.href} className="hover:text-white" onClick={closeMenu}>
+        <Link key={item.href} href={item.href} className="whitespace-nowrap hover:text-white" onClick={closeMenu}>
           {item.label}
         </Link>
       ))}

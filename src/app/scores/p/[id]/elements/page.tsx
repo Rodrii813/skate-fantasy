@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
+import { LoginWall, isLoggedIn } from "../../../_components/gate";
 import { getElementStats, TOTAL_SPINS, type ElementGroup, type ElementStat } from "@/lib/scoresQueries";
 import { Crumbs, NotConfigured } from "../../../_components/ui";
 
@@ -104,6 +105,7 @@ const TITLES: Partial<Record<ElementGroup, string>> = {
 
 export default async function ElementRatesPage({ params, searchParams }: { params: { id: string }; searchParams: { d?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
+  if (!(await isLoggedIn())) return <LoginWall what="el detalle de elementos" path={`/scores/p/${params.id}/elements`} />;
   const disc = searchParams.d || undefined;
   const back = `/scores/p/${params.id}${disc ? `?d=${encodeURIComponent(disc)}` : ""}`;
   const data = await getElementStats(params.id, disc);

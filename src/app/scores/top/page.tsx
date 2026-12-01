@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { scoresConfigured } from "@/lib/scoresDb";
+import { LoginWall, isLoggedIn } from "../_components/gate";
 import { getTop, getTopOptions } from "@/lib/scoresQueries";
 import { NotConfigured, RankBadge, SkaterLink, f2, fmtDate } from "../_components/ui";
 
@@ -24,6 +25,7 @@ const STATS = [
 
 export default async function TopPage({ searchParams }: { searchParams: SP }) {
   if (!scoresConfigured) return <NotConfigured />;
+  if (!(await isLoggedIn())) return <LoginWall what="los rankings" path={"/scores/top"} />;
   const opt = await getTopOptions();
   const first = !Object.keys(searchParams).length;
 

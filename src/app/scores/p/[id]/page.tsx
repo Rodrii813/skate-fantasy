@@ -4,6 +4,7 @@ import { scoresConfigured } from "@/lib/scoresDb";
 import { getPerson } from "@/lib/scoresQueries";
 import { Crumbs, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
 import SkaterChart, { segmentName } from "../../_components/SkaterChart";
+import { ChartWall, isLoggedIn } from "../../_components/gate";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +87,7 @@ export default async function PersonPage({ params, searchParams }: { params: { i
         ))}
       </div>
 
-      <SkaterChart entries={entries} />
+      {(await isLoggedIn()) ? <SkaterChart entries={entries} /> : <ChartWall path={`/scores/p/${params.id}`} />}
 
       {seasons.map((season) => (
         <div key={season} className="overflow-hidden rounded-2xl border border-white/10">

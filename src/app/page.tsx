@@ -7,7 +7,6 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import { computeEventOpenStatus } from "@/lib/eventOpenStatus";
 import { effectiveLocksAt } from "@/lib/segments";
 import WorldSkateGamesCountdown from "@/app/_components/WorldSkateGamesCountdown";
-import ShareSiteCard from "@/app/_components/ShareSiteCard";
 import HomeEventCarousel, {
   type HomeEventCarouselLabels,
   type HomeEventSlide,
@@ -420,15 +419,28 @@ export default async function HomePage() {
             </span>
           </Link>
 
-          {/* Card 5: Compartir la web */}
-          <ShareSiteCard
-            title={t.cardShareTitle}
-            body={t.cardShareBody}
-            buttonLabel={t.cardShareCta}
-            copiedLabel={t.cardShareCopied}
-            shareTitle={t.cardShareNativeTitle}
-            shareText={t.cardShareNativeText}
-          />
+          {/* Card 5: Rollart Scores (base de datos de resultados) */}
+          <Link
+            href="/scores"
+            className="group relative bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-2xl p-6 transition duration-200 flex flex-col justify-between min-h-[160px] active:scale-[0.98] shadow-lg shadow-black/30"
+          >
+            <div className="space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl">
+                📈
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-ice-50 group-hover:text-cyan-400 transition">Rollart Scores</h3>
+                <p className="text-xs text-ice-100/50 mt-1 leading-relaxed">
+                  {locale === "en"
+                    ? "Results database: protocols, judges, rankings and element records."
+                    : "Base de datos de resultados: protocolos, jueces, rankings y récords de elementos."}
+                </p>
+              </div>
+            </div>
+            <span className="text-xs font-medium text-cyan-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 mt-4">
+              {locale === "en" ? "Explore results →" : "Explorar resultados →"}
+            </span>
+          </Link>
 
           {/* Card 6: Acceso Rápido Registro / Login */}
           {!session ? (
@@ -473,6 +485,7 @@ export default async function HomePage() {
             </div>
           )}
         </div>
+
       </main>
 
       {/* Footer minimalista */}

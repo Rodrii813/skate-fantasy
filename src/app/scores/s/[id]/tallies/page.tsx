@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
+import { LoginWall, isLoggedIn } from "../../../_components/gate";
 import { getSegment, type PanelJudge } from "@/lib/scoresQueries";
 import { judgeKey, judgeScores, rankDesc } from "@/lib/judgeScores";
 import { Crumbs, NotConfigured, RankBadge, SkaterLink, f2 } from "../../../_components/ui";
@@ -107,6 +108,7 @@ function Table({
 
 export default async function TalliesPage({ params }: { params: { id: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
+  if (!(await isLoggedIn())) return <LoginWall what="las notas por juez" path={`/scores/s/${params.id}/tallies`} />;
   const seg = await getSegment(params.id);
   if (!seg) notFound();
   const ev = seg.event;

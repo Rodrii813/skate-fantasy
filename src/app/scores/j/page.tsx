@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { scoresConfigured } from "@/lib/scoresDb";
+import { LoginWall, isLoggedIn } from "../_components/gate";
 import { getJudges } from "@/lib/scoresQueries";
 import { Crumbs, NotConfigured } from "../_components/ui";
 
@@ -8,6 +9,7 @@ export const metadata = { title: "Jueces" };
 
 export default async function JudgesPage({ searchParams }: { searchParams: { q?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
+  if (!(await isLoggedIn())) return <LoginWall what="los jueces" path={"/scores/j"} />;
   const all = await getJudges();
   const q = (searchParams.q ?? "").trim().toLowerCase();
   const judges = q ? all.filter((j) => j.name.toLowerCase().includes(q) || j.country.toLowerCase() === q) : all;
