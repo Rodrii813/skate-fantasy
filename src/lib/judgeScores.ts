@@ -21,13 +21,21 @@ export interface JudgeScore {
   exact: boolean; // todos los elementos del segmento se han reconstruido con las tablas
 }
 
-const TABLE_ORDER = ["fs", "pairs", "precision", "quartets"];
+const TABLE_ORDER = ["fs", "pairs", "precision", "quartets", "dance"];
 
 // Puntos de GOE de cada juez para una fila, o null si ninguna tabla reproduce el QOE del acta.
-function exactGoe(code: string, marks: number[], qoe: number | null): number[] | null {
+function exactGoe(code: string, marksStr: string, marks: number[], qoe: number | null): number[] | null {
   if (qoe == null || !marks.length) return null;
+  // Elementos sin nivel / sin salto: no puntúan, las notas no cuentan.
+  if (/^(NL|No ?Level|NJ)/i.test(code) && Math.abs(qoe) <= 0.011) return marks.map(() => 0);
+  // Salto con <<< (degradado): puntúa como el salto de una vuelta menos (2A<<< = 1A).
+  let c = code;
+  if (marksStr.includes("<<<")) {
+    const m = c.match(/^(\d)(.+)$/);
+    if (m && Number(m[1]) > 1) c = `${Number(m[1]) - 1}${m[2]}`;
+  }
   for (const name of TABLE_ORDER) {
-    const t = GOE_TABLES[name]?.[code];
+    const t = GOE_TABLES[name]?.[c];
     if (!t) continue;
     const vals = marks.map((m) => (m > 0 ? t[0][3 - m] ?? 0 : m < 0 ? -(t[1][-m - 1] ?? 0) : 0));
     if (Math.abs(trimmedMean(vals) - qoe) <= 0.011) return vals;
@@ -58,7 +66,7 @@ export function judgeScores(result: { tes: number; pcs: number; total: number; d
   if (!jc) return [];
 
   // Filas con notas: saltos/pasos/elevaciones traen las notas en la fila; las piruetas en la cabecera.
-  const items: { marks: number[]; q: number; base: number; s: number | null; vals: number[] | null }[] = [];
+  const items: { marks: number[]; q: number; base: number; s: number | null; vals: number[] | null; code: string; ms: string; hasQ: boolean }[] = [];
   for (const e of d.elements ?? []) {
     for (const r of e.rows ?? []) {
       const marks: number[] = (r.judges?.length ? r.judges : e.judges) ?? [];
@@ -66,8 +74,8 @@ export function judgeScores(result: { tes: number; pcs: number; total: number; d
       const q = Number(r.qoe) || 0;
       const base = Number(r.base) || 0;
       const tm = trimmedMean(marks);
-      const vals = exactGoe(String(r.code), marks.map(Number), r.qoe == null ? null : q);
-      items.push({ marks, q, base, s: Math.abs(tm) > 1e-9 && q !== 0 ? q / tm : null, vals });
+      const vals = exactGoe(String(r.code), String(r.marks || ""), marks.map(Number), r.qoe == null ? null : q);
+      items.push({ marks, q, base, s: Math.abs(tm) > 1e-9 && q !== 0 ? q / tm : null, vals, code: String(r.code), ms: String(r.marks || ""), hasQ: r.qoe != null });
     }
   }
   const ratio = (pos: boolean) =>
@@ -170,4 +178,18 @@ export function buildJudgeCanon(list: { name: string; country: string }[]): Map<
     for (const m of members) canon.set(m, best);
   }
   return canon;
+}
+
+// Diagnóstico: filas con notas que no se pueden reconstruir con las tablas (para scores/check-exact.mjs).
+export function inexactRows(result: { detail: any }): { code: string; marks: string; qoe: number | null; judges: number[] }[] {
+  const out: { code: string; marks: string; qoe: number | null; judges: number[] }[] = [];
+  for (const e of result.detail?.elements ?? []) {
+    for (const r of e.rows ?? []) {
+      const marks: number[] = ((r.judges?.length ? r.judges : e.judges) ?? []).map(Number);
+      if (!marks.length || marks.every((m) => !m)) continue;
+      const q = r.qoe == null ? null : Number(r.qoe);
+      if (!exactGoe(String(r.code), String(r.marks || ""), marks, q)) out.push({ code: String(r.code), marks: String(r.marks || ""), qoe: q, judges: marks });
+    }
+  }
+  return out;
 }
