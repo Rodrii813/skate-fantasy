@@ -175,7 +175,7 @@ async function apply(parsed) {
       for (const d of details) {
         const t = table.get(d.name) || {};
         // Parejas: "A - B" son dos personas; la primera es la principal del Entry.
-        const noSplit = p.noSplit || ["Show", "Precision", "Quartets"].includes(info.discipline);
+        const noSplit = p.noSplit || ["Show", "Precision", "Quartets", "Free Skating", "Inline Free Skating", "Solo Dance"].includes(info.discipline);
         // Si el PDF parte el nombre de la pareja entre líneas (la pareja queda fuera del detalle),
         // se busca en la clasificación final un nombre que empiece igual y se completa con él.
         let f = finalByName.get(nameKey(d.name));

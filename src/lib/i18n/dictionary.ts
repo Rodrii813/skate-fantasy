@@ -690,7 +690,7 @@ export const dictionaries = {
       privacyTitle: "Privacidad",
       privacyTag: "Legal",
       privacyIntro:
-        "Esto es lo que guardamos sobre ti en Rollart Fantasy, para qué lo usamos y cómo pedir que lo borremos.",
+        "Esto es lo que guardamos sobre ti en Rollart Fantasy y los resultados deportivos que publicamos en Rollart Scores, para qué lo usamos y cómo pedir que lo corrijamos o lo borremos.",
       privacy: {
         s1Title: "Qué datos guardamos",
         s1: [
@@ -711,6 +711,14 @@ export const dictionaries = {
           "Neon (base de datos) y Vercel (donde vive la aplicación), que alojan la información técnicamente.",
           "No vendemos ni cedemos tus datos a nadie más.",
         ],
+        s6Title: "Resultados deportivos (Rollart Scores)",
+        s6: [
+          "Rollart Scores publica resultados de competiciones de patinaje artístico: nombre del patinador o patinadora, país o club, categoría, puntuaciones, puestos y los jueces de cada prueba.",
+          "Esta información procede de las actas oficiales que publican World Skate y las federaciones. Es información pública de una actividad deportiva y solo la usamos para mostrar y comparar resultados.",
+          "No publicamos fechas de nacimiento, direcciones, fotos ni datos de contacto de los patinadores.",
+        ],
+        s6Contact: (email: string) =>
+          `Si apareces tú (o tu hijo o hija) y quieres que corrijamos un dato o lo retiremos, escríbenos a ${email} indicando la página. Lo revisamos y te respondemos lo antes posible.`,
         s4Title: "Cookies",
         s4: "Solo usamos cookies técnicas necesarias para que la web funcione: mantener tu sesión iniciada y recordar el idioma que elegiste. No usamos cookies de publicidad ni de seguimiento de terceros.",
         s5Title: "Tus derechos",
@@ -727,7 +735,7 @@ export const dictionaries = {
         s2Title: "Tu cuenta",
         s2: "Eres responsable de mantener tu contraseña en secreto y de lo que ocurra en tu cuenta. Usa un nickname respetuoso: nos reservamos el derecho de suspender cuentas con nombres ofensivos o que suplanten a otra persona.",
         s3Title: "Datos de las competiciones",
-        s3: "Los resultados oficiales que se usan para puntuar se introducen a partir de los protocolos públicos de World Skate. Rollart Fantasy no organiza las competiciones ni garantiza que esos datos estén siempre libres de errores.",
+        s3: "Los resultados oficiales que se usan para puntuar se introducen a partir de las actas públicas de World Skate y de las federaciones. Rollart Fantasy no organiza las competiciones ni garantiza que esos datos estén siempre libres de errores.",
         s4Title: "Uso aceptable",
         s4: "No está permitido usar la web para hacer trampas, manipular resultados, crear cuentas falsas o suplantar a otra persona.",
         s5Title: "Cambios y disponibilidad",
@@ -1466,7 +1474,7 @@ export const dictionaries = {
       privacyTitle: "Privacy",
       privacyTag: "Legal",
       privacyIntro:
-        "This is what we store about you on Rollart Fantasy, what we use it for, and how to ask us to delete it.",
+        "This is what we store about you on Rollart Fantasy, the sports results we publish on Rollart Scores, what we use them for, and how to ask us to correct or delete them.",
       privacy: {
         s1Title: "What we store",
         s1: [
@@ -1487,6 +1495,14 @@ export const dictionaries = {
           "Neon (database) and Vercel (where the app runs), which host the information.",
           "We don't sell or hand over your data to anyone else.",
         ],
+        s6Title: "Sports results (Rollart Scores)",
+        s6: [
+          "Rollart Scores publishes artistic skating competition results: the skater's name, country or club, category, scores, placings and the judges of each event.",
+          "This information comes from the official score sheets published by World Skate and the federations. It is public information about a sporting activity and we only use it to display and compare results.",
+          "We do not publish dates of birth, addresses, photos or contact details of skaters.",
+        ],
+        s6Contact: (email: string) =>
+          `If you (or your child) appear there and want us to correct or remove something, write to ${email} telling us the page. We will review it and reply as soon as possible.`,
         s4Title: "Cookies",
         s4: "We only use the technical cookies needed for the site to work: keeping you signed in and remembering your chosen language. We don't use advertising or third-party tracking cookies.",
         s5Title: "Your rights",
@@ -1503,7 +1519,7 @@ export const dictionaries = {
         s2Title: "Your account",
         s2: "You're responsible for keeping your password secret and for what happens under your account. Use a respectful nickname — we reserve the right to suspend accounts with offensive names or ones impersonating someone else.",
         s3Title: "Competition data",
-        s3: "The official results used to score events are entered from World Skate's public protocols. Rollart Fantasy does not organize the competitions and doesn't guarantee that data is always free of errors.",
+        s3: "The official results used to score events are entered from the public score sheets of World Skate and the federations. Rollart Fantasy does not organize the competitions and doesn't guarantee that data is always free of errors.",
         s4Title: "Acceptable use",
         s4: "You may not use the site to cheat, manipulate results, create fake accounts, or impersonate someone else.",
         s5Title: "Changes and availability",

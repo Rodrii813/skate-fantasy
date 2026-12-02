@@ -142,7 +142,7 @@ async function _getPerson(id: string) {
         origin: originOf(e),
         partner: (isPartner ? e.person : e.partner) as { id: string; name: string } | null,
         results: [...e.results]
-          .sort((a: any, b: any) => a.segment.order - b.segment.order)
+          .sort((a: any, b: any) => a.segment.order - b.segment.order || String(a.segment.name).localeCompare(String(b.segment.name)))
           .map((r: any) => ({
             id: r.id as string,
             segmentId: r.segmentId as string,

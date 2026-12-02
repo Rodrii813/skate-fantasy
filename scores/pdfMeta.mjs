@@ -123,7 +123,7 @@ export function parseResultsTable(text, names) {
     }
     if (best) {
       const origin = clean(best.r[1]);
-      const isNation = /^[A-Z]{3}$/.test(origin);
+      const isNation = /^[A-Z]{3}$/.test(origin) && origin !== "CLU"; // "CLU" = club sin nación, no es un país
       const nc = origin && !isNation ? normClub(origin) : null;
       // Club de una comunidad autónoma española => es de España aunque el acta no ponga nación.
       out.set(best.name, { rank: Number(best.r[2]), country: isNation ? origin : nc?.spanish ? "ESP" : null, club: nc ? nc.club : null });
@@ -160,6 +160,10 @@ export function parseFinalResult(text) {
       rows.push(cur);
       const n = Number(t[1]);
       cur = { rank: n === cur.rank + 1 ? n : cur.rank + 1, text: t[2] };
+    } else if (cur && /\d{2,3}\.\d\d\S/.test(cur.text) && l.match(/^\d{1,2}(\d{3,4}) [A-ZÁÉÍÓÚÑ]/)) {
+      // Fila sin puestos pegada a los nombres de la anterior: "8934 PATT.ART.TRIESTINO" = puesto 8 + club 934.
+      rows.push(cur);
+      cur = { rank: cur.rank + 1, text: l.replace(/^\d{1,2}(?=\d{3,4} )/, "") };
     } else if (cur && l) cur.text += " " + l;
   }
   if (cur) rows.push(cur);

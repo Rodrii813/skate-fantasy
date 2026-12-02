@@ -326,6 +326,8 @@ const CIRCUIT: Record<string, [string, string, string]> = {
   panamericano: ["Panamericano", "Pan-American", "Panamericano"],
   espana: ["España", "Spain", "Spagna"],
   italia: ["Italia", "Italy", "Italia"],
+  internacional: ["Internacional", "International", "Internazionale"],
+  international: ["Internacional", "International", "Internazionale"],
   francia: ["Francia", "France", "Francia"],
   alemania: ["Alemania", "Germany", "Germania"],
   portugal: ["Portugal", "Portugal", "Portogallo"],

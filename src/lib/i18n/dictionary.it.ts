@@ -674,7 +674,7 @@ export const dictionaryIt: Record<string, any> = {
     privacyTitle: "Privacy",
     privacyTag: "Legale",
     privacyIntro:
-      "Ecco cosa conserviamo di te su Rollart Fantasy, a cosa ci serve e come chiederci di cancellarlo.",
+      "Ecco cosa conserviamo di te su Rollart Fantasy, i risultati sportivi che pubblichiamo su Rollart Scores, a cosa ci servono e come chiederci di correggerli o cancellarli.",
     privacy: {
       s1Title: "Cosa conserviamo",
       s1: [
@@ -695,6 +695,14 @@ export const dictionaryIt: Record<string, any> = {
         "Neon (database) e Vercel (dove gira l'app), che ospitano le informazioni.",
         "Non vendiamo né cediamo i tuoi dati a nessun altro.",
       ],
+      s6Title: "Risultati sportivi (Rollart Scores)",
+      s6: [
+        "Rollart Scores pubblica i risultati delle competizioni di pattinaggio artistico: nome del pattinatore o della pattinatrice, paese o club, categoria, punteggi, posizioni e giudici di ogni gara.",
+        "Queste informazioni provengono dai verbali ufficiali pubblicati da World Skate e dalle federazioni. Sono informazioni pubbliche su un'attività sportiva e le usiamo solo per mostrare e confrontare i risultati.",
+        "Non pubblichiamo date di nascita, indirizzi, foto né dati di contatto dei pattinatori.",
+      ],
+      s6Contact: (email: string) =>
+        `Se compari tu (o tuo figlio o tua figlia) e vuoi che correggiamo o rimuoviamo qualcosa, scrivici a ${email} indicando la pagina. Lo verificheremo e risponderemo il prima possibile.`,
       s4Title: "Cookie",
       s4: "Usiamo solo i cookie tecnici necessari al funzionamento del sito: mantenerti connesso e ricordare la lingua scelta. Non usiamo cookie pubblicitari né di tracciamento di terze parti.",
       s5Title: "I tuoi diritti",
@@ -711,7 +719,7 @@ export const dictionaryIt: Record<string, any> = {
       s2Title: "Il tuo account",
       s2: "Sei responsabile di mantenere segreta la tua password e di ciò che accade con il tuo account. Usa un nickname rispettoso: ci riserviamo il diritto di sospendere gli account con nomi offensivi o che si spacciano per un'altra persona.",
       s3Title: "Dati delle competizioni",
-      s3: "I risultati ufficiali usati per assegnare i punti agli eventi sono inseriti dai protocolli pubblici di World Skate. Rollart Fantasy non organizza le competizioni e non garantisce che i dati siano sempre privi di errori.",
+      s3: "I risultati ufficiali usati per assegnare i punti agli eventi sono inseriti dai verbali pubblici di World Skate e delle federazioni. Rollart Fantasy non organizza le competizioni e non garantisce che i dati siano sempre privi di errori.",
       s4Title: "Uso consentito",
       s4: "Non puoi usare il sito per barare, manipolare i risultati, creare account falsi o spacciarti per un'altra persona.",
       s5Title: "Modifiche e disponibilità",

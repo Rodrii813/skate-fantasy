@@ -52,6 +52,11 @@ export default function PrivacidadPage() {
         <List items={t.s3} />
       </Section>
 
+      <Section title={t.s6Title}>
+        <List items={t.s6} />
+        <p>{t.s6Contact(CONTACT_EMAIL)}</p>
+      </Section>
+
       <Section title={t.s4Title}>
         <p>{t.s4}</p>
       </Section>
