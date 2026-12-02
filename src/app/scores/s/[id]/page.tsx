@@ -9,9 +9,9 @@ import ProtocolCard from "../../_components/ProtocolCard";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
-  if (!scoresConfigured) return { title: "Protocolo" };
+  if (!scoresConfigured) return { title: "Resultados detallados" };
   const s = await getSegment(params.id);
-  return { title: s ? `${s.event.name} · ${s.name}` : "Protocolo" };
+  return { title: s ? `${s.event.name} · ${s.name}` : "Resultados detallados" };
 }
 
 export default async function SegmentProtocolPage({

@@ -4,8 +4,9 @@ import { scoresConfigured } from "@/lib/scoresDb";
 import { getPerson } from "@/lib/scoresQueries";
 import { getT } from "@/lib/scoresT";
 import { Crumbs, Flag, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
+import ShowMoreList from "../../_components/ShowMoreList";
 import SkaterChart from "../../_components/SkaterChart";
-import { segmentName } from "../../_components/segmentName";
+import { segmentName, segmentAt } from "../../_components/segmentName";
 import { ChartWall, isLoggedIn } from "../../_components/gate";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
   return { title: p ? p.person.name : "Patinador" };
 }
 
-export default async function PersonPage({ params, searchParams }: { params: { id: string }; searchParams: { d?: string } }) {
+export default async function PersonPage({ params, searchParams }: { params: { id: string }; searchParams: { d?: string; y?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
   const t = getT();
   const data = await getPerson(params.id);
@@ -33,11 +34,26 @@ export default async function PersonPage({ params, searchParams }: { params: { i
   const dq = modalities.length > 1 ? `?d=${encodeURIComponent(selected)}` : "";
 
   const seasons = Array.from(new Set(entries.map((e) => e.season))).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-  const best = (i: number) => entries.reduce((m, e) => Math.max(m, e.results[i]?.total ?? 0), 0);
-  const bestEvent = entries.reduce((m, e) => Math.max(m, e.results.reduce((acc, r) => acc + r.total, 0)), 0);
+  // Puesto final de la participación; si la prueba solo tuvo un segmento y no hay clasificación final, el de ese segmento.
+  const placing = (e: (typeof entries)[number]) => e.finalRank ?? (e.results.length === 1 ? e.results[0].rank : null);
+  // Año (temporada) elegido para el palmarés y las tarjetas; vacío = global.
+  const year = searchParams.y && seasons.includes(searchParams.y) ? searchParams.y : "";
+  const scoped = year ? entries.filter((e) => e.season === year) : entries;
+  const yearHref = (y: string) => {
+    const q = new URLSearchParams();
+    if (modalities.length > 1) q.set("d", selected);
+    if (y) q.set("y", y);
+    const qs = q.toString();
+    return `/scores/p/${person.id}${qs ? `?${qs}` : ""}`;
+  };
+  const podiums = scoped
+    .filter((e) => { const r = placing(e); return r != null && r <= 3; })
+    .sort((a, b) => (b.date ? new Date(b.date).getTime() : 0) - (a.date ? new Date(a.date).getTime() : 0));
+  const best = (i: number) => scoped.reduce((m, e) => Math.max(m, segmentAt(e.results, i)?.total ?? 0), 0);
+  const bestEvent = scoped.reduce((m, e) => Math.max(m, e.results.reduce((acc, r) => acc + r.total, 0)), 0);
   const name1 = segmentName(entries, 0, "1º segmento");
   const name2 = segmentName(entries, 1, "2º segmento");
-  const medals = (n: number) => entries.filter((e) => e.finalRank === n).length;
+  const medals = (n: number) => scoped.filter((e) => placing(e) === n).length;
 
   return (
     <div className="space-y-5">
@@ -73,9 +89,25 @@ export default async function PersonPage({ params, searchParams }: { params: { i
         </div>
       )}
 
+      {seasons.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {["", ...seasons].map((y) => (
+            <Link
+              key={y || "all"}
+              href={yearHref(y)}
+              className={`rounded-lg border px-3 py-1.5 ${
+                y === year ? "border-indigo-500 bg-indigo-600/20 text-indigo-200" : "border-white/15 text-accent hover:border-white/40"
+              }`}
+            >
+              {y || t("all_years")}
+            </Link>
+          ))}
+        </div>
+      )}
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {[
-          [t("competitions"), String(new Set(entries.map((e) => e.competitionId)).size)],
+          [t("competitions"), String(new Set(scoped.map((e) => e.competitionId)).size)],
           [t("golds"), String(medals(1))],
           [t("silvers"), String(medals(2))],
           [t("bronzes"), String(medals(3))],
@@ -88,6 +120,35 @@ export default async function PersonPage({ params, searchParams }: { params: { i
             <div className="text-lg font-bold text-gold tabular-nums">{v}</div>
           </div>
         ))}
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-white/10">
+        <div className="bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ice-100/80">
+          {t("palmares")} · {year || t("all_years")}
+        </div>
+        {podiums.length === 0 ? (
+          <p className="bg-white/[0.03] px-4 py-3 text-sm text-ice-100/60">{t("no_podiums")}</p>
+        ) : (
+          <ShowMoreList
+            key={year}
+            className="divide-y divide-white/5 bg-white/[0.03]"
+            moreLabel={t("show_more")}
+            items={podiums.map((e) => (
+              <div key={e.entryId} className="flex items-center gap-3 px-3 py-2.5">
+                <RankBadge rank={placing(e)} />
+                <div className="min-w-0 flex-1">
+                  <Link href={`/scores/c/${e.competitionId}`} className="block text-sm font-semibold leading-snug text-accent hover:underline">
+                    {e.competition}
+                  </Link>
+                  <div className="text-xs text-ice-100/60">
+                    <Link href={`/scores/e/${e.eventId}`} className="hover:underline">{e.event}</Link>
+                    <span className="text-ice-100/40"> · {e.season}{e.date ? ` · ${fmtDate(e.date)}` : ""}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          />
+        )}
       </div>
 
       {(await isLoggedIn()) ? <SkaterChart entries={entries} name1={name1} name2={name2} /> : <ChartWall path={`/scores/p/${params.id}`} />}

@@ -84,7 +84,7 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
         </p>
       </div>
 
-      <details open={first} className="group rounded-2xl border border-white/10 bg-white/[0.03]">
+      <details className="group rounded-2xl border border-white/10 bg-white/[0.03]">
         <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm">
           <span className="font-bold text-white">{t("filters")}</span>
           <span className="text-xs text-ice-100/60">{summary}</span>
@@ -224,7 +224,11 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
                     </td>
                     <td className="px-3 py-2.5 text-xs text-ice-100/70">
                       {r.event.name}
-                      {r.segment && <div className="text-ice-100/40">{r.segment}</div>}
+                      {r.segment && <div className="text-ice-100/40"><Link href={href} className="hover:underline">{r.segment}</Link></div>}
+                      <div className="mt-1 text-[11px] text-ice-100/50 md:hidden">
+                        <Link href={`/scores/c/${r.event.competition.id}`} className="hover:underline">{r.event.competition.name}</Link>
+                        <div className="text-ice-100/40">{r.event.competition.season}{r.date ? ` · ${fmtDate(r.date)}` : ""}</div>
+                      </div>
                     </td>
                     <td className="px-3 py-2.5 text-xs text-ice-100/60 hidden md:table-cell">
                       <Link href={`/scores/c/${r.event.competition.id}`} className="hover:underline">{r.event.competition.name}</Link>

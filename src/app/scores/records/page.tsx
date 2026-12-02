@@ -88,7 +88,7 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
         </p>
       </div>
 
-      <details open={first} className="group rounded-2xl border border-white/10 bg-white/[0.03]">
+      <details className="group rounded-2xl border border-white/10 bg-white/[0.03]">
         <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm">
           <span className="font-bold text-white">{t("filters")}</span>
           <span className="text-xs text-ice-100/60">{summary}</span>
@@ -224,14 +224,19 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
                   <td className="px-3 py-2.5 font-semibold text-white">
                     {r.code}
                     <div className="text-[11px] font-normal text-ice-100/40">{typeLabel(r.type)}</div>
+                    <div className="text-[11px] font-normal text-ice-100/50 sm:hidden">{t("base")} {f2(r.base)}</div>
                   </td>
                   <td className="px-3 py-2.5">
                     <SkaterLink person={r.entry.person} partner={r.entry.partner} />
                     <div className="text-[11px] text-ice-100/40">{r.entry.country || r.entry.club || ""}</div>
+                    <div className="mt-1 text-[11px] text-ice-100/50 md:hidden">
+                      <Link href={`/scores/c/${r.event.competition.id}`} className="hover:underline">{r.event.competition.name}</Link>
+                      <div className="text-ice-100/40"><Link href={`/scores/s/${r.segmentId}?entry=${r.entry.id}`} className="hover:underline">{r.segmentName}</Link> · {r.event.competition.season}{r.date ? ` · ${fmtDate(r.date)}` : ""}</div>
+                    </div>
                   </td>
                   <td className="px-3 py-2.5 text-xs text-ice-100/60 hidden md:table-cell">
                     <Link href={`/scores/c/${r.event.competition.id}`} className="hover:underline">{r.event.competition.name}</Link>
-                    <div className="text-ice-100/40">{r.event.name} · {r.segmentName} · {r.event.competition.season}{r.date ? ` · ${fmtDate(r.date)}` : ""}</div>
+                    <div className="text-ice-100/40">{r.event.name} · <Link href={`/scores/s/${r.segmentId}?entry=${r.entry.id}`} className="hover:underline">{r.segmentName}</Link> · {r.event.competition.season}{r.date ? ` · ${fmtDate(r.date)}` : ""}</div>
                   </td>
                   <td className="px-3 py-2.5 text-right text-xs text-ice-100/50 tabular-nums hidden sm:table-cell">{f2(r.base)}</td>
                   <td className="px-3 py-2.5 text-right font-bold tabular-nums">

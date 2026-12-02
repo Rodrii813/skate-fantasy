@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/lib/i18n/LocaleContext";
 import { makeT } from "@/lib/scoresI18n";
+import { segmentAt } from "./segmentName";
 
 type Entry = {
   entryId: string;
@@ -83,9 +84,11 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
       cat: catLabel(e.category),
       season: e.season ?? "",
       vals: {
-        s1: e.results[0] ? { v: e.results[0].total, rank: e.results[0].rank, seg: e.results[0].segment } : null,
-        s2: e.results[1] ? { v: e.results[1].total, rank: e.results[1].rank, seg: e.results[1].segment } : null,
-        total: { v: e.results.reduce((a, r) => a + r.total, 0), rank: e.finalRank, seg: "Total" },
+        s1: (() => { const r = segmentAt(e.results, 0); return r ? { v: r.total, rank: r.rank, seg: r.segment } : null; })(),
+        s2: (() => { const r = segmentAt(e.results, 1); return r ? { v: r.total, rank: r.rank, seg: r.segment } : null; })(),
+        // El total solo se dibuja si hay corto Y libre; con un único segmento sería un punto repetido
+        // que hace saltar la línea de golpe.
+        total: e.results.length >= 2 ? { v: e.results.reduce((a, r) => a + r.total, 0), rank: e.finalRank, seg: "Total" } : null,
       },
     }));
   if (pts.length < 2) return null;

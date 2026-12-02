@@ -10,9 +10,9 @@ import { Crumbs, NotConfigured, RankBadge, SkaterLink, f2 } from "../../../_comp
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
-  if (!scoresConfigured) return { title: "Notas por juez" };
+  if (!scoresConfigured) return { title: "Puntuaciones por juez" };
   const s = await getSegment(params.id);
-  return { title: s ? `${s.event.name} · ${s.name} · Notas por juez` : "Notas por juez" };
+  return { title: s ? `${s.event.name} · ${s.name} · Puntuaciones por juez` : "Puntuaciones por juez" };
 }
 
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
