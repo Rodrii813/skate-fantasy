@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n/config";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -28,7 +29,7 @@ export default async function HomePage() {
   // explícito, toLocaleDateString() usaba el locale del SERVIDOR (en-US),
   // así que una fecha como "30 de septiembre" se veía "9/30/2026"
   // (mes/día, al revés de como se lee en español) en vez de "30/9/2026".
-  const dateLocale = locale === "en" ? "en-US" : "es-ES";
+  const dateLocale = intlLocale(locale);
 
   const now = new Date();
 
@@ -433,12 +434,14 @@ export default async function HomePage() {
                 <p className="text-xs text-ice-100/50 mt-1 leading-relaxed">
                   {locale === "en"
                     ? "Results database: protocols, judges, rankings and element records."
+                    : locale === "it"
+                    ? "Database dei risultati: protocolli, giudici, classifiche e record degli elementi."
                     : "Base de datos de resultados: protocolos, jueces, rankings y récords de elementos."}
                 </p>
               </div>
             </div>
             <span className="text-xs font-medium text-cyan-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 mt-4">
-              {locale === "en" ? "Explore results →" : "Explorar resultados →"}
+              {locale === "en" ? "Explore results →" : locale === "it" ? "Esplora i risultati →" : "Explorar resultados →"}
             </span>
           </Link>
 

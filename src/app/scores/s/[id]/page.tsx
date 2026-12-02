@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
 import { getSegment } from "@/lib/scoresQueries";
+import { getT } from "@/lib/scoresT";
 import { Crumbs, NotConfigured } from "../../_components/ui";
 import ProtocolCard from "../../_components/ProtocolCard";
 
@@ -21,6 +22,7 @@ export default async function SegmentProtocolPage({
   searchParams: { entry?: string };
 }) {
   if (!scoresConfigured) return <NotConfigured />;
+  const t = getT();
   const seg = await getSegment(params.id);
   if (!seg) notFound();
   const ev = seg.event;
@@ -33,7 +35,7 @@ export default async function SegmentProtocolPage({
     <div className="space-y-5">
       <Crumbs
         items={[
-          { href: "/scores", label: "Resultados" },
+          { href: "/scores", label: t("results") },
           { href: `/scores/c/${ev.competition.id}`, label: ev.competition.name },
           { href: `/scores/e/${ev.id}`, label: ev.name },
           { label: seg.name },
@@ -45,10 +47,10 @@ export default async function SegmentProtocolPage({
         </h1>
         <div className="mt-2 flex flex-wrap gap-2 text-xs">
           <Link href={`/scores/e/${ev.id}`} className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40">
-            Resultados finales
+            {t("final_results")}
           </Link>
           <Link href={`/scores/s/${seg.id}/tallies`} className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40">
-            Notas por juez
+            {t("judge_scores")}
           </Link>
           {ev.segments.map((s: any) => (
             <Link
@@ -66,9 +68,9 @@ export default async function SegmentProtocolPage({
 
       {single && (
         <p className="text-sm text-ice-100/60">
-          Protocolo de un patinador ·{" "}
+          {t("protocol_one")}
           <Link href={`/scores/s/${seg.id}`} className="text-accent hover:underline">
-            Ver los {seg.results.length} patinadores del segmento
+            {t("see_all_skaters", { n: seg.results.length })}
           </Link>
         </p>
       )}

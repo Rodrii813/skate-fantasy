@@ -1,3 +1,4 @@
+import { intlLocale, SEASON_WORD } from "@/lib/i18n/config";
 import SeasonCompetitionPicker from "@/app/_components/SeasonCompetitionPicker";
 import { pickDefaultCompetition } from "@/lib/seasons";
 import { getServerSession } from "next-auth";
@@ -47,7 +48,7 @@ export default async function PredictionsPage({
   // (en-US: mes/día), así que "cierra el 30 de septiembre" se veía como
   // "9/30/2026" — al revés de como se lee en español (30/9/2026). Mismo
   // criterio que ya usan /competitions y /competitions/[id].
-  const dateLocale = locale === "en" ? "en-US" : "es-ES";
+  const dateLocale = intlLocale(locale);
 
   const competitions = await prisma.competition.findMany({
     orderBy: { startDate: "asc" },
@@ -291,7 +292,7 @@ export default async function PredictionsPage({
                   competitions={competitionsWithEvents}
                   activeId={activeCompetition?.id}
                   hrefPrefix="/predictions?competition="
-                  seasonLabel={locale === "en" ? "Season" : "Temporada"}
+                  seasonLabel={SEASON_WORD[locale]}
                 />
               </div>
             )}

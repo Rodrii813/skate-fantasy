@@ -43,12 +43,34 @@ const CATEGORY_NAME_EN: Record<string, string> = {
   senior: "Senior",
 };
 
+const DISCIPLINE_NAME_IT: Record<string, string> = {
+  libre: "Singolo",
+  parejas: "Coppie artistico",
+  "solo danza": "Solo Dance",
+  "pareja danza": "Coppie danza",
+  "parejas de danza": "Coppie danza",
+  inline: "Inline",
+  show: "Show",
+  precision: "Precision",
+  figuras: "Obbligatori",
+};
+
+const CATEGORY_NAME_IT: Record<string, string> = {
+  benjamin: "Mini",
+  alevin: "Mini",
+  infantil: "Esordienti",
+  cadete: "Cadetti",
+  juvenil: "Giovanili",
+  junior: "Junior",
+  senior: "Senior",
+};
+
 export function translateDisciplineName(name: string, locale: Locale): string {
-  if (locale !== "en") return name;
-  return DISCIPLINE_NAME_EN[normalize(name)] ?? name;
+  if (locale === "es") return name;
+  return (locale === "it" ? DISCIPLINE_NAME_IT : DISCIPLINE_NAME_EN)[normalize(name)] ?? name;
 }
 
 export function translateCategoryName(name: string, locale: Locale): string {
-  if (locale !== "en") return name;
-  return CATEGORY_NAME_EN[normalize(name)] ?? name;
+  if (locale === "es") return name;
+  return (locale === "it" ? CATEGORY_NAME_IT : CATEGORY_NAME_EN)[normalize(name)] ?? name;
 }

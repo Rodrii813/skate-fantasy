@@ -1,3 +1,4 @@
+import { intlLocale as intlLocaleOf, type Locale } from "@/lib/i18n/config";
 // Conversión de zonas horarias usando solo la API Intl nativa (sin
 // librerías como date-fns-tz o moment-timezone).
 //
@@ -92,19 +93,18 @@ export function detectDeviceTimeZone(): string {
 
 /**
  * Formatea un instante en una zona horaria concreta, en el idioma indicado
- * ("es" -> es-ES, "en" -> en-US). Por defecto español, para no cambiar el
+ * ("es" -> es-ES, "en" -> en-US, "it" -> it-IT). Por defecto español, para no cambiar el
  * comportamiento de las llamadas existentes que todavía no pasan `locale`.
  */
 export function formatInTimeZone(
   value: Date | string,
   timeZone: string,
   options: Intl.DateTimeFormatOptions,
-  locale: "es" | "en" = "es"
+  locale: Locale = "es"
 ): string {
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return "—";
-  const intlLocale = locale === "en" ? "en-US" : "es-ES";
-  return new Intl.DateTimeFormat(intlLocale, { ...options, timeZone }).format(date);
+  return new Intl.DateTimeFormat(intlLocaleOf(locale), { ...options, timeZone }).format(date);
 }
 
 /** Lista de zonas horarias soportadas por el runtime, si el motor la expone. */

@@ -1,4 +1,5 @@
 "use client";
+import { intlLocale } from "@/lib/i18n/config";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -88,7 +89,7 @@ export default function CompetitionsSearch({ competitions }: { competitions: Com
   const { locale } = useLocale();
   const dict = getDictionary(locale);
   const t = dict.competitionsHub;
-  const dateLocale = locale === "en" ? "en-US" : "es-ES";
+  const dateLocale = intlLocale(locale);
 
   function toggleGroup(key: string) {
     setCollapsedGroups((prev) => {

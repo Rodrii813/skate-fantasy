@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 // Reglas del roster de Fantasy — fuente única de verdad.
 //
 // Estas son las normas reales que el usuario ve en el formulario
@@ -85,7 +86,7 @@ export interface ValidateRosterInput {
   // Solo cambia la redacción de los mensajes (patinador/patinadores/grupo).
   audience?: SkaterAudience;
   // Idioma de los mensajes de error (por defecto español).
-  locale?: "es" | "en";
+  locale?: Locale;
   slots: SlotInfo[];
   registrations: RegistrationInfo[];
   segments: SegmentInfo[];
@@ -129,7 +130,7 @@ function validateSegment(
   registrations: RegistrationInfo[],
   picks: Record<string, string>,
   groupField: "warmupGroupShort" | "warmupGroupLong",
-  locale: "es" | "en" = "es",
+  locale: Locale = "es",
   showMode = false
 ): SegmentValidationResult {
   const technicalSlots = slots.filter((s) => !isComponentSlotLabel(s.label));
@@ -203,7 +204,7 @@ function validateSegment(
   const filledCount = slots.filter((s) => Boolean(picks[s.id])).length;
   const missingSlots = totalSlots - filledCount;
 
-  const en = locale === "en";
+  const en = locale !== "es"; // italiano: textos en inglés hasta que se traduzcan
   const seg = en ? (segmentLabel === "Corto" ? "Short" : "Long") : segmentLabel;
   let errorMessage = "";
   if (missingSlots > 0) {

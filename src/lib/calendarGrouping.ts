@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 import { formatInTimeZone, VENUE_TIMEZONE } from "@/lib/timezone";
 
 export interface DayGroup<T> {
@@ -16,7 +17,7 @@ export interface DayGroup<T> {
  */
 export function groupEventsByVenueDay<T extends { scheduledAt: Date | null }>(
   events: T[],
-  locale: "es" | "en" = "es"
+  locale: Locale = "es"
 ): DayGroup<T>[] {
   const scheduled = events
     .filter((e): e is T & { scheduledAt: Date } => Boolean(e.scheduledAt))
@@ -157,7 +158,7 @@ export function buildCalendarRows<T extends CalendarEventInput>(events: T[]): Ca
 export function groupCalendarRowsByVenueDay<T>(
   rows: CalendarRow<T>[],
   timeZone: string = VENUE_TIMEZONE,
-  locale: "es" | "en" = "es"
+  locale: Locale = "es"
 ): DayGroup<CalendarRow<T>>[] {
   const sorted = [...rows].sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime());
 

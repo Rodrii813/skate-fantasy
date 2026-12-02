@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
 import { getPerson } from "@/lib/scoresQueries";
+import { getT } from "@/lib/scoresT";
 import { Crumbs, Flag, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
 import SkaterChart from "../../_components/SkaterChart";
 import { segmentName } from "../../_components/segmentName";
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 
 export default async function PersonPage({ params, searchParams }: { params: { id: string }; searchParams: { d?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
+  const t = getT();
   const data = await getPerson(params.id);
   if (!data) notFound();
   const { person, entries: allEntries } = data;
@@ -39,11 +41,11 @@ export default async function PersonPage({ params, searchParams }: { params: { i
 
   return (
     <div className="space-y-5">
-      <Crumbs items={[{ href: "/scores", label: "Resultados" }, { label: person.name }]} />
+      <Crumbs items={[{ href: "/scores", label: t("results") }, { label: person.name }]} />
       <div>
         <h1 className="font-display text-2xl font-extrabold sm:text-3xl tracking-tight text-white">{person.name}</h1>
         <p className="mt-1 text-sm text-ice-100/60">
-          {[person.country, `${entries.length} participación${entries.length === 1 ? "" : "es"}`].filter(Boolean).join(" · ")}
+          {[person.country, `${entries.length} ${t.n("participation", entries.length)}`].filter(Boolean).join(" · ")}
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
           <Link
@@ -73,13 +75,13 @@ export default async function PersonPage({ params, searchParams }: { params: { i
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {[
-          ["Competiciones", String(new Set(entries.map((e) => e.competitionId)).size)],
-          ["🥇 Oros", String(medals(1))],
-          ["🥈 Platas", String(medals(2))],
-          ["🥉 Bronces", String(medals(3))],
-          [`Mejor ${name1}`, best(0) ? f2(best(0)) : "–"],
-          [`Mejor ${name2}`, best(1) ? f2(best(1)) : "–"],
-          ["Mejor total", bestEvent ? f2(bestEvent) : "–"],
+          [t("competitions"), String(new Set(entries.map((e) => e.competitionId)).size)],
+          [t("golds"), String(medals(1))],
+          [t("silvers"), String(medals(2))],
+          [t("bronzes"), String(medals(3))],
+          [t("best_seg", { s: name1 }), best(0) ? f2(best(0)) : "–"],
+          [t("best_seg", { s: name2 }), best(1) ? f2(best(1)) : "–"],
+          [t("best_total"), bestEvent ? f2(bestEvent) : "–"],
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-ice-100/50">{k}</div>
@@ -93,7 +95,7 @@ export default async function PersonPage({ params, searchParams }: { params: { i
       {seasons.map((season) => (
         <div key={season} className="overflow-hidden rounded-2xl border border-white/10">
           <div className="bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ice-100/80">
-            Temporada {season}
+            {t("season_n", { s: season })}
           </div>
           <div className="divide-y divide-white/5 bg-white/[0.03]">
             {entries
@@ -113,7 +115,7 @@ export default async function PersonPage({ params, searchParams }: { params: { i
                       </Link>
                       {e.partner && (
                         <>
-                          {" · con "}
+                          {t("with_partner")}
                           <Link href={`/scores/p/${e.partner.id}`} className="text-accent hover:underline">
                             {e.partner.name}
                           </Link>
@@ -137,7 +139,7 @@ export default async function PersonPage({ params, searchParams }: { params: { i
                       </Link>
                     ))}
                     <div className="text-left sm:text-right">
-                      <span className="block text-[10px] text-ice-100/50">Final</span>
+                      <span className="block text-[10px] text-ice-100/50">{t("final")}</span>
                       <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-ice-50">
                         {e.results.length > 0 && f2(e.results.reduce((a, r) => a + r.total, 0))} <RankBadge rank={e.finalRank} />
                       </span>
@@ -148,7 +150,7 @@ export default async function PersonPage({ params, searchParams }: { params: { i
           </div>
         </div>
       ))}
-      {entries.length === 0 && <p className="text-sm text-ice-100/60">Sin resultados.</p>}
+      {entries.length === 0 && <p className="text-sm text-ice-100/60">{t("no_data_results")}</p>}
     </div>
   );
 }

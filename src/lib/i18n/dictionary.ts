@@ -1,4 +1,5 @@
 import type { Locale } from "./config";
+import { dictionaryIt } from "./dictionary.it";
 
 // Diccionario de la interfaz fija (botones, títulos, etiquetas de estado...).
 // El contenido que viene de la base de datos (nombre de la competición, del
@@ -1567,8 +1568,23 @@ export const dictionaries = {
       errorRequired: "Name, email and message are required.",
     },
   },
-} satisfies Record<Locale, Record<string, unknown>>;
+} satisfies Record<"es" | "en", Record<string, unknown>>;
 
-export function getDictionary(locale: Locale) {
-  return dictionaries[locale];
+type Dict = (typeof dictionaries)["es"] | (typeof dictionaries)["en"];
+
+// Mezcla en profundidad: lo que falte en italiano se muestra en inglés (nunca se rompe la página).
+function mergeDeep(base: any, over: any): any {
+  if (over === undefined) return base;
+  if (base && over && typeof base === "object" && typeof over === "object" && !Array.isArray(base) && !Array.isArray(over)) {
+    const out: any = { ...base };
+    for (const k of Object.keys(over)) out[k] = mergeDeep(base[k], over[k]);
+    return out;
+  }
+  return over;
+}
+
+const italian = mergeDeep(dictionaries.en, dictionaryIt) as Dict;
+
+export function getDictionary(locale: Locale): Dict {
+  return locale === "it" ? italian : dictionaries[locale];
 }

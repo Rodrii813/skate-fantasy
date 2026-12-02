@@ -4,12 +4,15 @@
 // puesto sobre cada punto con círculo de medalla, y una línea vertical con la categoría escrita en
 // vertical cuando el patinador cambia de categoría (Junior → Senior).
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { makeT } from "@/lib/scoresI18n";
 
 type Entry = {
   entryId: string;
   competition: string;
   event: string;
   category?: string | null;
+  season?: string | null;
   date: Date | null;
   finalRank: number | null;
   results: { total: number; rank: number | null; segment: string }[];
@@ -34,9 +37,27 @@ const catLabel = (c?: string | null) => {
 };
 
 
-type Pt = { label: string; title: string; cat: string; vals: Record<"total" | "s1" | "s2", { v: number; rank: number | null; seg: string } | null> };
+// Etiqueta corta del eje: abrevia palabras largas y recorta; el nombre completo va en el tooltip.
+const ABBR: [RegExp, string][] = [
+  [/World Skate/gi, "WS"],
+  [/Championships?/gi, "Champ."],
+  [/European/gi, "Eur."],
+  [/Semifinal/gi, "Semi"],
+  [/International/gi, "Int."],
+  [/Artistic/gi, "Art."],
+];
+const shortLabel = (n: string) => {
+  let t = n;
+  for (const [re, r] of ABBR) t = t.replace(re, r);
+  t = t.replace(/\s+/g, " ").trim();
+  return t.length > 30 ? t.slice(0, 29).trim() + "…" : t;
+};
+
+type Pt = { label: string; title: string; cat: string; season: string; vals: Record<"total" | "s1" | "s2", { v: number; rank: number | null; seg: string } | null> };
 
 export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[]; name1: string; name2: string }) {
+  const { locale } = useLocale();
+  const t = makeT(locale);
   const scroller = useRef<HTMLDivElement>(null);
   const [avail, setAvail] = useState(0);
   useEffect(() => {
@@ -57,9 +78,10 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
     .filter((e) => e.results.length)
     .sort((a, b) => (a.date ? new Date(a.date).getTime() : 0) - (b.date ? new Date(b.date).getTime() : 0))
     .map((e) => ({
-      label: e.competition,
+      label: shortLabel(e.competition),
       title: `${e.competition} · ${e.event}`,
       cat: catLabel(e.category),
+      season: e.season ?? "",
       vals: {
         s1: e.results[0] ? { v: e.results[0].total, rank: e.results[0].rank, seg: e.results[0].segment } : null,
         s2: e.results[1] ? { v: e.results[1].total, rank: e.results[1].rank, seg: e.results[1].segment } : null,
@@ -98,16 +120,25 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
     else groups.push({ cat: p.cat, from: i, to: i });
   });
   const multi = groups.length > 1;
+  // Fondo alterno por temporada (gris / normal cada vez que cambia de temporada).
+  const seasons: { season: string; from: number; to: number }[] = [];
+  pts.forEach((p, i) => {
+    const g = seasons[seasons.length - 1];
+    if (g && g.season === p.season) g.to = i;
+    else seasons.push({ season: p.season, from: i, to: i });
+  });
+  const bandStart = (g: { from: number }) => (g.from === 0 ? 0 : (x(g.from - 1) + x(g.from)) / 2);
+  const bandEnd = (g: { to: number }) => (g.to === pts.length - 1 ? W : (x(g.to) + x(g.to + 1)) / 2);
 
   const series: { key: "total" | "s1" | "s2"; name: string; color: string }[] = [
-    { key: "total", name: "Total", color: COLORS.total },
+    { key: "total", name: t("total"), color: COLORS.total },
     { key: "s1", name: name1, color: COLORS.s1 },
     { key: "s2", name: name2, color: COLORS.s2 },
   ];
 
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-      <h2 className="px-1 font-display text-base font-bold text-white">Resultados por competición</h2>
+      <h2 className="px-1 font-display text-base font-bold text-white">{t("chart_title")}</h2>
       <div className="mb-2 mt-1 flex flex-wrap gap-x-3 gap-y-1 px-1 text-[11px] text-ice-100/70">
         {series.map((s) => (
           <span key={s.key} className="inline-flex items-center gap-1">
@@ -126,20 +157,20 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
           ))}
         </svg>
         <div ref={scroller} className="overflow-x-auto">
-          <svg width={W} height={H} style={{ maxWidth: "none" }} role="img" aria-label="Evolución de las puntuaciones del patinador">
-            {multi &&
-              groups.map((g, k) =>
-                k % 2 === 1 ? (
-                  <rect
-                    key={k}
-                    x={k === 0 ? 0 : (x(g.from - 1) + x(g.from)) / 2}
-                    y={T - 8}
-                    width={(g.to === pts.length - 1 ? W : (x(g.to) + x(g.to + 1)) / 2) - (x(g.from - 1) + x(g.from)) / 2}
-                    height={H - B - T + 8}
-                    fill="rgba(255,255,255,0.04)"
-                  />
-                ) : null,
-              )}
+          <svg width={W} height={H} style={{ maxWidth: "none" }} role="img" aria-label={t("chart_aria")}>
+            {seasons.length > 1 &&
+              seasons.map((g, k) => (
+                <g key={k}>
+                  {k % 2 === 1 && (
+                    <rect x={bandStart(g)} y={T - 8} width={bandEnd(g) - bandStart(g)} height={H - B - T + 8} fill="rgba(255,255,255,0.06)" />
+                  )}
+                  {g.season && (
+                    <text x={bandStart(g) + 5} y={T - 12} fontSize="9" fontWeight="700" fill="rgba(255,255,255,0.45)">
+                      {g.season}
+                    </text>
+                  )}
+                </g>
+              ))}
             {ticks.map((t) => (
               <line key={t} x1={0} x2={W} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,0.08)" />
             ))}
@@ -203,7 +234,7 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
                     return (
                       <g key={i}>
                         <circle cx={x(i)} cy={y(o.v)} r="4" fill={s.color}>
-                          <title>{`${p.title}\n${s.key === "total" ? "Total" : o.seg}: ${o.v.toFixed(2)}${o.rank != null ? ` · puesto ${o.rank}` : ""}`}</title>
+                          <title>{`${p.title}\n${s.key === "total" ? t("total") : o.seg}: ${o.v.toFixed(2)}${o.rank != null ? ` · ${t("chart_rank")} ${o.rank}` : ""}`}</title>
                         </circle>
                         {o.rank != null && (
                           <g>
@@ -230,9 +261,10 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
         </div>
       </div>
       <p className="px-1 pt-2 text-[10px] text-ice-100/40">
-        Desliza para ver todas las competiciones. El círculo sobre cada punto es el puesto (oro, plata, bronce) en ese segmento y, en el total, el
-        puesto final. El eje no empieza en 0 para que se vean los altibajos.{" "}
-        {multi && "La línea vertical separa categorías distintas, cuyas notas no son directamente comparables."}
+        {t("chart_swipe")}
+        {t("chart_note")}
+        {seasons.length > 1 && t("chart_seasons")}
+        {multi && t("chart_cats")}
       </p>
     </div>
   );

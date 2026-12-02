@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 // Redacción de los textos de normas/errores del Fantasy según a quién se elige
 // en la prueba: masculino -> "patinador", Parejas -> "patinadores" (plural,
 // cada elección es una pareja) y Show -> "grupo". Por defecto (femenino o sin
@@ -22,9 +23,9 @@ export function getSkaterAudience(event: {
   return "female";
 }
 
-export function adaptSkaterText(text: string, audience: SkaterAudience, locale: "es" | "en" = "es"): string {
+export function adaptSkaterText(text: string, audience: SkaterAudience, locale: Locale = "es"): string {
   if (audience === "female") return text;
-  if (locale === "en") {
+  if (locale !== "es") {
     if (audience !== "show") return text;
     return text.replace(/\bskaters\b/g, "groups").replace(/\bskater\b/g, "group");
   }

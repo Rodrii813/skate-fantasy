@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
 import { LoginWall, isLoggedIn } from "../../../_components/gate";
 import { getElementStats, TOTAL_SPINS, type ElementGroup, type ElementStat } from "@/lib/scoresQueries";
+import { getT } from "@/lib/scoresT";
+import type { T } from "@/lib/scoresI18n";
 import { Crumbs, NotConfigured } from "../../../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -48,64 +50,55 @@ const cnt = (n: number, cls = "text-ice-100/70") => (
 
 type Col = { h: string; title?: string; cell: (s: ElementStat) => React.ReactNode };
 
-const qoeCols: Col[] = [
-  { h: "QOE medio", cell: (s) => fmtMean(meanQoe(s)) },
-  { h: "Media jueces", cell: (s) => fmtMean(meanMark(s)) },
-];
-const fallCol: Col = { h: "Caídas", cell: (s) => cnt(s.falls, "text-rose-400") };
-const jumpCols: Col[] = [
-  { h: "Sin error", cell: (s) => <Rate a={s.positive + s.neutral} b={s.qoeN} /> },
-  { h: "Positivo", cell: (s) => <span className="text-ice-100/70">{pct(s.positive, s.qoeN)}</span> },
-  fallCol,
-  { h: "<", title: "Under-rotated", cell: (s) => cnt(s.under) },
-  { h: "<<", title: "Half-rotated", cell: (s) => cnt(s.half) },
-  { h: "<<<", title: "Downgraded", cell: (s) => cnt(s.down) },
-  ...qoeCols,
-];
-
-const COLUMNS: Record<ElementGroup, Col[]> = {
-  Saltos: jumpCols,
-  "Saltos por tipo": [{ h: "En combo", cell: (s) => cnt(s.combo) }, ...jumpCols],
-  Piruetas: [
-    { h: "Posiciones confirmadas", cell: (s) => (s.posN ? <><Rate a={s.posN - s.noLevel} b={s.posN} /> <span className="text-ice-100/50 text-xs">({s.posN - s.noLevel}/{s.posN})</span></> : dash) },
-    { h: "Sin nivel (NL)", cell: (s) => cnt(s.noLevel) },
+function makeColumns(t: T): Record<ElementGroup, Col[]> {
+  const qoeCols: Col[] = [
+    { h: t("c_qoe_mean"), cell: (s) => fmtMean(meanQoe(s)) },
+    { h: t("c_judges_mean"), cell: (s) => fmtMean(meanMark(s)) },
+  ];
+  const fallCol: Col = { h: t("c_falls"), cell: (s) => cnt(s.falls, "text-rose-400") };
+  const noErr: Col = { h: t("c_noerr"), cell: (s) => <Rate a={s.positive + s.neutral} b={s.qoeN} /> };
+  const jumpCols: Col[] = [
+    noErr,
+    { h: t("c_positive"), cell: (s) => <span className="text-ice-100/70">{pct(s.positive, s.qoeN)}</span> },
     fallCol,
+    { h: "<", title: "Under-rotated", cell: (s) => cnt(s.under) },
+    { h: "<<", title: "Half-rotated", cell: (s) => cnt(s.half) },
+    { h: "<<<", title: "Downgraded", cell: (s) => cnt(s.down) },
     ...qoeCols,
-  ],
-  "Piruetas por posición": [
-    { h: "Con nivel", cell: (s) => <Rate a={s.n - s.noLevel} b={s.n} /> },
-    { h: "Sin nivel (NL)", cell: (s) => cnt(s.noLevel) },
-    ...qoeCols,
-  ],
-  "Pasos y secuencias": [
-    { h: "Sin error", cell: (s) => <Rate a={s.positive + s.neutral} b={s.qoeN} /> },
-    { h: "Niveles", cell: (s) => <Levels s={s} /> },
-    fallCol,
-    ...qoeCols,
-  ],
-  Elevaciones: [
-    { h: "Sin error", cell: (s) => <Rate a={s.positive + s.neutral} b={s.qoeN} /> },
-    { h: "Niveles", cell: (s) => <Levels s={s} /> },
-    fallCol,
-    ...qoeCols,
-  ],
-  Otros: [
-    { h: "Sin error", cell: (s) => <Rate a={s.positive + s.neutral} b={s.qoeN} /> },
-    fallCol,
-    ...qoeCols,
-  ],
-};
-
-const TITLES: Partial<Record<ElementGroup, string>> = {
-  Saltos: "Saltos (elemento completo, combinaciones incluidas)",
-  "Saltos por tipo": "Saltos (cada salto por separado)",
-  Piruetas: "Piruetas (combinación completa)",
-  "Piruetas por posición": "Piruetas (por posición)",
-};
+  ];
+  const levels: Col = { h: t("c_levels"), cell: (s) => <Levels s={s} /> };
+  const nl: Col = { h: t("c_nl"), cell: (s) => cnt(s.noLevel) };
+  return {
+    Saltos: jumpCols,
+    "Saltos por tipo": [{ h: t("c_combo"), cell: (s) => cnt(s.combo) }, ...jumpCols],
+    Piruetas: [
+      {
+        h: t("c_pos_conf"),
+        cell: (s) =>
+          s.posN ? (
+            <>
+              <Rate a={s.posN - s.noLevel} b={s.posN} /> <span className="text-ice-100/50 text-xs">({s.posN - s.noLevel}/{s.posN})</span>
+            </>
+          ) : (
+            dash
+          ),
+      },
+      nl,
+      fallCol,
+      ...qoeCols,
+    ],
+    "Piruetas por posición": [{ h: t("c_with_level"), cell: (s) => <Rate a={s.n - s.noLevel} b={s.n} /> }, nl, ...qoeCols],
+    "Pasos y secuencias": [noErr, levels, fallCol, ...qoeCols],
+    Elevaciones: [noErr, levels, fallCol, ...qoeCols],
+    Otros: [noErr, fallCol, ...qoeCols],
+  };
+}
 
 export default async function ElementRatesPage({ params, searchParams }: { params: { id: string }; searchParams: { d?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
-  if (!(await isLoggedIn())) return <LoginWall what="el detalle de elementos" path={`/scores/p/${params.id}/elements`} />;
+  const t = getT();
+  const COLUMNS = makeColumns(t);
+  if (!(await isLoggedIn())) return <LoginWall what={t("what_elements")} path={`/scores/p/${params.id}/elements`} />;
   const disc = searchParams.d || undefined;
   const back = `/scores/p/${params.id}${disc ? `?d=${encodeURIComponent(disc)}` : ""}`;
   const data = await getElementStats(params.id, disc);
@@ -118,7 +111,7 @@ export default async function ElementRatesPage({ params, searchParams }: { param
     <div className="space-y-5">
       <Crumbs
         items={[
-          { href: "/scores", label: "Resultados" },
+          { href: "/scores", label: t("results") },
           { href: back, label: person.name },
           { label: "Element success rates" },
         ]}
@@ -129,23 +122,17 @@ export default async function ElementRatesPage({ params, searchParams }: { param
           <Link href={back} className="text-accent hover:underline">
             {person.name}
           </Link>{" "}
-          · {disc ? `modalidad ${disc}` : "sobre todos sus resultados importados"}.
+          · {disc ? t("esr_scope_disc", { d: disc }) : t("esr_scope_all")}.
         </p>
         <ul className="mt-2 max-w-3xl list-disc space-y-0.5 pl-4 text-xs text-ice-100/50">
-          <li>“Sin error” = porcentaje de veces con QOE ≥ 0.</li>
-          <li>“Caídas” = elementos con −3 de todos los jueces (en el acta coincide con la deducción Falls).</li>
-          <li>
-            &lt;, &lt;&lt;, &lt;&lt;&lt; = saltos under-rotated, half-rotated y downgraded. En “cada salto por separado” se
-            cuenta cada salto de una combinación; en “elemento completo”, los saltos marcados de esa combinación.
-          </li>
-          <li>
-            “Posiciones confirmadas” = posiciones de la pirueta que salen con nivel (las que no, salen como NL). “Media
-            jueces” es la nota media de los jueces (−3 a +3); “QOE medio” es el QOE en puntos.
-          </li>
+          <li>{t("esr_b1")}</li>
+          <li>{t("esr_b2")}</li>
+          <li>{t("esr_b3")}</li>
+          <li>{t("esr_b4")}</li>
         </ul>
       </div>
 
-      {stats.length === 0 && <p className="text-sm text-ice-100/60">Sin elementos detallados.</p>}
+      {stats.length === 0 && <p className="text-sm text-ice-100/60">{t("esr_none")}</p>}
 
       {groups.map((g) => {
         const rows = stats.filter((s) => s.group === g);
@@ -153,13 +140,13 @@ export default async function ElementRatesPage({ params, searchParams }: { param
         const cols = COLUMNS[g];
         return (
           <div key={g} className="overflow-hidden rounded-2xl border border-white/10">
-            <div className="bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ice-100/80">{TITLES[g] ?? g}</div>
+            <div className="bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ice-100/80">{t(`gt_${g}` as any)}</div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm tabular-nums">
                 <thead>
                   <tr className="text-left text-[11px] uppercase tracking-wider text-ice-100/50">
-                    <th className="px-4 py-2">Elemento</th>
-                    <th className={th}>Veces</th>
+                    <th className="px-4 py-2">{t("element")}</th>
+                    <th className={th}>{t("esr_times")}</th>
                     {cols.map((c) => (
                       <th key={c.h} className={th} title={c.title}>
                         {c.h}

@@ -67,7 +67,32 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // (nación | club) + nombre + puesto. Se localiza cada nombre conocido (los de
 // las tablas de detalle) para separar bien nación/club, nombre y puesto.
 // Pies y cabeceras que se repiten al cambiar de página dentro de una tabla.
-const PAGE_NOISE = /^(WORLDSKATE|Verified|Pl\.\s|\d{1,2}:\d\d:\d\d\s*[AP]M$)/i;
+const PAGE_NOISE = /^(WORLDSKATE|Verif\w*\s*\[|Verified|Pl\.\s|\d{1,2}:\d\d:\d\d\s*[AP]M$)/i;
+
+// Clubes de campeonatos nacionales: "CATCPA TONA (CATALANA)". La sigla de la comunidad va pegada
+// al nombre en algunas actas y en otras no; se quita para que el mismo club salga igual siempre, y
+// se unifican las grafías de la comunidad ("BALEARES" = "ILLES BALEARS", "VASCA" = "PAÍS VASCO").
+const REGION_ALIAS = { BALEARES: "ILLES BALEARS", VASCA: "PAÍS VASCO" };
+const REGION_CODE = {
+  CATALANA: "CAT", MADRILEÑA: "MDR", GALLEGA: "GAL", "CÁNTABRA": "CNT", "COMUNIDAD VALENCIANA": "CVA",
+  "CASTELLANO-LEONESA": "CLE", "ILLES BALEARS": "IBA", ARAGONESA: "ARA", "PAÍS VASCO": "PVA",
+  CANARIA: "CNR", NAVARRA: "NAV", ANDALUZA: "ANL", ASTURIANA: "AST",
+};
+const SPANISH_REGIONS = new Set([
+  ...Object.keys(REGION_CODE), "REGIÓN DE MURCIA", "EXTREMEÑA", "RIOJANA", "CASTELLANO-MANCHEGA", "CEUTA", "MELILLA",
+]);
+export function normClub(origin) {
+  const m = origin.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  if (!m) return { club: origin, spanish: false };
+  const region = REGION_ALIAS[m[2].trim()] || m[2].trim();
+  if (!SPANISH_REGIONS.has(region)) return { club: origin, spanish: false };
+  let name = m[1].replace(/^-\s*/, "").trim();
+  const code = REGION_CODE[region];
+  // No se quita si el club empieza por una palabra real que casualmente comienza igual (ARAGÓN..., GALICIA...).
+  const realWord = /^(ARAG[OÓ]N|NAVARR|ASTURI|GALICIA|GALLEG|CATALU|CATALAN|CANARI|ANDALU|CANTABR|CÁNTABR)/i;
+  if (code && name.startsWith(code) && /^[A-ZÁÉÍÓÚÑ]/.test(name.slice(code.length)) && !realWord.test(name)) name = name.slice(code.length);
+  return { club: name ? `${name} (${region})` : region, spanish: true };
+}
 
 export function parseResultsTable(text, names) {
   const lines = text.split("\n").map((l) => l.trim());
@@ -92,14 +117,16 @@ export function parseResultsTable(text, names) {
     let best = null;
     for (const name of names) {
       // Parejas: en el acta el nombre va "A B" en dos líneas, en el detalle "A - B".
-      const nm = clean(name).replace(/\s+-\s*/g, " ");
+      const nm = clean(name).replace(/\s+-\s*|\s*\/\s*/g, " ");
       const r = rest.match(new RegExp("^(.*?)" + escapeRe(nm).replace(/ /g, "\\s+(?:-\\s*)?") + "(?:\\s+.+?)?\\s*(?<!\\d)(\\d+)\\s*R?$"));
       if (r && (!best || nm.length > best.len)) best = { name, len: nm.length, r };
     }
     if (best) {
       const origin = clean(best.r[1]);
       const isNation = /^[A-Z]{3}$/.test(origin);
-      out.set(best.name, { rank: Number(best.r[2]), country: isNation ? origin : null, club: origin && !isNation ? origin : null });
+      const nc = origin && !isNation ? normClub(origin) : null;
+      // Club de una comunidad autónoma española => es de España aunque el acta no ponga nación.
+      out.set(best.name, { rank: Number(best.r[2]), country: isNation ? origin : nc?.spanish ? "ESP" : null, club: nc ? nc.club : null });
     }
   }
   return out;
@@ -119,11 +146,20 @@ export function parseFinalResult(text) {
   const rows = [];
   let cur = null;
   const head = /^(\d{1,3}) (\d{1,3}|-) (\d{1,3}|-)(?=\S)(.*)$/;
+  // Filas sin puestos por segmento (p.ej. quien no pasó a la 2ª parte, o la 2ª página de la tabla):
+  // "21CLUB PATIN LAVA (CANARIA) 26.00NOMBRE". El nº pegado al club es el puesto; si no sigue la
+  // secuencia se usa el siguiente al anterior.
+  const tail = /^(\d{1,3})(?![\d.])(?=[A-ZÁÉÍÓÚÑ"'(])(.*)$/;
   for (const l of body) {
     const h = l.match(head);
+    const t = !h && cur && l.match(tail);
     if (h) {
       if (cur) rows.push(cur);
       cur = { rank: Number(h[1]), text: h[4] };
+    } else if (t && /[A-Za-zÁÉÍÓÚÑ]/.test(t[2])) {
+      rows.push(cur);
+      const n = Number(t[1]);
+      cur = { rank: n === cur.rank + 1 ? n : cur.rank + 1, text: t[2] };
     } else if (cur && l) cur.text += " " + l;
   }
   if (cur) rows.push(cur);
@@ -139,12 +175,12 @@ export function parseFinalResult(text) {
 // Clave para casar el nombre de la clasificación final con el del detalle
 // (parejas: "A - B" en uno y "A B" en el otro).
 export function nameKey(n) {
-  return normalizeName(n).replace(/\s+-\s*/g, " ").replace(/\s+/g, " ").trim();
+  return normalizeName(n).replace(/\s+-\s*|\s*\/\s*/g, " ").replace(/\s+/g, " ").trim();
 }
 
 // "A - B" -> ["A", "B"]; un nombre sin " - " es una sola persona.
 export function splitTeam(name) {
-  const parts = name.split(/\s+-\s*/).map((x) => x.trim()).filter(Boolean);
+  const parts = name.split(/\s+-\s*|\s*\/\s*/).map((x) => x.trim()).filter(Boolean);
   if (parts.length === 2) return parts;
   // Parejas escritas "NOMBRE APELLIDO-NOMBRE APELLIDO" (guion sin espacios): se separan solo si
   // cada lado tiene al menos 2 palabras, para no romper nombres como "YING-FAN CHEN".

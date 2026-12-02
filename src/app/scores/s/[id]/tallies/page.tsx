@@ -4,6 +4,7 @@ import { scoresConfigured } from "@/lib/scoresDb";
 import { LoginWall, isLoggedIn } from "../../../_components/gate";
 import { getSegment, type PanelJudge } from "@/lib/scoresQueries";
 import { judgeKey, judgeScores, rankDesc } from "@/lib/judgeScores";
+import { getT } from "@/lib/scoresT";
 import { Crumbs, NotConfigured, RankBadge, SkaterLink, f2 } from "../../../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -36,9 +37,10 @@ function Table({
   panelValue: (r: any) => number;
   heads: (PanelJudge | undefined)[];
 }) {
+  const t = getT();
   const ranks = judges.map((j) => rankDesc(rows.map((x) => x.js[j]?.[field] ?? -Infinity)));
   const trend = judges.map((j) => mean(rows.map((x) => (x.js[j]?.[field] ?? 0) - mean(x.js.map((s) => s[field])))));
-  const th = "min-w-[3.1rem] px-1 py-1 text-center font-medium sm:w-16";
+  const th = "min-w-[2.7rem] px-1 py-1 text-center font-medium sm:w-16";
   const sticky = "sticky left-0 z-10 bg-[#141a2e]";
   return (
     <section className="space-y-2">
@@ -47,7 +49,7 @@ function Table({
         <table className="w-full text-[11px] tabular-nums sm:text-xs">
           <thead>
             <tr className="text-ice-100/50">
-              <th className={`${sticky} px-2 py-1.5 text-left font-medium`}>Patinador</th>
+              <th className={`${sticky} px-2 py-1.5 text-left font-medium`}>{t("skater")}</th>
               {judges.map((j) => {
                 const h = heads[j];
                 return (
@@ -61,14 +63,14 @@ function Table({
                   </th>
                 );
               })}
-              <th className="px-2 py-1 text-right font-medium">Panel</th>
+              <th className="px-2 py-1 text-right font-medium">{t("jh_panel")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((x, idx) => (
               <tr key={x.r.id} className="border-t border-white/5">
                 <td className={`${sticky} px-2 py-1.5`}>
-                  <div className="flex w-[8.5rem] items-center gap-1.5 sm:w-auto">
+                  <div className="flex w-[7rem] items-center gap-1.5 sm:w-auto">
                     <RankBadge rank={x.r.rank} />
                     <span className="truncate sm:whitespace-nowrap sm:overflow-visible">
                       <SkaterLink person={x.r.entry.person} partner={x.r.entry.partner} />
@@ -93,7 +95,7 @@ function Table({
           </tbody>
           <tfoot>
             <tr className="border-t border-white/10 text-ice-100/70">
-              <td className={`${sticky} px-2 py-1.5 text-left`}>Tendencia</td>
+              <td className={`${sticky} px-2 py-1.5 text-left`}>{t("trend")}</td>
               {trend.map((t, j) => (
                 <td key={j} className={`px-1 py-1.5 text-center ${t < -0.05 ? "text-rose-400" : t > 0.05 ? "text-accent" : ""}`}>
                   {sg(t)}
@@ -111,7 +113,8 @@ function Table({
 
 export default async function TalliesPage({ params }: { params: { id: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
-  if (!(await isLoggedIn())) return <LoginWall what="las notas por juez" path={`/scores/s/${params.id}/tallies`} />;
+  const t = getT();
+  if (!(await isLoggedIn())) return <LoginWall what={t("what_tallies")} path={`/scores/s/${params.id}/tallies`} />;
   const seg = await getSegment(params.id);
   if (!seg) notFound();
   const ev = seg.event;
@@ -130,21 +133,21 @@ export default async function TalliesPage({ params }: { params: { id: string } }
     <div className="space-y-5">
       <Crumbs
         items={[
-          { href: "/scores", label: "Resultados" },
+          { href: "/scores", label: t("results") },
           { href: `/scores/c/${ev.competition.id}`, label: ev.competition.name },
           { href: `/scores/e/${ev.id}`, label: ev.name },
           { href: `/scores/s/${seg.id}`, label: seg.name },
-          { label: "Notas por juez" },
+          { label: t("judge_scores") },
         ]}
       />
       <div>
         <h1 className="font-display text-2xl font-extrabold sm:text-3xl tracking-tight text-white">
           {ev.name} · {seg.name}
         </h1>
-        <p className="mt-1 text-sm text-ice-100/60">Notas por juez</p>
+        <p className="mt-1 text-sm text-ice-100/60">{t("judge_scores")}</p>
         <div className="mt-2 flex flex-wrap gap-2 text-xs">
           <Link href={`/scores/s/${seg.id}`} className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40">
-            Protocolos
+            {t("protocols")}
           </Link>
           {ev.segments.map((s: any) => (
             <Link
@@ -161,16 +164,16 @@ export default async function TalliesPage({ params }: { params: { id: string } }
       </div>
 
       {!rows.length ? (
-        <p className="text-sm text-ice-100/50">Este segmento no tiene el detalle por juez.</p>
+        <p className="text-sm text-ice-100/50">{t("no_tallies")}</p>
       ) : (
         <>
           {panel.length > 0 && (
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-ice-100/70">
-              <div className="mb-1 font-semibold text-ice-100">Panel de jueces</div>
+              <div className="mb-1 font-semibold text-ice-100">{t("panel_title")}</div>
               <div className="grid gap-x-6 gap-y-0.5 sm:grid-cols-2 lg:grid-cols-3">
                 {referee && (
                   <div>
-                    <span className="text-ice-100/50">Árbitro</span> {referee.name} <span className="text-ice-100/40">({referee.country})</span>
+                    <span className="text-ice-100/50">{t("referee")}</span> {referee.name} <span className="text-ice-100/40">({referee.country})</span>
                   </div>
                 )}
                 {panel
@@ -188,35 +191,25 @@ export default async function TalliesPage({ params }: { params: { id: string } }
             </div>
           )}
           {!panel.length && (
-            <p className="text-xs text-ice-100/40">Sin datos de jueces (país y nombre): vuelve a importar el acta de este segmento.</p>
+            <p className="text-xs text-ice-100/40">{t("no_panel")}</p>
           )}
 
           <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-ice-100/60">
-            El acta solo publica la <b>nota</b> de cada juez (−3 a +3). El <b>PCS por juez es exacto</b> (nota × factor).{" "}
-            {allExact ? (
-              <>
-                La <b>técnica y el total también son exactos</b>: cada nota se convierte en puntos con la tabla oficial de valores y el resultado
-                reproduce el QOE del acta.
-              </>
-            ) : (
-              <>
-                La <b>técnica y el total son estimados</b> en este segmento (no hay tabla de valores aplicable a todos sus elementos): cada nota se
-                convierte en puntos con el valor que el panel dio a ese elemento.
-              </>
-            )}{" "}
-            El puesto (#) es el que ocuparía el patinador si solo contara ese juez.
+            {t("tallies_intro1")}
+            {allExact ? t("tallies_exact") : t("tallies_est")}
+            {t("tallies_intro2")}
           </p>
 
-          <Table title={allExact ? "Total por juez" : "Total por juez (estimado)"} field="total" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.total} />
-          <Table title={allExact ? "Técnica por juez" : "Técnica por juez (estimada)"} field="tes" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.tes} />
+          <Table title={allExact ? t("t_total") : t("t_total_est")} field="total" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.total} />
+          <Table title={allExact ? t("t_tes") : t("t_tes_est")} field="tes" rows={rows} judges={judges} heads={heads} panelValue={(r) => r.tes} />
           <Table
-            title="Componentes por juez"
+            title={t("t_pcs")}
             field="pcs"
             rows={rows}
             judges={judges}
             heads={heads}
             panelValue={(r) => r.pcs}
-            note="Tendencia: diferencia media de cada juez frente a la media del panel en cada patinador. Negativo = más estricto."
+            note={t("t_pcs_note")}
           />
         </>
       )}

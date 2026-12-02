@@ -1,3 +1,4 @@
+import { SEASON_WORD } from "@/lib/i18n/config";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import CompetitionsSearch from "./CompetitionsSearch";
@@ -40,7 +41,7 @@ export default async function CompetitionsPage() {
     competitions.filter((c) => c.endDate >= now)[0] ?? competitions[competitions.length - 1];
   const locale = getLocale();
   const seasonBadge = current
-    ? `${locale === "en" ? "Season" : "Temporada"} ${current.season}`
+    ? `${SEASON_WORD[locale]} ${current.season}`
     : t.season;
 
   return (

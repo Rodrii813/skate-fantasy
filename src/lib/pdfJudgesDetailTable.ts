@@ -121,9 +121,16 @@ function parseChunk(chunk: string): SkaterDetailTable | null {
   // no se activa porque esas líneas no existen.
   let name = rawLines[0];
   let start = 1;
-  if (name && rawLines[1] && /^-?\p{Lu}[\p{Lu}' .-]*$/u.test(rawLines[1]) && !/^RANK\b/.test(rawLines[1])) {
-    name = `${name} ${rawLines[1]}`;
-    start = 2;
+  // (en parejas con nombres largos puede ocupar hasta 3 líneas)
+  while (
+    name &&
+    start < 4 &&
+    rawLines[start] &&
+    /^-?\p{Lu}[\p{Lu}' .-]*$/u.test(rawLines[start]) &&
+    !/^RANK\b/i.test(rawLines[start])
+  ) {
+    name = `${name} ${rawLines[start]}`;
+    start++;
   }
   const lines: string[] = [name];
   let joinNext = false;
@@ -139,6 +146,17 @@ function parseChunk(chunk: string): SkaterDetailTable | null {
       continue;
     }
     joinNext = false;
+    // Elementos cuyo nombre se parte en varias líneas ("2.50 2.30Dance Sequence1 One Partner
+    // Footwork" / "Sequence" / "OPFB 0-1-1-0.20"): se recomponen en una sola fila.
+    const prev = lines[lines.length - 1];
+    if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z]/.test(prev) && !/\d$/.test(prev) && /^[A-Za-z][A-Za-z/. ]*$/.test(l) && !/^(Total|Rank|Segment|Element|Component|Base|Value|Scores|Panel)/.test(l)) {
+      lines[lines.length - 1] = prev + " " + l;
+      continue;
+    }
+    if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z].*[A-Za-z]$/.test(prev) && /^[A-Za-z][A-Za-z0-9]{1,8}\s+(?:[+-]?\d)+(?:-?\d\.\d\d)?[%+*!HBTe]*$/.test(l)) {
+      lines[lines.length - 1] = prev + " " + l;
+      continue;
+    }
     lines.push(l);
   }
   if (!name) return null;

@@ -1,3 +1,4 @@
+import { SEASON_WORD } from "@/lib/i18n/config";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -322,7 +323,7 @@ export default async function FantasyHubPage({
           competitions={competitions}
           activeId={activeCompetition.id}
           hrefPrefix="/fantasy?competition="
-          seasonLabel={locale === "en" ? "Season" : "Temporada"}
+          seasonLabel={SEASON_WORD[locale]}
         />
 
         {/* Tarjetas de resumen: tu puesto global de esta competición y tu

@@ -7,7 +7,8 @@ const names = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const db = new PrismaClient();
 try {
   for (const name of names) {
-    const people = await db.person.findMany({ where: { normName: normalizeName(name) } });
+    let people = await db.person.findMany({ where: { normName: normalizeName(name) } });
+    if (!people.length) people = await db.person.findMany({ where: { name: { equals: name, mode: "insensitive" } } });
     if (!people.length) console.log(`\n"${name}": no existe`);
     for (const p of people) {
       console.log(`\n=== ${p.name} [${p.country ?? "?"}] ===`);

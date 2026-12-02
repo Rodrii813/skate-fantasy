@@ -100,12 +100,23 @@ export async function readPdf(file) {
 export function parseJudgesPanel(full) {
   const out = [];
   const seen = new Set();
-  for (const m of full.matchAll(/^(Referee|Judge\s+(\d+))\s+([A-Z]{2,3})\s+([^\n]+)$/gm)) {
-    const name = m[4].replace(/(Event Manager|Technical Controller|Controller|Specialist|Assistant|Data Operator).*$/, "").replace(/[.\s]+$/, "").trim();
+  const lines = [...full.matchAll(/^(Referee|Judge\s+(\d+))\s+([^\n]+)$/gm)];
+  // ¿El panel indica país ("Judge 1 ITA NOMBRE", "Judge 1 RFEP NOMBRE")? Solo si TODAS las líneas lo
+  // traen; en algunas actas de la federación española van sin país ("Judge 1 PILAR CASTRO").
+  const hasCountry = lines.length > 0 && lines.every((m) => /^[A-Z]{2,4}\s+\S/.test(m[3]));
+  for (const m of lines) {
+    let country = "ESP"; // acta sin país: son jueces de campeonatos de la federación española
+    let rest = m[3];
+    if (hasCountry) {
+      const cm = rest.match(/^([A-Z]{2,4})\s+(.+)$/);
+      country = cm[1] === "RFEP" ? "ESP" : cm[1];
+      rest = cm[2];
+    }
+    const name = rest.replace(/(Event Manager|Technical Controller|Controller|Specialist|Assistant|Data Operator).*$/, "").replace(/[.\s]+$/, "").trim();
     const n = m[2] ? Number(m[2]) : 0;
     if (!name || seen.has(n)) continue;
     seen.add(n);
-    out.push({ n, role: n ? "Judge" : "Referee", country: m[3], name });
+    out.push({ n, role: n ? "Judge" : "Referee", country, name });
   }
   return out.sort((a, b) => a.n - b.n);
 }

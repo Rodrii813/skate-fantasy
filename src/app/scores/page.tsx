@@ -2,20 +2,23 @@ import Link from "next/link";
 import { scoresConfigured } from "@/lib/scoresDb";
 import { getSeasons, getCompetitionsBySeason, searchPeople } from "@/lib/scoresQueries";
 import { NotConfigured, fmtDate } from "./_components/ui";
+import { circuitLabel } from "@/lib/scoresI18n";
+import { getT } from "@/lib/scoresT";
 
 export const dynamic = "force-dynamic";
 
 export default async function ScoresHome({ searchParams }: { searchParams: { q?: string; season?: string; circuit?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
+  const t = getT();
 
   const q = (searchParams.q || "").trim();
   if (q) {
     const people = await searchPeople(q);
     return (
       <div className="space-y-4">
-        <h1 className="font-display text-2xl font-extrabold">Patinadores · “{q}”</h1>
+        <h1 className="font-display text-2xl font-extrabold">{t("skaters_q", { q })}</h1>
         {people.length === 0 ? (
-          <p className="text-ice-100/60 text-sm">Sin resultados.</p>
+          <p className="text-ice-100/60 text-sm">{t("no_results")}</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {people.map((p) => (
@@ -26,7 +29,7 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
               >
                 <div className="font-semibold text-white">{p.name}</div>
                 <div className="text-xs text-ice-100/50">
-                  {p.country || "–"} · {p.n} participación{p.n === 1 ? "" : "es"}
+                  {p.country || "–"} · {p.n} {t.n("participation", p.n)}
                 </div>
               </Link>
             ))}
@@ -57,22 +60,22 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white">Resultados</h1>
+        <h1 className="font-display text-2xl font-extrabold sm:text-3xl tracking-tight text-white">{t("results")}</h1>
         <p className="text-sm text-ice-100/60 mt-1">
-          Histórico de competiciones de patinaje artístico con protocolos detallados de jueces.
+          {t("home_sub")}
         </p>
       </div>
 
       {seasons.length === 0 ? (
-        <p className="text-ice-100/60 text-sm">Todavía no hay competiciones importadas.</p>
+        <p className="text-ice-100/60 text-sm">{t("no_comps")}</p>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             {seasons.map((s) => (
               <Link
                 key={s}
                 href={`/scores?season=${s}`}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                   s === season
                     ? "bg-indigo-600 border-indigo-500 text-white"
                     : "bg-white/5 border-white/10 text-ice-100/80 hover:border-white/30"
@@ -85,8 +88,8 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
 
           {circuits.length > 1 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-ice-100/50">Circuito</span>
-              {[{ id: "", label: "Todos" }, ...circuits.map((c) => ({ id: c, label: c }))].map((c) => (
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-ice-100/50">{t("circuit")}</span>
+              {[{ id: "", label: t("all_m") }, ...circuits.map((c) => ({ id: c, label: circuitLabel(c, t.locale) }))].map((c) => (
                 <Link
                   key={c.id || "all"}
                   href={`/scores?season=${season}${c.id ? `&circuit=${encodeURIComponent(c.id)}` : ""}`}
@@ -105,19 +108,19 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
           {sections.map((sec) => (
             <div key={sec.circuit} className="overflow-hidden rounded-2xl border border-white/10">
               <div className="bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-ice-100/80">
-                {sec.circuit} · {season}
+                {circuitLabel(sec.circuit, t.locale)} · {season}
               </div>
               <div className="divide-y divide-white/5 bg-white/[0.03]">
                 {sec.comps.map((c: any) => (
                   <Link
                     key={c.id}
                     href={`/scores/c/${c.id}`}
-                    className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3 hover:bg-white/5 transition"
+                    className="flex flex-col gap-0.5 px-3 py-2.5 transition hover:bg-white/5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4 sm:px-4 sm:py-3"
                   >
-                    <span className="font-semibold text-accent">{c.name}</span>
+                    <span className="text-sm font-semibold leading-snug text-accent sm:text-base">{c.name}</span>
                     <span className="text-xs text-ice-100/50">{c.location || ""}</span>
-                    <span className="ml-auto text-xs text-ice-100/60 whitespace-nowrap">
-                      {c._count.events} prueba{c._count.events === 1 ? "" : "s"} · {fmtDate(c.startDate)}
+                    <span className="whitespace-nowrap text-xs text-ice-100/60 sm:ml-auto">
+                      {fmtDate(c.startDate)} · {c._count.events} {t.n("event", c._count.events)}
                     </span>
                   </Link>
                 ))}

@@ -1,3 +1,4 @@
+import { SEASON_WORD } from "@/lib/i18n/config";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -204,7 +205,7 @@ export default async function FantasyLeaderboardPage({
           competitions={competitions}
           activeId={activeCompetition.id}
           hrefPrefix="/fantasy/leaderboard?competition="
-          seasonLabel={locale === "en" ? "Season" : "Temporada"}
+          seasonLabel={SEASON_WORD[locale]}
         />
 
         <RankSummaryCards
