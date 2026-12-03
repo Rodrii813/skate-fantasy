@@ -110,6 +110,18 @@ async function saveMissingRanks(db, eventId, disc, rows) {
   return saved;
 }
 
+// Equipos (Show/Quartets/Precision): el club es la ficha. Se quita el título del programa: 'CLUB "Título"' o
+// "CLUB - Título". Con prefijo de país ("TEAMNL - CLUB") el club es lo de detrás. Igual que clean-team-names.mjs.
+function stripTeamTitle(n) {
+  let b = String(n).replace(/\s+['"‘“´`].*$/, "").trim();
+  if (/\s-\s/.test(b)) {
+    const parts = b.split(/\s+-\s+/);
+    b = (/^TEAM[A-Z]{2,3}$/i.test(parts[0].trim()) ? parts[1] : parts[0]).trim();
+  }
+  return b.replace(/[!\s]+$/, "").trim();
+}
+let keyTeam = false;
+
 async function applyFinals(db, finals) {
   if (!finals.length) return;
   const season = String(opt.season);
