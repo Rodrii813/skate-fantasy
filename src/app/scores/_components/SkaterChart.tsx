@@ -215,20 +215,35 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
               </text>
             ))}
             {series.map((s) => {
-              const segs: string[] = [];
-              let cur = "";
+              // Tramos entre puntos consecutivos: línea continua si son competiciones contiguas;
+              // discontinua si en medio hay competiciones sin dato de esta serie (salta el hueco).
+              const segs: { d: string; dashed: boolean }[] = [];
+              let prev = -1;
               pts.forEach((p, i) => {
                 const o = p.vals[s.key];
-                if (!o) {
-                  if (cur) segs.push(cur);
-                  cur = "";
-                } else cur += `${cur ? "L" : "M"}${x(i).toFixed(1)},${y(o.v).toFixed(1)}`;
+                if (!o) return;
+                if (prev >= 0) {
+                  const po = pts[prev].vals[s.key]!;
+                  segs.push({
+                    d: `M${x(prev).toFixed(1)},${y(po.v).toFixed(1)}L${x(i).toFixed(1)},${y(o.v).toFixed(1)}`,
+                    dashed: i - prev > 1,
+                  });
+                }
+                prev = i;
               });
-              if (cur) segs.push(cur);
               return (
                 <g key={s.key}>
-                  {segs.map((d, k) => (
-                    <path key={k} d={d} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" />
+                  {segs.map((g, k) => (
+                    <path
+                      key={k}
+                      d={g.d}
+                      fill="none"
+                      stroke={s.color}
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                      strokeDasharray={g.dashed ? "4 4" : undefined}
+                      opacity={g.dashed ? 0.6 : 1}
+                    />
                   ))}
                   {pts.map((p, i) => {
                     const o = p.vals[s.key];

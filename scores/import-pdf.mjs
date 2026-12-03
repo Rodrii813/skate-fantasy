@@ -12,6 +12,7 @@ import { extractText } from "unpdf";
 import { parseJudgesDetailTables } from "../src/lib/pdfJudgesDetailTable.ts";
 import { parseHeader, deriveEventInfo, segmentOrder, parseResultsTable, parseFinalResult, nameKey, splitTeam } from "./pdfMeta.mjs";
 import { isShowActa, parseShowActa } from "./pdfShow.mjs";
+import { parseLayoutActa, parseMultiEventResults, countEvents } from "./pdfLayoutActa.mjs";
 import { resolvePerson } from "./personMatch.mjs";
 import { normalizeName } from "../src/lib/normalizeName.ts";
 
@@ -67,7 +68,26 @@ if (!opt.competition) {
   process.exit(1);
 }
 
+// Actas RollArt v5.2.x (2025): el texto sale desordenado y el lector normal no encuentra nada; se vuelve
+// a leer por coordenadas (pdfLayoutActa.mjs). Las actas que ya se leían bien no cambian.
 export async function readPdf(file) {
+  try {
+    return await readPdfText(file);
+  } catch (e) {
+    if (!/No encuentro la cabecera|No se han podido leer/.test(e.message)) throw e;
+    const bytes = new Uint8Array(fs.readFileSync(file));
+    // PDF con varias pruebas juntas (impreso desde Word): solo se leen las tablas de resultados de cada una.
+    if ((await countEvents(bytes)) > 1) {
+      const actas = await parseMultiEventResults(bytes);
+      if (actas.length) return actas.map((a) => ({ file, ...a }));
+    }
+    const lay = await parseLayoutActa(bytes);
+    if (!lay || !lay.header) throw e;
+    return { file, ...lay };
+  }
+}
+
+async function readPdfText(file) {
   const buf = new Uint8Array(fs.readFileSync(file));
   const { text } = await extractText(buf);
   let full = Array.isArray(text) ? text.join("\n") : text;
@@ -271,8 +291,10 @@ for (const f of files) {
     process.exitCode = 1;
     continue;
   }
-  parsed.push(p);
-  summarize(p);
+  for (const one of [].concat(p)) {
+    parsed.push(one);
+    summarize(one);
+  }
 }
 if (!parsed.length) process.exit(1);
 if (!opt.season) opt.season = String(parsed[0].header.date?.getUTCFullYear() ?? new Date().getFullYear());
