@@ -103,6 +103,8 @@ model Entry {
   club      String? // club/federación (actas por clubes)
   finalRank Int?
   points    Float?
+  // Puesto en programas sin acta detallada (p. ej. corto no publicado): { "Short Program": 3 }. Sin puntuación.
+  segRanks  Json?
   results   SegmentResult[]
 
   @@unique([eventId, personId])

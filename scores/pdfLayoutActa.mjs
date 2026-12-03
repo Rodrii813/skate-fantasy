@@ -286,19 +286,35 @@ export async function parseFinalOnly(buf) {
   const revised = /\bREVISED\b/i.test(rows0[fi].join(" "));
   const rows = [];
   let nseg = 0;
+  let segCodes = [];
   for (const pg of pages) {
     let inTable = pg === pages[0] ? false : true;
     let last = null;
     for (const r of pg) {
       const line = r.join(" ");
-      if (!inTable) { if (/^Pl\.\s+Name/i.test(line)) inTable = true; continue; }
-      if (/^Pl\.\s+Name/i.test(line)) continue;
+      if (!inTable) {
+        if (/^Pl\.\s+Name/i.test(line)) {
+          inTable = true;
+          const pi = r.findIndex((c) => /^Points$/i.test(c));
+          if (pi >= 0) segCodes = r.slice(pi + 1).filter((c) => /^[A-Z]{2}$/.test(c));
+        }
+        continue;
+      }
+      if (/^Pl\.\s+Name/i.test(line)) {
+        const pi = r.findIndex((c) => /^Points$/i.test(c));
+        if (pi >= 0 && !segCodes.length) segCodes = r.slice(pi + 1).filter((c) => /^[A-Z]{2}$/.test(c));
+        continue;
+      }
       if (/WORLDSKATE|Verified|RollArt|^\d{2}\/\d{2}\/\d{4}/i.test(line)) { last = null; continue; }
       const ni = r.findIndex((c, i) => i > 1 && /^[A-Z]{3}$/.test(c) && /^\d{1,3}\.\d{1,2}$/.test(r[i + 1] || ""));
       if (/^\d{1,3}$/.test(r[0]) && ni > 1) {
         const tail = r.slice(ni + 2).filter((c) => /^\d{1,3}$/.test(c));
         nseg = Math.max(nseg, tail.length);
-        last = { rank: Number(r[0]), name: clean(r.slice(1, ni).join(" ")), nation: r[ni], points: Number(r[ni + 1]) };
+        // Puesto en cada programa ("SP", "FP", "SD", "FD"): columnas tras "Points", en el orden de la cabecera.
+        const cells = r.slice(ni + 2);
+        const segRanks = {};
+        segCodes.forEach((code, k) => { if (/^\d{1,3}$/.test(cells[k] || "")) segRanks[code] = Number(cells[k]); });
+        last = { rank: Number(r[0]), name: clean(r.slice(1, ni).join(" ")), nation: r[ni], points: Number(r[ni + 1]), segRanks };
         rows.push(last);
       } else if (last && r.length === 1 && /^[\p{Lu}0-9"'.\-/&()\s]+$/u.test(r[0])) {
         last.name = clean(last.name + " " + r[0]);

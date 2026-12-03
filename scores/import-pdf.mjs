@@ -118,15 +118,24 @@ async function applyFinals(db, finals) {
       const e = pick(r, exact);
       if (e) { found.set(r, e); used.add(e.id); }
     }
-    let ok = 0;
+    // Programas sin acta detallada (p. ej. el corto no publicado): el FINAL trae el puesto en cada programa
+    // (columnas SP/FP/SD/FD). Se guarda solo el puesto, sin puntuación, en Entry.segRanks.
+    const SEG = { SP: ["Short Program", /short/i], FP: ["Free Program", /free|long/i], SD: ["Style Dance", /style/i], FD: ["Free Dance", /free/i] };
+    const haveSegs = (await db.segment.findMany({ where: { eventId: event.id }, select: { name: true } })).map((x) => x.name);
+    const missingCodes = Object.keys(SEG).filter((c) => !haveSegs.some((n) => SEG[c][1].test(n)));
+    let ok = 0, ranksSaved = 0;
     const miss = [];
     for (const r of fo.rows) {
       const e = found.get(r);
       if (!e) { miss.push(r.name); continue; }
-      await db.entry.update({ where: { id: e.id }, data: { finalRank: r.rank, points: r.points } });
+      const data = { finalRank: r.rank, points: r.points };
+      const sr = {};
+      for (const c of missingCodes) if (r.segRanks && r.segRanks[c] != null) sr[SEG[c][0]] = r.segRanks[c];
+      if (Object.keys(sr).length) { data.segRanks = { ...(e.segRanks || {}), ...sr }; ranksSaved++; }
+      await db.entry.update({ where: { id: e.id }, data });
       ok++;
     }
-    console.log(`   ${fo.header.eventName}${fo.revised ? " (REVISED)" : ""}: ${ok}/${fo.rows.length}${miss.length ? " · sin participación: " + miss.join(", ") : ""}`);
+    console.log(`   ${fo.header.eventName}${fo.revised ? " (REVISED)" : ""}: ${ok}/${fo.rows.length}${ranksSaved ? ` · puestos de programas sin acta: ${ranksSaved}` : ""}${miss.length ? " · sin participación: " + miss.join(", ") : ""}`);
   }
 }
 

@@ -191,6 +191,16 @@ export default async function PersonPage({ params, searchParams }: { params: { i
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-4 sm:gap-5">
+                    {Object.entries(e.segRanks ?? {})
+                      .filter(([k]) => !e.results.some((r) => r.segment.toLowerCase() === k.toLowerCase()))
+                      .map(([k, pos]) => (
+                        <div key={k} className="block text-left sm:text-right">
+                          <span className="block whitespace-nowrap text-[10px] text-ice-100/50">{k}</span>
+                          <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-ice-50">
+                            <RankBadge rank={pos} />
+                          </span>
+                        </div>
+                      ))}
                     {e.results.map((r) => (
                       <Link key={r.id} href={`/scores/s/${r.segmentId}?entry=${e.entryId}`} className="block text-left sm:text-right">
                         <span className="block whitespace-nowrap text-[10px] text-ice-100/50">{r.segment}</span>
@@ -202,7 +212,7 @@ export default async function PersonPage({ params, searchParams }: { params: { i
                     <div className="text-left sm:text-right">
                       <span className="block text-[10px] text-ice-100/50">{t("final")}</span>
                       <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-ice-50">
-                        {e.results.length > 0 && f2(e.results.reduce((a, r) => a + r.total, 0))} <RankBadge rank={e.finalRank} />
+                        {(e.points != null || e.results.length > 0) && f2(e.points ?? e.results.reduce((a, r) => a + r.total, 0))} <RankBadge rank={e.finalRank} />
                       </span>
                     </div>
                   </div>
