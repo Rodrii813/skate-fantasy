@@ -33,6 +33,23 @@ export async function readPdf(file) {
   }
 }
 
+// Fecha y lugar de otro PDF de la misma carpeta (PDFs sueltos por patinador a los que les falta la cabecera).
+const sibCache = new Map();
+async function siblingHeader(dir, self) {
+  if (sibCache.has(dir)) return sibCache.get(dir);
+  let found = null;
+  const names = fs.readdirSync(dir).filter((f) => /\.pdf$/i.test(f) && path.join(dir, f) !== self).slice(0, 25);
+  for (const n of names) {
+    try {
+      const t = (await extractText(new Uint8Array(fs.readFileSync(path.join(dir, n))))).text;
+      const h = parseHeader(Array.isArray(t) ? t.join("\n") : t);
+      if (h && h.date) { found = { date: h.date, location: h.location, titleHint: h.titleHint }; break; }
+    } catch { /* siguiente */ }
+  }
+  sibCache.set(dir, found);
+  return found;
+}
+
 async function readPdfText(file) {
   const buf = new Uint8Array(fs.readFileSync(file));
   const { text } = await extractText(buf);
@@ -54,6 +71,10 @@ async function readPdfText(file) {
   }
   const header = parseHeader(full);
   if (!header) throw new Error("No encuentro la cabecera (RESULTS DETAILS) en " + path.basename(file));
+  if (!header.date) {
+    const sib = await siblingHeader(path.dirname(file), file);
+    if (sib) { header.date = sib.date; header.location = header.location || sib.location; header.titleHint = header.titleHint || sib.titleHint; }
+  }
   const details = parseJudgesDetailTables(full);
   if (!details.length) throw new Error("No se han podido leer resultados detallados en " + path.basename(file));
   let table = parseResultsTable(full, details.map((d) => d.name));

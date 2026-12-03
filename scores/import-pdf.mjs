@@ -69,6 +69,36 @@ if (!opt.competition) {
 // Clasificaciones finales sueltas: se buscan las participaciones YA importadas de esa prueba (por nombre) y se les
 // pone el puesto y los puntos finales. No crea personas ni pruebas. Orden: primero las actas con menos
 // programas, luego las más completas y, a igualdad, la REVISED (la definitiva).
+// Puesto en un programa sin acta detallada (p. ej. el corto no publicado). Columnas del FINAL: "SP/FP/LP" (patinaje),
+// "SD/FD" (danza) o, si el PDF no las nombra, S1 (1.er programa) y S2 (2.º).
+const isDanceDisc = (d) => /Dance/i.test(d || "");
+function segCodeName(code, disc) {
+  if (code === "SP" || code === "S1") return isDanceDisc(disc) ? "Style Dance" : "Short Program";
+  if (code === "SD") return "Style Dance";
+  if (code === "FD") return "Free Dance";
+  if (code === "FP" || code === "LP" || code === "S2") return isDanceDisc(disc) ? "Free Dance" : "Free Program";
+  return null;
+}
+const SEG_RE = { "Short Program": /short/i, "Style Dance": /style/i, "Free Program": /free|long/i, "Free Dance": /free/i };
+// rows: [{ entry, segRanks }]. Solo guarda los programas que NO tienen segmento en el evento.
+async function saveMissingRanks(db, eventId, disc, rows) {
+  const have = (await db.segment.findMany({ where: { eventId }, select: { name: true } })).map((x) => x.name);
+  let saved = 0;
+  for (const { entry, segRanks } of rows) {
+    if (!segRanks) continue;
+    const sr = {};
+    for (const [code, pos] of Object.entries(segRanks)) {
+      const nm = segCodeName(code, disc);
+      if (nm && !have.some((h) => SEG_RE[nm].test(h))) sr[nm] = pos;
+    }
+    if (Object.keys(sr).length) {
+      await db.entry.update({ where: { id: entry.id }, data: { segRanks: { ...(entry.segRanks || {}), ...sr } } });
+      saved++;
+    }
+  }
+  return saved;
+}
+
 async function applyFinals(db, finals) {
   if (!finals.length) return;
   const season = String(opt.season);
@@ -118,23 +148,18 @@ async function applyFinals(db, finals) {
       const e = pick(r, exact);
       if (e) { found.set(r, e); used.add(e.id); }
     }
-    // Programas sin acta detallada (p. ej. el corto no publicado): el FINAL trae el puesto en cada programa
-    // (columnas SP/FP/SD/FD). Se guarda solo el puesto, sin puntuación, en Entry.segRanks.
-    const SEG = { SP: ["Short Program", /short/i], FP: ["Free Program", /free|long/i], LP: ["Free Program", /free|long/i], SD: ["Style Dance", /style/i], FD: ["Free Dance", /free/i] };
-    const haveSegs = (await db.segment.findMany({ where: { eventId: event.id }, select: { name: true } })).map((x) => x.name);
-    const missingCodes = Object.keys(SEG).filter((c) => !haveSegs.some((n) => SEG[c][1].test(n)));
+    // Programas sin acta detallada: el FINAL trae el puesto en cada programa. Se guarda solo el puesto (Entry.segRanks).
     let ok = 0, ranksSaved = 0;
     const miss = [];
+    const rankRows = [];
     for (const r of fo.rows) {
       const e = found.get(r);
       if (!e) { miss.push(r.name); continue; }
-      const data = { finalRank: r.rank, points: r.points };
-      const sr = {};
-      for (const c of missingCodes) if (r.segRanks && r.segRanks[c] != null) sr[SEG[c][0]] = r.segRanks[c];
-      if (Object.keys(sr).length) { data.segRanks = { ...(e.segRanks || {}), ...sr }; ranksSaved++; }
-      await db.entry.update({ where: { id: e.id }, data });
+      await db.entry.update({ where: { id: e.id }, data: { finalRank: r.rank, points: r.points } });
+      rankRows.push({ entry: e, segRanks: r.segRanks });
       ok++;
     }
+    ranksSaved = await saveMissingRanks(db, event.id, event.discipline, rankRows);
     console.log(`   ${fo.header.eventName}${fo.revised ? " (REVISED)" : ""}: ${ok}/${fo.rows.length}${ranksSaved ? ` · puestos de programas sin acta: ${ranksSaved}` : ""}${miss.length ? " · sin participación: " + miss.join(", ") : ""}`);
   }
 }
@@ -156,6 +181,7 @@ async function apply(parsed, finals = []) {
   const { PrismaClient } = await import("./generated/client/index.js");
   const db = new PrismaClient();
   const people = { matched: 0, created: 0, homonym: [], ambiguous: [] };
+  const pendingRanks = [];
   const countPerson = (how, name) => {
     if (how === "matched") people.matched++;
     else if (how === "created") people.created++;
@@ -246,6 +272,7 @@ async function apply(parsed, finals = []) {
           create: { eventId: event.id, personId: person.id, ...entryData },
           update: entryData,
         });
+        if (f && f.segRanks && Object.keys(f.segRanks).length) pendingRanks.push({ eventId: event.id, disc: info.discipline, row: { entry, segRanks: f.segRanks } });
         const res = { rank: t.rank ?? null, tes: d.tes, pcs: d.pcs, ded: d.ded, total: d.total, detail: d };
         await db.segmentResult.upsert({
           where: { entryId_segmentId: { entryId: entry.id, segmentId: segment.id } },
@@ -255,6 +282,12 @@ async function apply(parsed, finals = []) {
       }
       console.log(`OK ${path.basename(p.file)}: ${details.length} resultados en ${header.eventName} · ${header.segmentName}`);
     }
+    // Puesto de programas sin acta (p. ej. corto no publicado) que traen las clasificaciones finales dentro de las actas.
+    const byEv = new Map();
+    for (const x of pendingRanks) { const k = x.eventId; byEv.set(k, byEv.get(k) || { disc: x.disc, rows: [] }); byEv.get(k).rows.push(x.row); }
+    let nRanks = 0;
+    for (const [eid, v] of byEv) nRanks += await saveMissingRanks(db, eid, v.disc, v.rows);
+    if (nRanks) console.log(`\nPuestos de programas sin acta guardados: ${nRanks}`);
     await applyFinals(db, finals);
   } finally {
     await db.$disconnect();

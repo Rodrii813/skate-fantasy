@@ -165,6 +165,10 @@ export async function parseLayoutActa(buf) {
   for (const rows of flat) {
     if (!rows.some((r) => r[0] === "Pl.")) continue;
     const fin = rows.some((r) => r.includes("Points") && r[0] === "Pl.");
+    // Códigos de programa tras "Points" ("SP LP", "SD FD"): el puesto en cada uno va en las celdas siguientes.
+    const hdr = rows.find((r) => r[0] === "Pl." && r.includes("Points"));
+    const hp = hdr ? hdr.findIndex((c) => /^Points$/i.test(c)) : -1;
+    const codes = hp >= 0 ? hdr.slice(hp + 1).filter((c) => /^[A-Z]{2}$/.test(c)) : [];
     for (let ri = 0; ri < rows.length; ri++) {
       const r = rows[ri];
       if (!isInt(r[0]) || r.length < 4) continue;
@@ -175,7 +179,11 @@ export async function parseLayoutActa(buf) {
       if (nx && nx.length === 1 && /^[\p{Lu}'.\- ]+$/u.test(nx[0]) && !/^(Pl\.|Verified)/.test(nx[0])) nm = `${nm} - ${clean(nx[0])}`;
       const pts = r.slice(ni + 1).filter(isDec).map(num);
       if (!nm || !pts.length) continue;
-      if (fin) final.push({ rank: Number(r[0]), points: isShow ? pts[pts.length - 1] : pts[0], name: nm, origin: r[ni] });
+      if (fin) {
+        const segRanks = {};
+        if (!isShow) { const cells = r.slice(ni + 2); codes.forEach((c, k) => { if (/^\d{1,3}$/.test(cells[k] || "")) segRanks[c] = Number(cells[k]); }); }
+        final.push({ rank: Number(r[0]), points: isShow ? pts[pts.length - 1] : pts[0], name: nm, origin: r[ni], segRanks });
+      }
     }
   }
   // Cabecera de la prueba desde la primera página de detalle.

@@ -14,7 +14,14 @@ export function parseHeader(text) {
   const head = lines.slice(Math.max(0, idx - 4), idx).filter(Boolean);
   // línea 1: "<lugar> - dd/mm/aaaa"; línea 2: "<prueba> - <segmento>"; línea 3: título libre
   const dateLine = head.find((l) => /\d{2}\/\d{2}\/\d{4}\s*$/.test(l));
-  if (!dateLine) return null;
+  if (!dateLine) {
+    // PDF recortado por arriba (sin lugar/fecha ni título de competición): solo queda "<prueba> - <segmento>".
+    // La fecha y el lugar se completan con otro PDF de la misma carpeta (ver readActa.mjs).
+    const only = head.length === 1 ? head[0] : null;
+    if (!only || !/\s-\s/.test(only) || /\d/.test(only.replace(/\b(U\d+|\d+)\b/g, ""))) return null;
+    const c2 = only.lastIndexOf(" - ");
+    return { location: null, date: null, eventName: clean(only.slice(0, c2)), segmentName: clean(only.slice(c2 + 3)), titleHint: null };
+  }
   const dm = dateLine.match(/^(.*?)\s*-\s*(\d{2})\/(\d{2})\/(\d{4})\s*$/);
   const location = dm ? clean(dm[1]) : null;
   const date = dm ? new Date(Date.UTC(+dm[4], +dm[3] - 1, +dm[2])) : null;
@@ -162,7 +169,7 @@ export function parseFinalResult(text) {
     const t = !h && cur && l.match(tail);
     if (h) {
       if (cur) rows.push(cur);
-      cur = { rank: Number(h[1]), text: h[4] };
+      cur = { rank: Number(h[1]), text: h[4], s1: h[2], s2: h[3] };
     } else if (t && /[A-Za-zÁÉÍÓÚÑ]/.test(t[2])) {
       rows.push(cur);
       const n = Number(t[1]);
@@ -178,7 +185,10 @@ export function parseFinalResult(text) {
   for (const r of rows) {
     const m = clean(r.text).match(/^(.*?)\s*(\d{2,3}\.\d\d)\s*(\S.*)$/);
     if (!m) continue;
-    out.push({ rank: r.rank, points: Number(m[2]), name: clean(m[3]), origin: clean(m[1]) });
+    const segRanks = {};
+    if (/^\d+$/.test(r.s1 || "")) segRanks.S1 = Number(r.s1);
+    if (/^\d+$/.test(r.s2 || "")) segRanks.S2 = Number(r.s2);
+    out.push({ rank: r.rank, points: Number(m[2]), name: clean(m[3]), origin: clean(m[1]), segRanks });
   }
   return out;
 }

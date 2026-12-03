@@ -57,20 +57,23 @@ for (const f of files) {
     if (r.kind === "skip") {
       row.estado = r.useless ? "inútil" : (r.support || /live results/.test(r.reason)) ? "apoyo (se ignora)" : "no reconocido"; row.detalle = r.reason; row.mover = r.useless;
     } else if (r.kind === "final") {
+      row.hint = (r.final.header.titleHint || "").trim();
       row.estado = "clasificación final"; row.detalle = `${r.final.header.eventName} · ${r.final.rows.length} filas${r.final.revised ? " · REVISED" : ""}`;
     } else {
       row.estado = "acta";
+      row.hint = (r.actas[0]?.header?.titleHint || "").trim();
+      row.keys = r.actas.map((a) => `${a.header.eventName}|${a.header.segmentName}`);
       const warns = [];
       row.detalle = r.actas.map((a) => {
         const d = a.details.length;
         const ranks = [...a.table.values()].map((v) => v.rank).filter((x) => x != null);
         if (new Set(ranks).size < ranks.length) warns.push(`${a.header.eventName}: puestos repetidos`);
         if (a.final.length) {
-          const fk = new Set(a.final.map((x) => nameKey(x.name)));
-          const miss = a.details.filter((x) => !fk.has(nameKey(x.name))).length;
+          const base = (n) => (/Show|Quartet|Precision/i.test(a.header.eventName) ? n.replace(/\s+['"‘“´`].*$/, "").replace(/\s+-\s+.*$/, "") : n);
+          const fk = new Set(a.final.map((x) => nameKey(base(x.name))));
+          const miss = a.details.filter((x) => !fk.has(nameKey(base(x.name)))).length;
           if (miss) warns.push(`${a.header.eventName}: ${miss} sin clasificación final`);
         }
-        if (a.details.some((x) => /\s-\s|['"]/.test(x.name) && /Show|Quartet|Precision/i.test(a.header.eventName))) warns.push(`${a.header.eventName}: equipo con título pegado`);
         if (!a.header.date) warns.push(`${a.header.eventName}: sin fecha`);
         return `${a.header.eventName} · ${a.header.segmentName} (${d})`;
       }).join(" | ");
@@ -109,6 +112,50 @@ if (warned.length) {
   console.log(`\nAVISOS (${warned.length}):`);
   for (const r of warned.slice(0, 40)) console.log(`  ${r.carpeta}\\${r.archivo} — ${r.aviso}`);
   if (warned.length > 40) console.log(`  … y ${warned.length - 40} más (en audit-report.csv)`);
+}
+
+// ---- dos competiciones mezcladas en una carpeta (p. ej. "World Cup Final" y "World Cup Final - Last Chance")
+// Señal: la misma prueba y programa sale en dos PDFs distintos de la misma carpeta. Al importarlas juntas,
+// la segunda pisa a la primera (mismo patinador, mismo programa).
+const splitPlan = []; // { carpeta, hint, suffix, files:[row] }
+const dirs = new Set(rows.map((r) => r.carpeta));
+for (const d of dirs) {
+  const inDir = rows.filter((r) => r.carpeta === d && r.estado !== "duplicado");
+  const byKey = new Map();
+  for (const r of inDir) for (const k of r.keys || []) byKey.set(k, [...(byKey.get(k) || []), r]);
+  // Choque real: mismo programa en PDFs distintos Y con títulos de competición distintos. Un PDF por patinador
+  // (Taça de Portugal, Dança...) repite prueba y título, y no es un choque.
+  const clash = [...byKey.entries()].filter(([, v]) => new Set(v.map((x) => x.archivo)).size > 1 && new Set(v.map((x) => (x.hint || "").toLowerCase()).filter(Boolean)).size > 1);
+  if (!clash.length) continue;
+  const hints = new Map();
+  for (const r of inDir) if (r.hint) hints.set(r.hint.toLowerCase(), (hints.get(r.hint.toLowerCase()) || 0) + 1);
+  const modal = [...hints.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  const minority = new Set();
+  for (const [, v] of clash) for (const r of v) if (r.hint && r.hint.toLowerCase() !== modal) minority.add(r.hint.toLowerCase());
+  console.log(`\nCOLISIÓN en ${d}: ${clash.length} pruebas/programas aparecen en 2 PDFs (dos competiciones mezcladas, una pisa a la otra).`);
+  for (const [k, v] of clash.slice(0, 5)) console.log(`   ${k.replace("|", " · ")}: ${v.map((x) => x.archivo + " [" + (x.hint || "?") + "]").join("  /  ")}`);
+  for (const h of minority) {
+    // Solo se separa de forma automática cuando el título extra se limita a ampliar el principal
+    // ("World Cup Final" -> "World Cup Final - Last Chance"). Títulos distintos (categorías A/B de un mismo
+    // campeonato, o dos campeonatos con nombres sin relación) se dejan a mano.
+    if (!modal || !h.startsWith(modal)) { console.log(`   (títulos distintos sin relación: "${h}" — revísalo a mano, no se separa solo)`); continue; }
+    const orig = inDir.find((r) => (r.hint || "").toLowerCase() === h)?.hint || h;
+    const suffix = (h.startsWith(modal) ? orig.slice(modal.length) : orig).replace(/^[\s\-–:]+/, "").replace(/[\\/:*?"<>|]/g, "").trim() || "otra";
+    const files = inDir.filter((r) => (r.hint || "").toLowerCase() === h);
+    splitPlan.push({ carpeta: d, suffix, files });
+    console.log(`   -> los ${files.length} PDFs con el título "${h}" pasarían a la carpeta "${path.basename(d)} - ${suffix}"`);
+  }
+}
+if (splitPlan.length && !args.includes("--split")) console.log("\nPara separarlos añade --split (mueve los PDFs a una carpeta hermana; no borra nada).");
+if (splitPlan.length && args.includes("--split")) {
+  for (const sp of splitPlan) {
+    const dest = path.join(root, path.dirname(sp.carpeta), `${path.basename(sp.carpeta)} - ${sp.suffix}`);
+    fs.mkdirSync(dest, { recursive: true });
+    for (const r of sp.files) {
+      try { fs.renameSync(path.join(root, r.carpeta, r.archivo), path.join(dest, r.archivo)); } catch (e) { console.log(`  no se pudo mover ${r.archivo}: ${e.message}`); }
+    }
+    console.log(`  Separados ${sp.files.length} PDFs en ${dest}`);
+  }
 }
 
 // ---- mover inútiles
