@@ -16,6 +16,7 @@ type Entry = {
   season?: string | null;
   date: Date | null;
   finalRank: number | null;
+  points?: number | null;
   results: { total: number; rank: number | null; segment: string }[];
 };
 
@@ -88,7 +89,14 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
         s2: (() => { const r = segmentAt(e.results, 1); return r ? { v: r.total, rank: r.rank, seg: r.segment } : null; })(),
         // El total solo se dibuja si hay corto Y libre; con un único segmento sería un punto repetido
         // que hace saltar la línea de golpe.
-        total: e.results.length >= 2 ? { v: e.results.reduce((a, r) => a + r.total, 0), rank: e.finalRank, seg: "Total" } : null,
+        // Excepción: con un solo programa con acta (el otro sin publicar) pero total oficial distinto del programa,
+        // se dibuja el total oficial del acta FINAL.
+        total:
+          e.results.length >= 2
+            ? { v: e.points ?? e.results.reduce((a, r) => a + r.total, 0), rank: e.finalRank, seg: "Total" }
+            : e.results.length === 1 && e.points != null && Math.abs(e.points - e.results[0].total) > 0.01
+              ? { v: e.points, rank: e.finalRank, seg: "Total" }
+              : null,
       },
     }));
   if (pts.length < 2) return null;

@@ -120,7 +120,7 @@ async function applyFinals(db, finals) {
     }
     // Programas sin acta detallada (p. ej. el corto no publicado): el FINAL trae el puesto en cada programa
     // (columnas SP/FP/SD/FD). Se guarda solo el puesto, sin puntuación, en Entry.segRanks.
-    const SEG = { SP: ["Short Program", /short/i], FP: ["Free Program", /free|long/i], SD: ["Style Dance", /style/i], FD: ["Free Dance", /free/i] };
+    const SEG = { SP: ["Short Program", /short/i], FP: ["Free Program", /free|long/i], LP: ["Free Program", /free|long/i], SD: ["Style Dance", /style/i], FD: ["Free Dance", /free/i] };
     const haveSegs = (await db.segment.findMany({ where: { eventId: event.id }, select: { name: true } })).map((x) => x.name);
     const missingCodes = Object.keys(SEG).filter((c) => !haveSegs.some((n) => SEG[c][1].test(n)));
     let ok = 0, ranksSaved = 0;
