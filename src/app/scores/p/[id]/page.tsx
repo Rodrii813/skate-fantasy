@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
-import { getPerson } from "@/lib/scoresQueries";
+import { getPerson, modalityOf } from "@/lib/scoresQueries";
 import { getT } from "@/lib/scoresT";
 import { Crumbs, Flag, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
 import ShowMoreList from "../../_components/ShowMoreList";
@@ -27,10 +27,10 @@ export default async function PersonPage({ params, searchParams }: { params: { i
   // Quien compite en varias modalidades (Free Skating, Solo Dance…) tiene un perfil por modalidad:
   // gráfica, récords y tablas no se mezclan.
   const counts = new Map<string, number>();
-  for (const e of allEntries) counts.set(e.discipline, (counts.get(e.discipline) ?? 0) + 1);
+  for (const e of allEntries) counts.set(modalityOf(e), (counts.get(modalityOf(e)) ?? 0) + 1);
   const modalities = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
   const selected = searchParams.d && modalities.includes(searchParams.d) ? searchParams.d : modalities[0];
-  const entries = modalities.length > 1 ? allEntries.filter((e) => e.discipline === selected) : allEntries;
+  const entries = modalities.length > 1 ? allEntries.filter((e) => modalityOf(e) === selected) : allEntries;
   const dq = modalities.length > 1 ? `?d=${encodeURIComponent(selected)}` : "";
 
   const seasons = Array.from(new Set(entries.map((e) => e.season))).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));

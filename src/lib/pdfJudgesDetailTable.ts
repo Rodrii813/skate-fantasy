@@ -126,7 +126,7 @@ function parseChunk(chunk: string): SkaterDetailTable | null {
     name &&
     start < 4 &&
     rawLines[start] &&
-    /^-?\p{Lu}[\p{Lu}' .-]*$/u.test(rawLines[start]) &&
+    /^-?[\p{Lu}{¡¿(][\p{Lu}\d' .\-{}¡!¿?()&,]*$/u.test(rawLines[start]) &&
     !/^RANK\b/i.test(rawLines[start])
   ) {
     name = `${name} ${rawLines[start]}`;
@@ -134,11 +134,8 @@ function parseChunk(chunk: string): SkaterDetailTable | null {
   }
   const lines: string[] = [name];
   let joinNext = false;
-  let patternCode = false;
   for (const l of rawLines.slice(start)) {
     if (/^[YN]{2,}\s*\(.*\)$/.test(l) || /^(N\([a-z]+\)\s*)+$/.test(l)) continue;
-    // Danzas obligatorias ("Compulsory"): tras cada elemento va una línea de "key points" (N(e) Y Y Y).
-    if (lines.length > 1 && /^(?:[YN](?:\([a-z]\))?\s*)+$/.test(l)) continue;
     if (/^Couple \([ML]\)$/.test(l)) {
       joinNext = true;
       continue;
@@ -152,23 +149,14 @@ function parseChunk(chunk: string): SkaterDetailTable | null {
     // Elementos cuyo nombre se parte en varias líneas ("2.50 2.30Dance Sequence1 One Partner
     // Footwork" / "Sequence" / "OPFB 0-1-1-0.20"): se recomponen en una sola fila.
     const prev = lines[lines.length - 1];
-    // Pattern Sequence de las obligatorias: "2.80 2.80Pattern Sequence1 Swing Foxtrot Couple Section" /
-    // "1" / "SFC1L3 00000.00" -> una sola fila.
-    if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z].*[A-Za-z]$/.test(prev) && /^\d$/.test(l)) {
-      lines[lines.length - 1] = prev + " " + l;
-      patternCode = true;
-      continue;
-    }
     if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z]/.test(prev) && !/\d$/.test(prev) && /^[A-Za-z][A-Za-z/. ]*$/.test(l) && !/^(Total|Rank|Segment|Element|Component|Base|Value|Scores|Panel)/.test(l)) {
       lines[lines.length - 1] = prev + " " + l;
       continue;
     }
-    if (lines.length > 1 && (patternCode || /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z].*[A-Za-z]$/.test(prev)) && /^[A-Za-z][A-Za-z0-9]{1,8}\s+(?:[+-]?\d)+(?:-?\d\.\d\d)?[%+*!HBTe]*$/.test(l)) {
+    if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z].*[A-Za-z]$/.test(prev) && /^[A-Za-z][A-Za-z0-9]{1,8}\s+(?:[+-]?\d)+(?:-?\d\.\d\d)?[%+*!HBTe]*$/.test(l)) {
       lines[lines.length - 1] = prev + " " + l;
-      patternCode = false;
       continue;
     }
-    patternCode = false;
     lines.push(l);
   }
   if (!name) return null;

@@ -3,6 +3,7 @@
 //   node --import tsx scores/delete-competitions.mjs --keep "A" "B" "C"    (simula: borraría todas menos esas)
 //   node --import tsx scores/delete-competitions.mjs --keep "A" "B" --yes  (borra de verdad)
 //   node --import tsx scores/delete-competitions.mjs --delete "X" --yes    (borra solo esas)
+//   node --import tsx scores/delete-competitions.mjs --like "show" --yes    (borra las que CONTIENEN ese texto)
 // Los nombres tienen que coincidir exactamente. Con --orphans borra además las personas
 // que se quedan sin ninguna participación.
 import { PrismaClient } from "./generated/client/index.js";
@@ -15,6 +16,7 @@ const names = [];
 for (const a of args) {
   if (a === "--keep") mode = "keep";
   else if (a === "--delete") mode = "delete";
+  else if (a === "--like") mode = "like"; // borra las competiciones cuyo nombre CONTIENE el texto
   else if (a.startsWith("--")) continue;
   else names.push(a);
 }
@@ -30,11 +32,13 @@ try {
   if (!mode || !names.length) {
     console.log('\nUsa --keep "Nombre" ... o --delete "Nombre" ... para elegir.');
   } else {
-    const missing = names.filter((n) => !comps.some((c) => c.name === n));
+    const missing = mode === "like" ? names.filter((n) => !comps.some((c) => c.name.toLowerCase().includes(n.toLowerCase()))) : names.filter((n) => !comps.some((c) => c.name === n));
     if (missing.length) {
       console.log("\nNo coinciden con ninguna competición (revisa mayúsculas y espacios):\n  " + missing.join("\n  "));
     } else {
-      const toDelete = comps.filter((c) => (mode === "keep" ? !names.includes(c.name) : names.includes(c.name)));
+      const toDelete = comps.filter((c) =>
+        mode === "keep" ? !names.includes(c.name) : mode === "like" ? names.some((n) => c.name.toLowerCase().includes(n.toLowerCase())) : names.includes(c.name),
+      );
       console.log(`\n${yes ? "BORRANDO" : "Borraría"} ${toDelete.length}:`);
       for (const c of toDelete) console.log(`  - [${c.season}] ${c.name}`);
       if (yes) {

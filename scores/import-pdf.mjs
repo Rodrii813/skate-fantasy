@@ -90,9 +90,18 @@ export async function readPdf(file) {
   if (!header) throw new Error("No encuentro la cabecera (RESULTS DETAILS) en " + path.basename(file));
   const details = parseJudgesDetailTables(full);
   if (!details.length) throw new Error("No se han podido leer resultados detallados en " + path.basename(file));
-  const table = parseResultsTable(full, details.map((d) => d.name));
-  const final = parseFinalResult(full);
+  let table = parseResultsTable(full, details.map((d) => d.name));
+  let final = parseFinalResult(full);
   const judges = parseJudgesPanel(full);
+  // PDF individual de una federación que publica un PDF por patinador (p.ej. Portugal): junto al PDF,
+  // "<archivo>.pdf.json" (lo crea scores/fetch-fpp.mjs) trae nombre, club, puesto y clasificación final.
+  const side = file + ".json";
+  if (details.length === 1 && fs.existsSync(side)) {
+    const meta = JSON.parse(fs.readFileSync(side, "utf8"));
+    details[0].name = meta.name;
+    table = new Map([[meta.name, { rank: meta.rank ?? null, country: null, club: meta.club || null }]]);
+    final = meta.finalRank ? [{ rank: meta.finalRank, points: meta.finalPoints ?? null, name: meta.name, origin: meta.club || "" }] : [];
+  }
   return { file, header, details, table, final, judges };
 }
 
@@ -104,9 +113,12 @@ export function parseJudgesPanel(full) {
   // ¿El panel indica país ("Judge 1 ITA NOMBRE", "Judge 1 RFEP NOMBRE")? Solo si TODAS las líneas lo
   // traen; en algunas actas de la federación española van sin país ("Judge 1 PILAR CASTRO").
   const hasCountry = lines.length > 0 && lines.every((m) => /^[A-Z]{2,4}\s+\S/.test(m[3]));
+  const defCountry = opt.country || "ESP"; // acta sin país: jueces del país del campeonato (por defecto, España)
   for (const m of lines) {
-    let country = "ESP"; // acta sin país: son jueces de campeonatos de la federación española
+    let country = defCountry;
     let rest = m[3];
+    // Actas donde solo algunos jueces llevan el país ("Judge 2 POR CAROLINA COSTA"): se quita el prefijo.
+    if (!hasCountry && opt.country && rest.startsWith(opt.country + " ")) rest = rest.slice(opt.country.length + 1);
     if (hasCountry) {
       const cm = rest.match(/^([A-Z]{2,4})\s+(.+)$/);
       country = cm[1] === "RFEP" ? "ESP" : cm[1];
@@ -147,6 +159,14 @@ async function apply(parsed) {
   try {
     for (const p of parsed) {
       const { header, details, table, final, judges } = p;
+      // Con --country (campeonato nacional), si ningún patinador del acta lleva ese país, los códigos de
+      // 3 letras que se leyeron como nación son siglas de CLUB (GNA, FCA...): pasan a club.
+      if (opt.country && table.size) {
+        const vals = [...table.values()];
+        if (!vals.some((v) => v.country === opt.country) && vals.some((v) => v.country)) {
+          for (const v of vals) if (v.country) { v.club = v.club ?? v.country; v.country = null; }
+        }
+      }
       const info = deriveEventInfo(header.eventName);
       const season = String(opt.season);
       const comp = await db.competition.upsert({
@@ -189,11 +209,16 @@ async function apply(parsed) {
             if (rest) fullName = d.name.trim() + " - " + rest.toUpperCase();
           }
         }
-        const [nameA, nameB] = noSplit ? [d.name.trim()] : splitTeam(fullName);
-        const { person, how } = await resolvePerson(db, nameA, t.country || null);
+        // "( OPEN )" no es parte del nombre. Equipos (Show/Quartets/Precision): el club es la ficha y el
+        // nombre del grupo "{ARIA}" se quita, salvo que dos grupos del mismo club compitan en esta prueba.
+        const stripOpen = (n) => n.replace(/\s*\(\s*OPEN\s*\)/gi, "").replace(/\s+/g, " ").trim();
+        const teamBase = (n) => stripOpen(n).replace(/\s*\{[^}]*\}?\s*$/, "").trim();
+        const sameClub = details.filter((x) => teamBase(x.name) === teamBase(d.name)).length;
+        const [nameA, nameB] = noSplit ? [sameClub > 1 ? stripOpen(d.name) : teamBase(d.name)] : splitTeam(stripOpen(fullName));
+        const { person, how } = await resolvePerson(db, nameA, t.country || opt.country || null);
         let partner = null;
         if (nameB) {
-          const r2 = await resolvePerson(db, nameB, t.country || null);
+          const r2 = await resolvePerson(db, nameB, t.country || opt.country || null);
           partner = r2.person;
           countPerson(r2.how, nameB);
         }

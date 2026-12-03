@@ -117,6 +117,21 @@ const personInclude = {
   results: { include: { segment: true } },
 } as const;
 
+// Modalidad con la que se agrupa el perfil de un patinador o club. Los equipos (Show, Quartets,
+// Precision) se separan además por categoría o tamaño ("Show · Small", "Quartets · Juniores"),
+// porque sus puntuaciones no son comparables entre sí.
+const TEAM_DISCIPLINES = ["Show", "Quartets", "Precision"];
+export function modalityOf(e: { discipline?: string | null; category?: string | null }): string {
+  const d = e.discipline ?? "Otros";
+  if (!TEAM_DISCIPLINES.includes(d)) return d;
+  const c = (e.category ?? "").trim();
+  if (!c) return d;
+  const key = c.toLowerCase();
+  const label = /^junior/.test(key) ? "Juniores" : /^senior/.test(key) ? "Seniores" : /^cadet/.test(key) ? "Cadets" : c;
+  // En Show, "Junior Groups" se llama así; Small/Large son los tamaños de grupo.
+  return `${d} · ${d === "Show" && label === "Juniores" ? "Junior" : label}`;
+}
+
 async function _getPerson(id: string) {
   const person = await db.person.findUnique({ where: { id } });
   if (!person) return null;
@@ -252,7 +267,8 @@ async function _getElementStats(id: string, discipline?: string) {
   const person = await db.person.findUnique({ where: { id } });
   if (!person) return null;
   // Cada modalidad (Free Skating, Solo Dance, Parejas…) se calcula por separado.
-  const disc = discipline ? { event: { discipline: discipline === "Otros" ? null : discipline } } : {};
+  const discName = discipline ? discipline.split(" · ")[0] : "";
+  const disc = discName ? { event: { discipline: discName === "Otros" ? null : discName } } : {};
   const results = await db.segmentResult.findMany({
     where: { entry: { OR: [{ personId: id }, { partnerId: id }], ...disc } },
     select: { detail: true },

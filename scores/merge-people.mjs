@@ -2,13 +2,17 @@
 // y la grafía sobrante queda como alias, así las próximas importaciones ya la reconocen.
 //   node --import tsx scores/merge-people.mjs "Nombre principal" "Nombre sobrante"          (simula)
 //   node --import tsx scores/merge-people.mjs "Nombre principal" "Nombre sobrante" --yes    (une)
+// También se puede usar el id: "id:abc123" (el script lo muestra si un nombre no existe).
+// --name "Nombre final" cambia el nombre con el que se queda la ficha.
 // Mismo nombre y distinto país: "FOLLOT NINA|FRA" "FOLLOT NINA|ITA".
 // Los nombres se buscan sin tener en cuenta mayúsculas ni acentos.
 import { PrismaClient } from "./generated/client/index.js";
 
 const args = process.argv.slice(2);
 const yes = args.includes("--yes");
-const [keepName, dropName] = args.filter((a) => !a.startsWith("--"));
+const ni = args.indexOf("--name"); // --name "Nombre final": nombre con el que se queda la ficha unida
+const newName = ni >= 0 ? args[ni + 1] : null;
+const [keepName, dropName] = args.filter((a, i) => !a.startsWith("--") && !(ni >= 0 && i === ni + 1));
 if (!keepName || !dropName) {
   console.error('Uso: merge-people.mjs "Nombre principal" "Nombre sobrante" [--yes]');
   process.exit(1);
@@ -20,10 +24,20 @@ try {
   const find = async (arg) => {
     // "Nombre|FRA" permite elegir entre dos fichas con el mismo nombre y distinto país.
     const [name, ctry] = arg.split("|");
+    if (name.startsWith("id:")) {
+      const p = await db.person.findUnique({ where: { id: name.slice(3).trim() } });
+      if (!p) { console.error(`No existe la persona ${name}.`); process.exit(1); }
+      return p;
+    }
     let rows = await db.person.findMany({ where: { normName: norm(name) } });
     if (ctry) rows = rows.filter((r) => (r.country ?? "") === ctry.trim().toUpperCase());
     if (rows.length !== 1) {
       console.error(`"${name}": ${rows.length ? "hay " + rows.length + " personas con ese nombre (indica una sola)" : "no existe"}.`);
+      if (!rows.length) {
+        const last = norm(name).split(" ").pop();
+        const near = await db.person.findMany({ where: { OR: [{ normName: { contains: last } }, { name: { contains: last, mode: "insensitive" } }] }, take: 15 });
+        if (near.length) console.error("Parecidos (puedes usar id:XXXX en lugar del nombre):\n" + near.map((p) => `  id:${p.id}  ${p.name} [${p.country ?? "?"}]`).join("\n"));
+      }
       process.exit(1);
     }
     return rows[0];
@@ -54,6 +68,7 @@ try {
   console.log(`Sobrante:  ${drop.name} [${drop.country ?? "?"}]`);
   console.log(`Participaciones que pasan al principal: ${movable.length} + ${asPartner.length} como pareja`);
   if (fusable.length) console.log(`Participaciones que se fusionan con otra de la misma prueba: ${fusable.length}`);
+  if (newName) console.log(`Nombre final: ${newName}`);
   if (!yes) console.log("\n(Simulación: no se ha cambiado nada. Añade --yes.)");
   else {
     for (const e of movable) await db.entry.update({ where: { id: e.id }, data: { personId: keep.id } });
@@ -75,6 +90,10 @@ try {
     } else console.log(`Unidos, pero el sobrante conserva ${left} participaciones y no se ha borrado.`);
     // El nombre más completo (más palabras) pasa a ser el que se muestra.
     if (drop.name.split(/\s+/).length > keep.name.split(/\s+/).length) await db.person.update({ where: { id: keep.id }, data: { name: drop.name } });
+    if (newName) {
+      await db.person.update({ where: { id: keep.id }, data: { name: newName, normName: norm(newName) } });
+      console.log(`Nombre final: ${newName}`);
+    }
   }
 } finally {
   await db.$disconnect();
