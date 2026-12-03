@@ -186,6 +186,16 @@ export async function parseLayoutActa(buf) {
     if (isShow && header) header.segmentName = "Show";
     if (header) header.titleHint = clean(lines[0]);
   }
+  // Equipos (Quartets, Show, Precision, Grupos): la línea de debajo del nombre es el TÍTULO DEL PROGRAMA
+  // ("CRSG" / "TIARNA"), no una pareja. Se había pegado al nombre ("CRSG - TIARNA") y ese equipo no
+  // casaba con su detalle (quedaba último y sin clasificación). Se deja solo el nombre del equipo.
+  if (header && /quartet|show|precision|group/i.test(header.eventName)) {
+    const known = new Set(details.map((d) => d.name));
+    for (const f of final) {
+      const cut = f.name.indexOf(" - ");
+      if (cut > 0 && !known.has(f.name) && known.has(f.name.slice(0, cut))) f.name = f.name.slice(0, cut);
+    }
+  }
   return { header, details, table, final, judges: parsePanel(all), noSplit: isShow || undefined };
 }
 
@@ -254,4 +264,91 @@ export async function countEvents(buf) {
     if (rows.some((r) => /^RESULTS DETAILS$/i.test(r.join(" ")))) evs.add(clean((rows[2] || []).join(" ")).replace(/\s+-\s+[^-]+$/, ""));
   }
   return evs.size;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Acta SOLO de "FINAL RESULT" (sin detalle de jueces), típica de campeonatos antiguos: "Pl. Name Club Nation
+// Points SP FP". No crea resultados por programa; sirve para fijar el puesto y los puntos finales de las
+// participaciones que ya existen (desempates incluidos). "REVISED" marca la versión corregida.
+export async function parseFinalOnly(buf) {
+  const pages = (await layoutLines(buf)).map((pg) => pg.map((r) => r.map((c) => c.s)));
+  const rows0 = pages[0] || [];
+  const fi = rows0.findIndex((r) => /^FINAL RESULT\b/i.test(r.join(" ")));
+  if (fi < 3) return null;
+  const title = clean(rows0[fi - 3].join(" "));
+  const locDate = clean(rows0[fi - 2].join(" ")).replace(/\s*-\s*(?=\d{2}\/)/, " - ");
+  const evSeg = clean(rows0[fi - 1].join(" "));
+  const header = parseHeader(`${title}\n${locDate}\n${evSeg}\nRESULTS DETAILS`);
+  if (!header) return null;
+  // "Free Skating Men cat. Seniores" == "Free Skating Men Seniores" (nombre de la prueba en las actas de detalle)
+  header.eventName = clean(header.eventName.replace(/\bcat\.?\s+/i, ""));
+  header.titleHint = title;
+  const revised = /\bREVISED\b/i.test(rows0[fi].join(" "));
+  const rows = [];
+  let nseg = 0;
+  for (const pg of pages) {
+    let inTable = pg === pages[0] ? false : true;
+    let last = null;
+    for (const r of pg) {
+      const line = r.join(" ");
+      if (!inTable) { if (/^Pl\.\s+Name/i.test(line)) inTable = true; continue; }
+      if (/^Pl\.\s+Name/i.test(line)) continue;
+      if (/WORLDSKATE|Verified|RollArt|^\d{2}\/\d{2}\/\d{4}/i.test(line)) { last = null; continue; }
+      const ni = r.findIndex((c, i) => i > 1 && /^[A-Z]{3}$/.test(c) && /^\d{1,3}\.\d{1,2}$/.test(r[i + 1] || ""));
+      if (/^\d{1,3}$/.test(r[0]) && ni > 1) {
+        const tail = r.slice(ni + 2).filter((c) => /^\d{1,3}$/.test(c));
+        nseg = Math.max(nseg, tail.length);
+        last = { rank: Number(r[0]), name: clean(r.slice(1, ni).join(" ")), nation: r[ni], points: Number(r[ni + 1]) };
+        rows.push(last);
+      } else if (last && r.length === 1 && /^[\p{Lu}0-9"'.\-/&()\s]+$/u.test(r[0])) {
+        last.name = clean(last.name + " " + r[0]);
+      }
+    }
+  }
+  if (!rows.length) return null;
+  return { header, rows, revised, nseg };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Actas de Show/Quartets del sistema ANTIGUO por ordinales (2021-2022): "LARGE GROUP • Result Long Programme /
+// Resultado Programa Largo" con columnas Name, Nation, Points, M.V., Rule y la posición de cada juez (1..7).
+// No hay TES/PCS: la puntuación es el total ("Points") y el puesto sale de los ordinales, no de los puntos
+// (por eso una nota mayor puede quedar por detrás). Se guarda puesto y total; los ordinales no se guardan.
+export async function parseOrdinalShow(buf) {
+  const pages = (await layoutLines(buf)).map((pg) => pg.map((r) => r.map((c) => c.s)));
+  const rows0 = pages[0] || [];
+  const ti = rows0.findIndex((r) => /•\s*Result\s+\S*\s*Programme/i.test(r.join(" ")));
+  if (ti < 0) return null;
+  const cat = clean(rows0[ti].join(" ").split("•")[0]);
+  let eventName;
+  if (/large/i.test(cat)) eventName = "Show Large Groups";
+  else if (/small/i.test(cat)) eventName = "Show Small Groups";
+  else if (/quartet/i.test(cat)) eventName = /junior/i.test(cat) ? "Quartets Juniores" : "Quartets Seniores";
+  else return null;
+  const isQuartet = /quartet/i.test(eventName);
+  // Fecha y lugar (solo los traen las actas de 2022): "Buenos Aires – ARGENTINA" y "25/10/2022 – 06/11/2022".
+  let date = null, location = null;
+  for (const r of rows0.slice(0, ti)) {
+    const line = r.join(" ");
+    const dm = line.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (dm && !date) date = new Date(Date.UTC(+dm[3], +dm[2] - 1, +dm[1]));
+    else if (/\s[–-]\s*[A-ZÁÉÍÓÚ]{3,}/.test(line) && !/\d{2}\/\d{2}\/\d{4}/.test(line) && !location) location = clean(line.split(/\s[–-]\s/)[0]);
+  }
+  const details = [], table = new Map(), final = [];
+  for (const pg of pages) {
+    for (const r of pg) {
+      const ni = r.findIndex((c, i) => i > 0 && /^[A-Z]{3}$/.test(c) && /^\d{1,3}\.\d{1,3}$/.test(r[i + 1] || ""));
+      if (!/^\d{1,2}$/.test(r[0]) || ni < 1) continue;
+      const name = clean(r.slice(1, ni).join(" "));
+      const points = Number(r[ni + 1]);
+      if (!name || table.has(name)) continue;
+      const rank = Number(r[0]);
+      details.push({ name, judgeCount: 0, elements: [], baseTotal: null, qoeTotal: null, components: [], tes: 0, pcs: 0, ded: 0, total: points });
+      table.set(name, { rank, country: r[ni], club: null });
+      final.push({ rank, points, name, origin: r[ni] });
+    }
+  }
+  if (!details.length) return null;
+  const header = { location, date, eventName, segmentName: isQuartet ? "Quartets" : "Show", titleHint: cat };
+  return { header, details, table, final, judges: [], noSplit: true };
 }

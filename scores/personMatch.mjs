@@ -75,11 +75,12 @@ export async function resolvePerson(db, name, country) {
   if (country && !match.country) data.country = country;
   if (accents(name) > accents(match.name)) data.name = name;
   if (viaSubset) {
-    // Se queda el nombre más completo y se guarda la otra grafía como alias.
+    // Se queda el nombre más completo. NO se guarda alias: con nombres comunes ("Pau Garcia") un
+    // alias fijaría la unión para siempre y mezclaría a dos personas distintas. Así, si más
+    // adelante hay dos candidatos, se crea otra ficha en vez de adivinar.
     if (name.split(/\s+/).length > match.name.split(/\s+/).length) data.name = name;
-    try {
-      await db.personAlias.create({ data: { personId: match.id, alias: norm } });
-    } catch {}
+    console.log(`   PARECIDO: "${name}" se ha unido a "${match.name}" (mismo país, nombre parcial). Revísalo.`);
+    (globalThis.__parecidos ||= []).push(`"${name}" -> "${match.name}" [${country}] id:${match.id}`);
   }
   if (Object.keys(data).length) match = await db.person.update({ where: { id: match.id }, data });
   return { person: match, how };

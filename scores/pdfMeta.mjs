@@ -23,7 +23,14 @@ export function parseHeader(text) {
   if (!evLine) return null;
   const cut = evLine.lastIndexOf(" - ");
   // Pruebas de un solo segmento (p.ej. "Quartets Seniores") no llevan " - segmento".
-  const eventName = clean(cut < 0 ? evLine : evLine.slice(0, cut));
+  let eventName = clean(cut < 0 ? evLine : evLine.slice(0, cut));
+  // Actas antiguas (2021-2022): el Inline Free Skating se llama igual que el Free Skating ("Free Skating Men
+  // cat. Seniores") y solo se distingue en el título de la competición ("ASWC 2021 Senior Men's Inline").
+  // Sin esto, los dos se mezclan en la misma prueba (dos primeros, patinadores de otra modalidad...).
+  const dli = lines.slice(0, idx).lastIndexOf(dateLine);
+  let compTitle = "";
+  for (let k = dli - 1; k >= 0; k--) if (lines[k]) { compTitle = lines[k]; break; }
+  if (/\binline\b/i.test(compTitle) && /^Free Skating/i.test(eventName)) eventName = "Inline " + eventName;
   const segmentName = cut < 0 ? (/quartet/i.test(evLine) ? "Quartets" : "Final") : clean(evLine.slice(cut + 3));
   const titleHint = head[di + 2] ? clean(head[di + 2]) : null;
   return { location, date, eventName, segmentName, titleHint };

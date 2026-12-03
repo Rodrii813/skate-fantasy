@@ -8,11 +8,8 @@
 //        --competition "Campeonato de Europa 2026" --season 2026 --apply
 import fs from "node:fs";
 import path from "node:path";
-import { extractText } from "unpdf";
-import { parseJudgesDetailTables } from "../src/lib/pdfJudgesDetailTable.ts";
-import { parseHeader, deriveEventInfo, segmentOrder, parseResultsTable, parseFinalResult, nameKey, splitTeam } from "./pdfMeta.mjs";
-import { isShowActa, parseShowActa } from "./pdfShow.mjs";
-import { parseLayoutActa, parseMultiEventResults, countEvents } from "./pdfLayoutActa.mjs";
+import { deriveEventInfo, segmentOrder, nameKey, splitTeam } from "./pdfMeta.mjs";
+import { readAny, ctx } from "./readActa.mjs";
 import { resolvePerson } from "./personMatch.mjs";
 import { normalizeName } from "../src/lib/normalizeName.ts";
 
@@ -25,6 +22,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a.startsWith("--")) opt[a.slice(2)] = argv[++i];
   else inputs.push(a.replace(/["\\\s]+$/, ""));
 }
+ctx.country = opt.country || null;
 if (!inputs.length) {
   console.error('Uso: import-pdf.mjs <carpeta-o-pdfs...> [--competition "Nombre"] [--season 2026] [--circuit "España"] [--apply]');
   console.error("Si pasas UNA carpeta, su nombre se usa como nombre de la competición.");
@@ -68,89 +66,68 @@ if (!opt.competition) {
   process.exit(1);
 }
 
-// Actas RollArt v5.2.x (2025): el texto sale desordenado y el lector normal no encuentra nada; se vuelve
-// a leer por coordenadas (pdfLayoutActa.mjs). Las actas que ya se leían bien no cambian.
-export async function readPdf(file) {
-  try {
-    return await readPdfText(file);
-  } catch (e) {
-    if (!/No encuentro la cabecera|No se han podido leer/.test(e.message)) throw e;
-    const bytes = new Uint8Array(fs.readFileSync(file));
-    // PDF con varias pruebas juntas (impreso desde Word): solo se leen las tablas de resultados de cada una.
-    if ((await countEvents(bytes)) > 1) {
-      const actas = await parseMultiEventResults(bytes);
-      if (actas.length) return actas.map((a) => ({ file, ...a }));
+// Clasificaciones finales sueltas: se buscan las participaciones YA importadas de esa prueba (por nombre) y se les
+// pone el puesto y los puntos finales. No crea personas ni pruebas. Orden: primero las actas con menos
+// programas, luego las más completas y, a igualdad, la REVISED (la definitiva).
+async function applyFinals(db, finals) {
+  if (!finals.length) return;
+  const season = String(opt.season);
+  const comp = await db.competition.findUnique({ where: { season_name: { season, name: opt.competition } } });
+  if (!comp) return;
+  const key = (n) => nameKey(String(n).replace(/\s*\{[^}]*\}?\s*$/, "").replace(/\s*\(\s*OPEN\s*\)/gi, "").replace(/\s+['"‘“].*$/, "")).split(" ").sort().join(" ");
+  const ordered = [...finals].sort((a, b) => a.nseg - b.nseg || Number(a.revised) - Number(b.revised));
+  console.log("\nClasificaciones finales:");
+  for (const fo of ordered) {
+    const event = await db.event.findUnique({ where: { competitionId_name: { competitionId: comp.id, name: fo.header.eventName } } });
+    if (!event) { console.log(`   (sin prueba importada) ${fo.header.eventName} — ${path.basename(fo.file)}`); continue; }
+    const entries = await db.entry.findMany({ where: { eventId: event.id }, include: { person: true, partner: true } });
+    // Alias de las personas de la prueba ("Diogo Craveiro" también se escribió "Diogo António Cunha Craveiro").
+    const ids = [...new Set(entries.flatMap((e) => [e.personId, e.partnerId].filter(Boolean)))];
+    const aliasMap = new Map();
+    for (const a of await db.personAlias.findMany({ where: { personId: { in: ids } } })) aliasMap.set(a.personId, [...(aliasMap.get(a.personId) || []), a.alias]);
+    const toks = (n) => key(n).split(" ").filter(Boolean);
+    const variants = (pp) => (pp ? [pp.name, ...(aliasMap.get(pp.id) || [])] : []);
+    // Formas de escribir una participación: la persona, la pareja y las dos juntas (en cualquier orden).
+    const cands = new Map(entries.map((e) => {
+      const a = variants(e.person), b = variants(e.partner);
+      const out = [...a.map(toks), ...b.map(toks)];
+      for (const x of a) for (const y of b) out.push([...toks(x), ...toks(y)]);
+      return [e.id, out];
+    }));
+    const used = new Set();
+    const pick = (r, exact) => {
+      const rt = toks(r.name);
+      let best = null, bestScore = 0, tie = false;
+      for (const e of entries) {
+        if (used.has(e.id)) continue;
+        if (r.nation && e.country && r.nation !== e.country) continue;
+        for (const ct of cands.get(e.id)) {
+          const [small, big] = rt.length <= ct.length ? [rt, ct] : [ct, rt];
+          let score = 0;
+          if (exact) score = rt.length === ct.length && [...rt].sort().join(" ") === [...ct].sort().join(" ") ? 1 : 0;
+          else if (small.length >= 2 && small.every((t) => big.includes(t))) score = small.length / big.length;
+          if (score > bestScore) { best = e; bestScore = score; tie = false; }
+          else if (score === bestScore && score > 0 && best && best.id !== e.id) tie = true;
+        }
+      }
+      return best && !tie ? best : null;
+    };
+    const found = new Map(); // fila -> participación
+    for (const exact of [true, false]) for (const r of fo.rows) {
+      if (found.has(r)) continue;
+      const e = pick(r, exact);
+      if (e) { found.set(r, e); used.add(e.id); }
     }
-    const lay = await parseLayoutActa(bytes);
-    if (!lay || !lay.header) throw e;
-    return { file, ...lay };
-  }
-}
-
-async function readPdfText(file) {
-  const buf = new Uint8Array(fs.readFileSync(file));
-  const { text } = await extractText(buf);
-  let full = Array.isArray(text) ? text.join("\n") : text;
-  // Actas de SHOW (grupos): solo componentes por juez, sin elementos.
-  if (isShowActa(full)) {
-    const sh = parseShowActa(full);
-    if (!sh || !sh.details.length) throw new Error("No se han podido leer resultados detallados en " + path.basename(file));
-    return { file, ...sh, judges: parseJudgesPanel(full), noSplit: true };
-  }
-  // Acta solo-PANEL: si hay un "Live Results" en la misma carpeta, se usa para puesto/nación.
-  if (!/^RESULTS DETAILS/im.test(full)) {
-    const dir = path.dirname(file);
-    const live = fs.readdirSync(dir).find((f) => /live.?results/i.test(f) && /\.pdf$/i.test(f));
-    if (live) {
-      const t2 = (await extractText(new Uint8Array(fs.readFileSync(path.join(dir, live))))).text;
-      full += "\n" + (Array.isArray(t2) ? t2.join("\n") : t2);
+    let ok = 0;
+    const miss = [];
+    for (const r of fo.rows) {
+      const e = found.get(r);
+      if (!e) { miss.push(r.name); continue; }
+      await db.entry.update({ where: { id: e.id }, data: { finalRank: r.rank, points: r.points } });
+      ok++;
     }
+    console.log(`   ${fo.header.eventName}${fo.revised ? " (REVISED)" : ""}: ${ok}/${fo.rows.length}${miss.length ? " · sin participación: " + miss.join(", ") : ""}`);
   }
-  const header = parseHeader(full);
-  if (!header) throw new Error("No encuentro la cabecera (RESULTS DETAILS) en " + path.basename(file));
-  const details = parseJudgesDetailTables(full);
-  if (!details.length) throw new Error("No se han podido leer resultados detallados en " + path.basename(file));
-  let table = parseResultsTable(full, details.map((d) => d.name));
-  let final = parseFinalResult(full);
-  const judges = parseJudgesPanel(full);
-  // PDF individual de una federación que publica un PDF por patinador (p.ej. Portugal): junto al PDF,
-  // "<archivo>.pdf.json" (lo crea scores/fetch-fpp.mjs) trae nombre, club, puesto y clasificación final.
-  const side = file + ".json";
-  if (details.length === 1 && fs.existsSync(side)) {
-    const meta = JSON.parse(fs.readFileSync(side, "utf8"));
-    details[0].name = meta.name;
-    table = new Map([[meta.name, { rank: meta.rank ?? null, country: null, club: meta.club || null }]]);
-    final = meta.finalRank ? [{ rank: meta.finalRank, points: meta.finalPoints ?? null, name: meta.name, origin: meta.club || "" }] : [];
-  }
-  return { file, header, details, table, final, judges };
-}
-
-// Panel de jueces del acta ("Judge 1 POR NOMBRE APELLIDO"); sale repetido en cada página.
-export function parseJudgesPanel(full) {
-  const out = [];
-  const seen = new Set();
-  const lines = [...full.matchAll(/^(Referee|Judge\s+(\d+))\s+([^\n]+)$/gm)];
-  // ¿El panel indica país ("Judge 1 ITA NOMBRE", "Judge 1 RFEP NOMBRE")? Solo si TODAS las líneas lo
-  // traen; en algunas actas de la federación española van sin país ("Judge 1 PILAR CASTRO").
-  const hasCountry = lines.length > 0 && lines.every((m) => /^[A-Z]{2,4}\s+\S/.test(m[3]));
-  const defCountry = opt.country || "ESP"; // acta sin país: jueces del país del campeonato (por defecto, España)
-  for (const m of lines) {
-    let country = defCountry;
-    let rest = m[3];
-    // Actas donde solo algunos jueces llevan el país ("Judge 2 POR CAROLINA COSTA"): se quita el prefijo.
-    if (!hasCountry && opt.country && rest.startsWith(opt.country + " ")) rest = rest.slice(opt.country.length + 1);
-    if (hasCountry) {
-      const cm = rest.match(/^([A-Z]{2,4})\s+(.+)$/);
-      country = cm[1] === "RFEP" ? "ESP" : cm[1];
-      rest = cm[2];
-    }
-    const name = rest.replace(/(Event Manager|Technical Controller|Controller|Specialist|Assistant|Data Operator).*$/, "").replace(/[.\s]+$/, "").trim();
-    const n = m[2] ? Number(m[2]) : 0;
-    if (!name || seen.has(n)) continue;
-    seen.add(n);
-    out.push({ n, role: n ? "Judge" : "Referee", country, name });
-  }
-  return out.sort((a, b) => a.n - b.n);
 }
 
 function summarize(p) {
@@ -166,7 +143,7 @@ function summarize(p) {
   }
 }
 
-async function apply(parsed) {
+async function apply(parsed, finals = []) {
   const { PrismaClient } = await import("./generated/client/index.js");
   const db = new PrismaClient();
   const people = { matched: 0, created: 0, homonym: [], ambiguous: [] };
@@ -232,7 +209,10 @@ async function apply(parsed) {
         // "( OPEN )" no es parte del nombre. Equipos (Show/Quartets/Precision): el club es la ficha y el
         // nombre del grupo "{ARIA}" se quita, salvo que dos grupos del mismo club compitan en esta prueba.
         const stripOpen = (n) => n.replace(/\s*\(\s*OPEN\s*\)/gi, "").replace(/\s+/g, " ").trim();
-        const teamBase = (n) => stripOpen(n).replace(/\s*\{[^}]*\}?\s*$/, "").trim();
+        // En Show/Precision/Quartets el título del programa va tras el club entre comillas ("CPA TONA 'ETERNAL DATA'",
+        // 'ROLLER DREAMS "DESDE EL CORAZON..."'): no es parte del nombre del equipo.
+        const isTeam = ["Show", "Precision", "Quartets"].includes(info.discipline);
+        const teamBase = (n) => { const b = stripOpen(n).replace(/\s*\{[^}]*\}?\s*$/, "").trim(); return (isTeam ? b.replace(/\s+['"‘“].*$/, "") : b).trim(); };
         const sameClub = details.filter((x) => teamBase(x.name) === teamBase(d.name)).length;
         const [nameA, nameB] = noSplit ? [sameClub > 1 ? stripOpen(d.name) : teamBase(d.name)] : splitTeam(stripOpen(fullName));
         const { person, how } = await resolvePerson(db, nameA, t.country || opt.country || null);
@@ -266,39 +246,57 @@ async function apply(parsed) {
       }
       console.log(`OK ${path.basename(p.file)}: ${details.length} resultados en ${header.eventName} · ${header.segmentName}`);
     }
+    await applyFinals(db, finals);
   } finally {
     await db.$disconnect();
   }
   console.log(`\nPersonas: ${people.matched} reconocidas, ${people.created} nuevas.`);
   if (people.homonym.length) console.log("REVISAR (mismo nombre, otro país, se creó otra persona):", people.homonym.join(", "));
   if (people.ambiguous.length) console.log("REVISAR (varios con el mismo nombre, se usó el primero):", people.ambiguous.join(", "));
+  // Uniones por nombre parcial ("Pau Garcia" -> "Pau Sorroche Garcia"): ya son la misma ficha, así que
+  // find-duplicates NO las enseña. Se listan aquí y se guardan en scores/parecidos.log para revisarlas luego
+  // (si una está mal: split-person.mjs).
+  const par = [...new Set(globalThis.__parecidos || [])];
+  if (par.length) {
+    console.log(`REVISAR (unidos por nombre parcial, ${par.length}):\n   ` + par.join("\n   "));
+    try {
+      fs.appendFileSync(new URL("./parecidos.log", import.meta.url), `# ${new Date().toISOString()} · ${opt.competition}\n` + par.join("\n") + "\n");
+      console.log("   (guardado en scores/parecidos.log)");
+    } catch {}
+  }
 }
 
 const parsed = [];
 const skipped = [];
+const finals = [];
 for (const f of files) {
-  let p;
+  let r;
   try {
-    p = await readPdf(f);
+    r = await readAny(f);
   } catch (e) {
-    // PDFs que no son actas de "resultados detallados" (inscripciones, horarios,
-    // paneles de jueces...): se saltan sin más.
-    if (/No encuentro la cabecera|No se han podido leer/.test(e.message)) {
-      skipped.push(f);
-      continue;
-    }
     console.error(`\nERROR en ${path.basename(f)}: ${e.message}`);
     process.exitCode = 1;
     continue;
   }
-  for (const one of [].concat(p)) {
-    parsed.push(one);
-    summarize(one);
+  if (r.kind === "final") {
+    // Acta solo de "FINAL RESULT" (campeonatos antiguos): fija puesto y puntos finales de la prueba.
+    const fo = r.final;
+    finals.push(fo);
+    console.log(`\n== ${path.basename(f)}\n   clasificación final: ${fo.header.eventName} · ${fo.rows.length} filas${fo.revised ? " · REVISED" : ""} · ${fo.nseg} programa(s)`);
+  } else if (r.kind === "skip") {
+    // PDFs que no son actas de resultados (inscripciones, horarios, órdenes de salida...): se saltan sin más.
+    skipped.push(f);
+  } else {
+    for (const one of r.actas) {
+      parsed.push(one);
+      summarize(one);
+    }
   }
 }
 if (!parsed.length) process.exit(1);
 if (!opt.season) opt.season = String(parsed[0].header.date?.getUTCFullYear() ?? new Date().getFullYear());
 console.log(`\nCompetición: "${opt.competition}" · temporada ${opt.season} · ${parsed.length} acta(s) con resultados detallados`);
 if (skipped.length) console.log(`Saltados (no son resultados detallados): ${skipped.length}\n   ` + skipped.map((f) => path.relative(process.cwd(), f)).join("\n   "));
-if (opt.apply) await apply(parsed);
+if (finals.length) console.log(`Clasificaciones finales sueltas: ${finals.length} (se aplican a las pruebas ya importadas; la versión REVISED manda)`);
+if (opt.apply) await apply(parsed, finals);
 else console.log("\n(Simulación: no se ha escrito nada. Añade --apply para guardar en la base de datos.)");
