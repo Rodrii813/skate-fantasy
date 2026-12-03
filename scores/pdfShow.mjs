@@ -23,7 +23,7 @@ export function parseShowActa(text) {
 
   const heads = [];
   lines.forEach((l, i) => {
-    if (/^Rank Group Name Nation$/i.test(l)) heads.push(i);
+    if (/^Rank Group Name(?: Nation)?$/i.test(l)) heads.push(i);
   });
   const details = [];
   const table = new Map();
@@ -42,7 +42,7 @@ export function parseShowActa(text) {
     const program = cut > 0 ? clean(heading.slice(cut + 3)) : null;
     const chunk = lines.slice(from, to);
     const joined = chunk.join("\n");
-    const rn = joined.match(/Deductions(\d+)\s+([A-Z]{3})/);
+    const rn = joined.match(/Deductions(\d+)(?:\s+([A-Z]{3})\b)?/);
     const tt = joined.match(/(\d+\.\d\d)\s+(-?\d+\.\d\d)\s+(\d+\.\d\d)/);
     if (!rn || !tt) continue;
     const components = [];
@@ -71,8 +71,8 @@ export function parseShowActa(text) {
       ded,
       total,
     });
-    table.set(name, { rank: Number(rn[1]), country: rn[2], club: null });
-    final.push({ rank: Number(rn[1]), points: total, name, origin: rn[2] });
+    table.set(name, { rank: Number(rn[1]), country: rn[2] || "ESP", club: null });
+    final.push({ rank: Number(rn[1]), points: total, name, origin: rn[2] || "ESP" });
   }
   return { header, details, table, final };
 }
