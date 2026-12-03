@@ -22,7 +22,7 @@ export default async function EventResultsPage({ params }: { params: { id: strin
   // Programas sin acta detallada (p. ej. el corto no publicado): solo se conoce el puesto, sin puntuación.
   const haveNames = new Set(ev.segments.map((s: any) => String(s.name).toLowerCase()));
   const rankOnly: string[] = [];
-  for (const e of ev.entries as any[]) for (const k of Object.keys((e.segRanks as Record<string, number> | null) ?? {})) if (!haveNames.has(k.toLowerCase()) && !rankOnly.includes(k)) rankOnly.push(k);
+  for (const e of ev.entries as any[]) for (const k of Object.keys((e.segRanks as Record<string, unknown> | null) ?? {})) if (!haveNames.has(k.toLowerCase()) && !rankOnly.includes(k)) rankOnly.push(k);
   type Col = { kind: "seg"; s: any } | { kind: "rank"; name: string };
   const cols: Col[] = [
     ...rankOnly.filter((n) => /short|style/i.test(n)).map((name) => ({ kind: "rank" as const, name })),
@@ -84,10 +84,19 @@ export default async function EventResultsPage({ params }: { params: { id: strin
                   <td className="px-1.5 py-1.5 text-right font-bold tabular-nums text-gold sm:hidden">{e.results.length || e.points != null ? f2(total) : "–"}</td>
                   {cols.map((c) => {
                     if (c.kind === "rank") {
-                      const pos = (e.segRanks as Record<string, number> | null)?.[c.name];
+                      const raw = (e.segRanks as Record<string, number | { rank: number; total?: number }> | null)?.[c.name];
+                      const pos = raw == null ? null : typeof raw === "number" ? raw : raw.rank;
+                      const tot = raw != null && typeof raw === "object" ? raw.total ?? null : null;
                       return (
-                        <td key={c.name} className="whitespace-nowrap px-1.5 py-1.5 text-right sm:px-2 sm:py-2">
-                          {pos != null ? <RankBadge rank={pos} /> : <span className="text-ice-100/30">–</span>}
+                        <td key={c.name} className="whitespace-nowrap px-1.5 py-1.5 text-right tabular-nums sm:px-2 sm:py-2">
+                          {pos != null ? (
+                            <span className="inline-flex items-center gap-1.5" title={tot != null ? "Calculado: total oficial menos el programa libre" : undefined}>
+                              {tot != null && <span className="text-ice-50">{f2(tot)}</span>}
+                              <RankBadge rank={pos} />
+                            </span>
+                          ) : (
+                            <span className="text-ice-100/30">–</span>
+                          )}
                         </td>
                       );
                     }

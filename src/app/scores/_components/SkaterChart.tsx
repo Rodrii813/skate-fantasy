@@ -17,6 +17,7 @@ type Entry = {
   date: Date | null;
   finalRank: number | null;
   points?: number | null;
+  segRanks?: Record<string, number | { rank: number; total?: number }> | null;
   results: { total: number; rank: number | null; segment: string }[];
 };
 
@@ -85,7 +86,13 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
       cat: catLabel(e.category),
       season: e.season ?? "",
       vals: {
-        s1: (() => { const r = segmentAt(e.results, 0); return r ? { v: r.total, rank: r.rank, seg: r.segment } : null; })(),
+        s1: (() => {
+          const r = segmentAt(e.results, 0);
+          if (r) return { v: r.total, rank: r.rank, seg: r.segment };
+          // Corto sin acta: puntuación calculada (total oficial − libre) y puesto, guardados en segRanks.
+          for (const [k, v] of Object.entries(e.segRanks ?? {})) if (/short|style/i.test(k) && typeof v === "object" && v.total != null) return { v: v.total, rank: v.rank, seg: k };
+          return null;
+        })(),
         s2: (() => { const r = segmentAt(e.results, 1); return r ? { v: r.total, rank: r.rank, seg: r.segment } : null; })(),
         // El total solo se dibuja si hay corto Y libre; con un único segmento sería un punto repetido
         // que hace saltar la línea de golpe.

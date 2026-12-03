@@ -53,15 +53,18 @@ for (const f of files) {
       rows.push(row); continue;
     }
     seen.set(k, f);
+    row.hash = hash;
     const r = await readAny(f);
     if (r.kind === "skip") {
       row.estado = r.useless ? "inútil" : (r.support || /live results/.test(r.reason)) ? "apoyo (se ignora)" : "no reconocido"; row.detalle = r.reason; row.mover = r.useless;
     } else if (r.kind === "final") {
       row.hint = (r.final.header.titleHint || "").trim();
+      row.date = r.final.header.date ? new Date(r.final.header.date) : null;
       row.estado = "clasificación final"; row.detalle = `${r.final.header.eventName} · ${r.final.rows.length} filas${r.final.revised ? " · REVISED" : ""}`;
     } else {
       row.estado = "acta";
       row.hint = (r.actas[0]?.header?.titleHint || "").trim();
+      row.date = r.actas[0]?.header?.date ? new Date(r.actas[0].header.date) : null;
       row.keys = r.actas.map((a) => `${a.header.eventName}|${a.header.segmentName}`);
       const warns = [];
       row.detalle = r.actas.map((a) => {
@@ -112,6 +115,34 @@ if (warned.length) {
   console.log(`\nAVISOS (${warned.length}):`);
   for (const r of warned.slice(0, 40)) console.log(`  ${r.carpeta}\\${r.archivo} — ${r.aviso}`);
   if (warned.length > 40) console.log(`  … y ${warned.length - 40} más (en audit-report.csv)`);
+}
+
+// ---- el mismo PDF en carpetas de competiciones distintas, y fechas que no cuadran con su carpeta
+// (p. ej. un PDF de Buenos Aires, 05/04, dentro de la carpeta de Reggio Emilia, junio): falsea la fecha de la competición.
+const DAY = 86400000;
+const medianDate = (d) => {
+  const ts = rows.filter((r) => r.carpeta === d && r.date).map((r) => r.date.getTime()).sort((a, b) => a - b);
+  return ts.length ? ts[Math.floor(ts.length / 2)] : null;
+};
+const byHash = new Map();
+for (const r of rows) if (r.hash && r.estado !== "duplicado") byHash.set(r.hash, [...(byHash.get(r.hash) || []), r]);
+for (const g of byHash.values()) {
+  const dirsOf = new Set(g.map((r) => r.carpeta));
+  if (dirsOf.size < 2) continue;
+  // el que no es de su carpeta: el más alejado de la mediana de fechas de su carpeta
+  const scored = g.map((r) => ({ r, off: r.date && medianDate(r.carpeta) != null ? Math.abs(r.date.getTime() - medianDate(r.carpeta)) / DAY : 0 }));
+  scored.sort((a, b) => b.off - a.off);
+  const wrong = scored[0];
+  console.log(`\nMISMO PDF EN VARIAS CARPETAS: ${g.map((r) => r.carpeta + "\\" + r.archivo).join("  /  ")}`);
+  if (wrong.off > 30) {
+    console.log(`   -> el de "${wrong.r.carpeta}" tiene una fecha ${Math.round(wrong.off)} días fuera de su carpeta: sobra ahí.`);
+    wrong.r.estado = "fuera de su carpeta"; wrong.r.detalle = "mismo PDF que el de otra competición, con fecha que no encaja"; wrong.r.mover = true;
+  } else console.log("   (no sé cuál sobra: revísalo a mano)");
+}
+for (const r of rows) {
+  if (!r.date || r.mover || r.estado === "duplicado") continue;
+  const m = medianDate(r.carpeta);
+  if (m != null && Math.abs(r.date.getTime() - m) / DAY > 45) console.log(`\nFECHA ATÍPICA: ${r.carpeta}\\${r.archivo} (${r.date.toISOString().slice(0, 10)}) está a más de 45 días del resto de su carpeta`);
 }
 
 // ---- dos competiciones mezcladas en una carpeta (p. ej. "World Cup Final" y "World Cup Final - Last Chance")

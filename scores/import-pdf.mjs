@@ -80,18 +80,29 @@ function segCodeName(code, disc) {
   return null;
 }
 const SEG_RE = { "Short Program": /short/i, "Style Dance": /style/i, "Free Program": /free|long/i, "Free Dance": /free/i };
-// rows: [{ entry, segRanks }]. Solo guarda los programas que NO tienen segmento en el evento.
+// rows: [{ entry, segRanks, points }]. Solo guarda los programas que NO tienen segmento en el evento.
+// Si falta uno solo y el patinador tiene el otro, la puntuación del que falta es el total oficial menos el que
+// tenemos (total = corto + libre): se guarda como { rank, total }. Si no, solo el puesto.
 async function saveMissingRanks(db, eventId, disc, rows) {
   const have = (await db.segment.findMany({ where: { eventId }, select: { name: true } })).map((x) => x.name);
+  const results = await db.segmentResult.findMany({ where: { entryId: { in: rows.map((r) => r.entry.id) } }, select: { entryId: true, total: true } });
+  const byEntry = new Map();
+  for (const r of results) byEntry.set(r.entryId, [...(byEntry.get(r.entryId) || []), r.total]);
   let saved = 0;
-  for (const { entry, segRanks } of rows) {
+  for (const { entry, segRanks, points } of rows) {
     if (!segRanks) continue;
     const sr = {};
     for (const [code, pos] of Object.entries(segRanks)) {
       const nm = segCodeName(code, disc);
       if (nm && !have.some((h) => SEG_RE[nm].test(h))) sr[nm] = pos;
     }
-    if (Object.keys(sr).length) {
+    const names = Object.keys(sr);
+    const mine = byEntry.get(entry.id) || [];
+    if (names.length === 1 && mine.length === 1 && points != null) {
+      const total = Math.round((points - mine[0]) * 100) / 100;
+      if (total > 0 && total < points) sr[names[0]] = { rank: sr[names[0]], total };
+    }
+    if (names.length) {
       await db.entry.update({ where: { id: entry.id }, data: { segRanks: { ...(entry.segRanks || {}), ...sr } } });
       saved++;
     }
@@ -104,12 +115,13 @@ async function applyFinals(db, finals) {
   const season = String(opt.season);
   const comp = await db.competition.findUnique({ where: { season_name: { season, name: opt.competition } } });
   if (!comp) return;
-  const key = (n) => nameKey(String(n).replace(/\s*\{[^}]*\}?\s*$/, "").replace(/\s*\(\s*OPEN\s*\)/gi, "").replace(/\s+['"‘“].*$/, "")).split(" ").sort().join(" ");
+  const key = (n) => nameKey((keyTeam ? stripTeamTitle(n) : String(n)).replace(/\s*\{[^}]*\}?\s*$/, "").replace(/\s*\(\s*OPEN\s*\)/gi, "").replace(/\s+['"‘“].*$/, "")).split(" ").sort().join(" ");
   const ordered = [...finals].sort((a, b) => a.nseg - b.nseg || Number(a.revised) - Number(b.revised));
   console.log("\nClasificaciones finales:");
   for (const fo of ordered) {
     const event = await db.event.findUnique({ where: { competitionId_name: { competitionId: comp.id, name: fo.header.eventName } } });
     if (!event) { console.log(`   (sin prueba importada) ${fo.header.eventName} — ${path.basename(fo.file)}`); continue; }
+    keyTeam = ["Show", "Precision", "Quartets"].includes(event.discipline);
     const entries = await db.entry.findMany({ where: { eventId: event.id }, include: { person: true, partner: true } });
     // Alias de las personas de la prueba ("Diogo Craveiro" también se escribió "Diogo António Cunha Craveiro").
     const ids = [...new Set(entries.flatMap((e) => [e.personId, e.partnerId].filter(Boolean)))];
@@ -156,7 +168,7 @@ async function applyFinals(db, finals) {
       const e = found.get(r);
       if (!e) { miss.push(r.name); continue; }
       await db.entry.update({ where: { id: e.id }, data: { finalRank: r.rank, points: r.points } });
-      rankRows.push({ entry: e, segRanks: r.segRanks });
+      rankRows.push({ entry: e, segRanks: r.segRanks, points: r.points });
       ok++;
     }
     ranksSaved = await saveMissingRanks(db, event.id, event.discipline, rankRows);
@@ -247,7 +259,7 @@ async function apply(parsed, finals = []) {
         // En Show/Precision/Quartets el título del programa va tras el club entre comillas ("CPA TONA 'ETERNAL DATA'",
         // 'ROLLER DREAMS "DESDE EL CORAZON..."'): no es parte del nombre del equipo.
         const isTeam = ["Show", "Precision", "Quartets"].includes(info.discipline);
-        const teamBase = (n) => { const b = stripOpen(n).replace(/\s*\{[^}]*\}?\s*$/, "").trim(); return (isTeam ? b.replace(/\s+['"‘“].*$/, "") : b).trim(); };
+        const teamBase = (n) => { const b = stripOpen(n).replace(/\s*\{[^}]*\}?\s*$/, "").trim(); return (isTeam ? stripTeamTitle(b) : b).trim(); };
         const sameClub = details.filter((x) => teamBase(x.name) === teamBase(d.name)).length;
         const [nameA, nameB] = noSplit ? [sameClub > 1 ? stripOpen(d.name) : teamBase(d.name)] : splitTeam(stripOpen(fullName));
         const { person, how } = await resolvePerson(db, nameA, t.country || opt.country || null);
@@ -272,7 +284,7 @@ async function apply(parsed, finals = []) {
           create: { eventId: event.id, personId: person.id, ...entryData },
           update: entryData,
         });
-        if (f && f.segRanks && Object.keys(f.segRanks).length) pendingRanks.push({ eventId: event.id, disc: info.discipline, row: { entry, segRanks: f.segRanks } });
+        if (f && f.segRanks && Object.keys(f.segRanks).length) pendingRanks.push({ eventId: event.id, disc: info.discipline, row: { entry, segRanks: f.segRanks, points: f.points } });
         const res = { rank: t.rank ?? null, tes: d.tes, pcs: d.pcs, ded: d.ded, total: d.total, detail: d };
         await db.segmentResult.upsert({
           where: { entryId_segmentId: { entryId: entry.id, segmentId: segment.id } },

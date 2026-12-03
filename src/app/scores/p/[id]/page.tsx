@@ -193,14 +193,18 @@ export default async function PersonPage({ params, searchParams }: { params: { i
                   <div className="flex shrink-0 gap-4 sm:gap-5">
                     {Object.entries(e.segRanks ?? {})
                       .filter(([k]) => !e.results.some((r) => r.segment.toLowerCase() === k.toLowerCase()))
-                      .map(([k, pos]) => (
-                        <div key={k} className="block text-left sm:text-right">
-                          <span className="block whitespace-nowrap text-[10px] text-ice-100/50">{k}</span>
-                          <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-ice-50">
-                            <RankBadge rank={pos} />
-                          </span>
-                        </div>
-                      ))}
+                      .map(([k, v]) => {
+                        const pos = typeof v === "number" ? v : (v as { rank: number }).rank;
+                        const tot = typeof v === "object" && v ? (v as { total?: number }).total ?? null : null;
+                        return (
+                          <div key={k} className="block text-left sm:text-right">
+                            <span className="block whitespace-nowrap text-[10px] text-ice-100/50">{k}</span>
+                            <span className="inline-flex items-center gap-1.5 text-sm tabular-nums text-ice-50">
+                              {tot != null && f2(tot)} <RankBadge rank={pos} />
+                            </span>
+                          </div>
+                        );
+                      })}
                     {e.results.map((r) => (
                       <Link key={r.id} href={`/scores/s/${r.segmentId}?entry=${e.entryId}`} className="block text-left sm:text-right">
                         <span className="block whitespace-nowrap text-[10px] text-ice-100/50">{r.segment}</span>

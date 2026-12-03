@@ -154,7 +154,7 @@ async function _getPerson(id: string) {
         discipline: (e.event.discipline ?? "Otros") as string,
         finalRank: e.finalRank as number | null,
         points: e.points as number | null,
-        segRanks: (e.segRanks ?? null) as Record<string, number> | null,
+        segRanks: (e.segRanks ?? null) as Record<string, number | { rank: number; total?: number }> | null,
         origin: originOf(e),
         partner: (isPartner ? e.person : e.partner) as { id: string; name: string } | null,
         results: [...e.results]
