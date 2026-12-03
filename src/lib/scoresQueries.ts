@@ -332,6 +332,8 @@ async function _getElementStats(id: string, discipline?: string) {
         addMark(st, elementMark(e, rows));
         // Cada salto por separado (una fila de la combinación = un salto).
         for (const x of rows) {
+          // "NJ" (no jump) es un enlace de la combinación: sale en el elemento completo, pero no es un salto suelto.
+          if (/^NJ\b/i.test(String(x.code).trim())) continue;
           const sj = stat("Saltos por tipo", String(x.code));
           sj.n++;
           if (rows.length > 1) sj.combo++;
