@@ -265,6 +265,19 @@ async function apply(parsed, finals = []) {
             if (rest) fullName = d.name.trim() + " - " + rest.toUpperCase();
           }
         }
+        // Parejas: el PDF a veces escribe distinto el nombre de uno de los dos en la clasificación final
+        // ("LUISA SOBRAL" en el FINAL y "MELISSA SOBRAL" en el detalle). Si no casa por nombre completo,
+        // se casa por la pareja (el otro patinador) cuando es único y no está ya usado por otra pareja.
+        if (!f && !noSplit) {
+          const [a1, b1] = splitTeam(d.name);
+          if (b1) {
+            // En el FINAL el nombre de la pareja viene sin separador ("LUISA SOBRAL FRANCISCO ANDRADE").
+            const kA = nameKey(a1), kB = nameKey(b1);
+            const used = new Set(details.map((x) => nameKey(x.name)));
+            const cands = final.filter((x) => { const k = nameKey(x.name); return !used.has(k) && (k.endsWith(" " + kB) || k.startsWith(kA + " ")); });
+            if (cands.length === 1) f = cands[0];
+          }
+        }
         // "( OPEN )" no es parte del nombre. Equipos (Show/Quartets/Precision): el club es la ficha y el
         // nombre del grupo "{ARIA}" se quita, salvo que dos grupos del mismo club compitan en esta prueba.
         const stripOpen = (n) => n.replace(/\s*\(\s*OPEN\s*\)/gi, "").replace(/\s+/g, " ").trim();
