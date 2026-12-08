@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import logoMark from "@/app/_components/logo-mark.png";
 import { BG, FONT, GOLD, H, PAD, TEAL, W, fitPx, loadFlags, loadImage, roundRect, wrapFit } from "@/lib/canvasKit";
 import type { RecapData } from "@/lib/scoresRecap";
@@ -34,6 +34,14 @@ export interface RecapLabels {
   downloaded: string;
   error: string;
   shareText: string; // con {url}
+  shareOne: string;
+  viewAll: string;
+  backToOne: string;
+  prev: string;
+  next: string;
+  allTitle: string;
+  allBody: string;
+  swipeHint: string;
 }
 
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -87,7 +95,9 @@ function bg(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 0, W, H);
 }
 
-function frame(ctx: CanvasRenderingContext2D, d: RecapData, L: RecapLabels, logo: HTMLImageElement | null) {
+const nameOf = (d: RecapData) => (d.partner ? `${d.person.name} / ${d.partner}` : d.person.name);
+
+function frame(ctx: CanvasRenderingContext2D, d: RecapData, L: RecapLabels, logo: HTMLImageElement | null, withName = false) {
   bg(ctx);
   if (logo) ctx.drawImage(logo, PAD, 110, 84, 84);
   ctx.fillStyle = "#fff";
@@ -98,6 +108,16 @@ function frame(ctx: CanvasRenderingContext2D, d: RecapData, L: RecapLabels, logo
   ctx.font = `800 34px ${FONT}`;
   ctx.fillText(`${L.recap.toUpperCase()} ${d.year}`, W - PAD, 164);
   ctx.textAlign = "left";
+  // Nombre en todas las slides (menos portada y resumen, que ya lo llevan en grande):
+  // así cada imagen se entiende sola cuando se comparte suelta.
+  if (withName) {
+    const nm = nameOf(d);
+    let px = 34;
+    ctx.font = `800 ${px}px ${FONT}`;
+    while (px > 22 && ctx.measureText(nm).width > W - PAD * 2) { px -= 2; ctx.font = `800 ${px}px ${FONT}`; }
+    ctx.fillStyle = "#fff";
+    ctx.fillText(nm, PAD, 246);
+  }
   // pie
   ctx.fillStyle = "#fff";
   ctx.font = `800 44px ${FONT}`;
@@ -139,7 +159,6 @@ function cap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, 
   ctx.fillText(text.toUpperCase(), x, y);
 }
 
-const nameOf = (d: RecapData) => (d.partner ? `${d.person.name} / ${d.partner}` : d.person.name);
 
 type Slide = { key: string; draw: (ctx: CanvasRenderingContext2D) => void };
 
@@ -206,7 +225,7 @@ function buildSlides(d: RecapData, L: RecapLabels, logo: HTMLImageElement | null
   slides.push({
     key: "numbers",
     draw: (ctx) => {
-      frame(ctx, d, L, logo);
+      frame(ctx, d, L, logo, true);
       title(ctx, L.season);
       const cells: [string, string][] = [
         [String(nComps), L.comps],
@@ -247,7 +266,7 @@ function buildSlides(d: RecapData, L: RecapLabels, logo: HTMLImageElement | null
     slides.push({
       key: "line",
       draw: (ctx) => {
-        frame(ctx, d, L, logo);
+        frame(ctx, d, L, logo, true);
         title(ctx, L.season);
         const x0 = PAD + 20, x1 = W - PAD - 20, y0 = 480, y1 = 1050;
         const vals = pts.map((p) => p.total as number);
@@ -305,7 +324,7 @@ function buildSlides(d: RecapData, L: RecapLabels, logo: HTMLImageElement | null
     slides.push({
       key: "best",
       draw: (ctx) => {
-        frame(ctx, d, L, logo);
+        frame(ctx, d, L, logo, true);
         title(ctx, L.bestTotal);
         if (d.bestTotal) {
           ctx.fillStyle = GOLD;
@@ -347,7 +366,7 @@ function buildSlides(d: RecapData, L: RecapLabels, logo: HTMLImageElement | null
     slides.push({
       key: "elements",
       draw: (ctx) => {
-        frame(ctx, d, L, logo);
+        frame(ctx, d, L, logo, true);
         title(ctx, L.elements);
         const n = d.groups.length;
         const gap = 14;
@@ -383,7 +402,7 @@ function buildSlides(d: RecapData, L: RecapLabels, logo: HTMLImageElement | null
     slides.push({
       key: "components",
       draw: (ctx) => {
-        frame(ctx, d, L, logo);
+        frame(ctx, d, L, logo, true);
         title(ctx, L.components);
         const top = d.components.slice(0, 6);
         top.forEach((c, i) => {
@@ -534,34 +553,100 @@ export default function RecapSlides({ data, labels }: { data: RecapData; labels:
     await downloadAll(list);
   };
 
+  const [idx, setIdx] = useState(0);
+  const [all, setAll] = useState(false);
+  const touch = useRef<number | null>(null);
+  const n = urls.length;
+  const go = useCallback((d: number) => setIdx((i) => Math.max(0, Math.min(n - 1, i + d))), [n]);
+  useEffect(() => {
+    if (all) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [all, go]);
+
   const summary = files.length ? [files[files.length - 1]] : [];
   const btn = "rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50";
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <button disabled={busy || !files.length} onClick={() => share(files)} className={`${btn} border-gold bg-gold text-black`}>
-          {busy ? labels.working : labels.share}
-        </button>
-        <button disabled={busy || !summary.length} onClick={() => share(summary)} className={`${btn} border-white/20 text-ice-50 hover:border-white/50`}>
-          {labels.shareSummary}
-        </button>
-        <button disabled={busy || !files.length} onClick={() => downloadAll(files)} className={`${btn} border-white/20 text-ice-50 hover:border-white/50`}>
-          {labels.download}
-        </button>
+  const arrow = "flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-xl text-ice-50 hover:border-white/50 disabled:opacity-30";
+
+  if (busy || !n) {
+    return <p className="text-sm text-ice-100/60">{labels.working}</p>;
+  }
+
+  if (all) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => share(files)} className={`${btn} border-gold bg-gold text-black`}>{labels.share}</button>
+          <button onClick={() => share(summary)} className={`${btn} border-white/20 text-ice-50 hover:border-white/50`}>{labels.shareSummary}</button>
+          <button onClick={() => downloadAll(files)} className={`${btn} border-white/20 text-ice-50 hover:border-white/50`}>{labels.download}</button>
+          <button onClick={() => setAll(false)} className={`${btn} border-white/20 text-accent hover:border-white/50`}>{labels.backToOne}</button>
+        </div>
+        <p className="text-xs text-ice-100/60">{msg || labels.hint}</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {urls.map((u, i) => (
+            <div key={u}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={u} alt={`${i + 1}`} className="w-full rounded-xl border border-white/10" />
+              <div className="mt-1.5 flex gap-1.5">
+                <button onClick={() => share([files[i]])} className="flex-1 rounded-md bg-gold px-2 py-1.5 text-xs font-bold text-black">{labels.shareOne}</button>
+                <button onClick={() => save(files[i])} className="rounded-md border border-white/20 px-2 py-1.5 text-xs text-ice-50">{labels.downloadOne}</button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <p className="text-xs text-ice-100/60">{msg || labels.hint}</p>
-      <div className="flex gap-3 overflow-x-auto pb-3">
+    );
+  }
+
+  const last = idx === n - 1;
+  return (
+    <div className="mx-auto w-full max-w-[380px] space-y-3">
+      {/* barras de progreso estilo historia */}
+      <div className="flex gap-1.5">
         {urls.map((u, i) => (
-          <div key={u} className="w-44 shrink-0 sm:w-52">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={u} alt={`${i + 1}`} className="w-full rounded-xl border border-white/10" />
-            <button onClick={() => save(files[i])} className="mt-1 w-full text-center text-[11px] text-accent hover:underline">
-              {labels.downloadOne} {i + 1}
-              {i === urls.length - 1 ? ` · ${labels.summary}` : ""}
-            </button>
-          </div>
+          <button key={u} onClick={() => setIdx(i)} aria-label={`${i + 1}`} className="h-1.5 flex-1 rounded-full bg-white/15">
+            <span className={`block h-full rounded-full ${i <= idx ? "bg-gold" : ""}`} />
+          </button>
         ))}
       </div>
+      <div
+        className="relative select-none"
+        onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+        onTouchEnd={(e) => {
+          if (touch.current == null) return;
+          const dx = e.changedTouches[0].clientX - touch.current;
+          touch.current = null;
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={urls[idx]} alt={`${idx + 1}`} draggable={false} className="w-full rounded-2xl border border-white/10 shadow-xl shadow-black/40" />
+        <button aria-label={labels.prev} onClick={() => go(-1)} className="absolute inset-y-0 left-0 w-1/3" />
+        <button aria-label={labels.next} onClick={() => go(1)} className="absolute inset-y-0 right-0 w-1/3" />
+      </div>
+      <div className="flex items-center justify-between">
+        <button aria-label={labels.prev} onClick={() => go(-1)} disabled={idx === 0} className={arrow}>‹</button>
+        <span className="text-sm font-semibold text-ice-100/70">{idx + 1} / {n}</span>
+        <button aria-label={labels.next} onClick={() => go(1)} disabled={last} className={arrow}>›</button>
+      </div>
+      <div className="flex gap-2">
+        <button onClick={() => share([files[idx]])} className={`${btn} flex-1 border-gold bg-gold text-black`}>{labels.shareOne}</button>
+        <button onClick={() => save(files[idx])} className={`${btn} border-white/20 text-ice-50 hover:border-white/50`}>{labels.downloadOne}</button>
+      </div>
+      {msg ? <p className="text-center text-xs text-ice-100/60">{msg}</p> : !idx ? <p className="text-center text-xs text-ice-100/50">{labels.swipeHint}</p> : null}
+      {last ? (
+        <div className="rounded-xl border border-gold/30 bg-gold/10 p-4 text-center">
+          <p className="text-sm font-bold text-white">{labels.allTitle}</p>
+          <p className="mt-1 text-xs text-ice-100/70">{labels.allBody}</p>
+          <button onClick={() => setAll(true)} className={`${btn} mt-3 border-gold bg-gold text-black`}>{labels.viewAll}</button>
+        </div>
+      ) : (
+        <button onClick={() => setAll(true)} className="w-full text-center text-xs text-accent hover:underline">{labels.viewAll}</button>
+      )}
     </div>
   );
 }
