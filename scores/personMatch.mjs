@@ -3,12 +3,30 @@ import { normalizeName } from "../src/lib/normalizeName.ts";
 // Clave sin orden de palabras ni signos: "GARCIA-LOPEZ Juan" == "Juan Garcia Lopez".
 const tokenKey = (norm) => norm.replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).sort().join(" ");
 
+
+// Algunos PDFs escriben la tilde al revés (CÌGARZON, MARÌA, BOLLAÌN): acento grave donde va el agudo.
+// Ì y Ù no existen en español, portugués ni catalán, así que se corrigen siempre salvo en Italia (ITA).
+// È Ò À sí existen en catalán (ESP, AND) y À en portugués (POR, BRA), y en italiano y francés: solo se corrigen
+// en países hispanohablantes de América. En el resto no se toca (fix-accents.mjs los lista para revisarlos a mano).
+const LATAM = new Set(["COL", "ARG", "CHI", "MEX", "URU", "PAR", "PER", "VEN", "ECU", "BOL", "CRC", "CUB", "DOM", "PAN", "GUA", "ESA", "HON", "NCA", "PUR"]);
+const ACUTE = { "Ì": "Í", "ì": "í", "Ù": "Ú", "ù": "ú", "È": "É", "è": "é", "Ò": "Ó", "ò": "ó", "À": "Á", "à": "á" };
+export function fixGrave(name, country) {
+  if (!name) return name;
+  const c = (country || "").toUpperCase();
+  const set = LATAM.has(c) ? "ÌìÙùÈèÒòÀà" : c === "ITA" ? "" : "ÌìÙù";
+  if (!set) return name;
+  return name.replace(new RegExp(`[${set}]`, "g"), (ch) => ACUTE[ch]);
+}
+// Los que NO se corrigen solos (pueden ser legítimos): para revisarlos.
+export const dudosoGrave = (name, country) => name !== fixGrave(name, country) ? false : /[ÈèÒòÀà]/.test(name) && /^(ESP|AND|POR|BRA)$/i.test(country || "");
+
 const accents = (s) => (s.match(/[^\x00-\x7F]/g) || []).length;
 
 // Encuentra (o crea) a la Persona de un resultado. Devuelve { person, how }
 // con how = "matched" | "created" | "homonym" | "ambiguous" para que el
 // importador lo enseñe y puedas revisar los casos dudosos.
 export async function resolvePerson(db, name, country) {
+  name = fixGrave(name, country);
   const norm = normalizeName(name);
   const alias = await db.personAlias.findUnique({ where: { alias: norm } });
   let cands;

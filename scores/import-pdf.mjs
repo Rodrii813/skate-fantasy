@@ -217,6 +217,22 @@ async function apply(parsed, finals = []) {
       const { header, details, table, final, judges } = p;
       // Con --country (campeonato nacional), si ningún patinador del acta lleva ese país, los códigos de
       // 3 letras que se leyeron como nación son siglas de CLUB (GNA, FCA...): pasan a club.
+      // Campeonatos de España: la FEP pone la comunidad (CAT, CNT, MDR...) donde iría el país. Esas siglas NO son
+      // un país: pasan a club y el país es ESP, aunque otros patinadores del acta sí lleven "ESP".
+      if (opt.country === "ESP") {
+        const REG = new Set(["CAT", "MDR", "GAL", "CNT", "CVA", "CLE", "IBA", "ARA", "PVA", "CNR", "NAV", "ANL", "AST", "MUR", "EXT", "RIO", "CLM", "CEU", "MEL"]);
+        for (const v of table.values()) if (v.country && REG.has(v.country)) { v.club = v.club ?? v.country; v.country = null; }
+      }
+      // Campeonato de Colombia: el acta trae el DEPARTAMENTO ("ANT(ANTIOQUIA)", "VAL", "BOG"...) donde iría el país.
+      // No son países: pasan a club (con el nombre completo del departamento) y el país es COL.
+      if (opt.country === "COL") {
+        const DEP = { ANT: "ANTIOQUIA", BOG: "BOGOTA", VAL: "VALLE", CUN: "CUNDINAMARCA", CAS: "CASANARE", TOL: "TOLIMA", BOL: "BOLIVAR", SAN: "SANTANDER", BOY: "BOYACA", CAL: "CALDAS", CES: "CESAR", ATL: "ATLANTICO", MAG: "MAGDALENA", NSA: "NORTE DE SANTANDER", HUI: "HUILA", CAU: "CAUCA", NAR: "NARINO", QUI: "QUINDIO", RIS: "RISARALDA", MET: "META", COR: "CORDOBA", SUC: "SUCRE", GUA: "LA GUAJIRA" };
+        const nice = (c) => { if (!c) return c; const m = /^([A-Z]{2,4})\((.+)\)$/.exec(c.trim()); return m ? m[2].trim() : (DEP[c.trim()] || c.trim()); };
+        for (const v of table.values()) {
+          if (v.country && v.country !== "COL") { v.club = v.club ?? (v.country === "ESP" ? null : v.country); v.country = null; }
+          if (v.club) v.club = nice(v.club);
+        }
+      }
       if (opt.country && table.size) {
         const vals = [...table.values()];
         if (!vals.some((v) => v.country === opt.country) && vals.some((v) => v.country)) {
@@ -247,6 +263,14 @@ async function apply(parsed, finals = []) {
         update: { date: header.date, ...(judges.length ? { judges } : {}) },
       });
       const finalByName = new Map(final.map((f) => [nameKey(f.name), f]));
+      // Si el acta no trae la columna de puesto (p. ej. PDFs que empiezan en el detalle por juez), el puesto del
+      // programa es el orden de la puntuación total de ese programa (empates con el mismo puesto).
+      let derivedRank = null;
+      if (details.length && details.every((d) => (table.get(d.name) || {}).rank == null)) {
+        derivedRank = new Map();
+        const ord = [...details].sort((a, b) => b.total - a.total);
+        ord.forEach((d, i) => derivedRank.set(d.name, i > 0 && Math.abs(d.total - ord[i - 1].total) < 1e-9 ? derivedRank.get(ord[i - 1].name) : i + 1));
+      }
 
       for (const d of details) {
         const t = table.get(d.name) || {};
@@ -310,7 +334,7 @@ async function apply(parsed, finals = []) {
           update: entryData,
         });
         if (f && f.segRanks && Object.keys(f.segRanks).length) pendingRanks.push({ eventId: event.id, disc: info.discipline, row: { entry, segRanks: f.segRanks, points: f.points } });
-        const res = { rank: t.rank ?? null, tes: d.tes, pcs: d.pcs, ded: d.ded, total: d.total, detail: d };
+        const res = { rank: t.rank ?? (derivedRank ? derivedRank.get(d.name) ?? null : null), tes: d.tes, pcs: d.pcs, ded: d.ded, total: d.total, detail: d };
         await db.segmentResult.upsert({
           where: { entryId_segmentId: { entryId: entry.id, segmentId: segment.id } },
           create: { entryId: entry.id, segmentId: segment.id, ...res },
@@ -371,6 +395,21 @@ for (const f of files) {
       summarize(one);
     }
   }
+}
+// Campeonatos con grupos A y B de la misma categoría ("... - CADETTI A (F)" / "... - CADETTI B (F)"): las dos pruebas
+// se llaman igual en el acta ("Free Skating Ladies Cadets"), así que se mezclarían en una sola. Si dentro de esta
+// competición un mismo nombre de prueba trae más de una letra, se añade la letra al nombre ("... Cadets A").
+{
+  const letterOf = (h) => { const m = /([A-Za-zÀ-ÿ]{4,})\s+([AB])\s*(?:\([FM]\))?\s*$/.exec(h.titleHint || ""); return m ? m[2].toUpperCase() : null; };
+  const heads = [...parsed.map((x) => x.header), ...finals.map((x) => x.header)];
+  const seen = new Map();
+  for (const h of heads) { const l = letterOf(h); if (l) { const set = seen.get(h.eventName) || new Set(); set.add(l); seen.set(h.eventName, set); } }
+  for (const h of heads) {
+    const l = letterOf(h);
+    if (l && seen.get(h.eventName)?.size > 1) h.eventName = `${h.eventName} ${l}`;
+  }
+  const grupos = [...new Set(heads.filter((h) => /\s[AB]$/.test(h.eventName) && letterOf(h)).map((h) => h.eventName))].sort();
+  if (grupos.length) console.log(`\nGrupos A/B separados en pruebas distintas: ${grupos.join(" | ")}`);
 }
 if (!parsed.length) process.exit(1);
 if (!opt.season) opt.season = String(parsed[0].header.date?.getUTCFullYear() ?? new Date().getFullYear());

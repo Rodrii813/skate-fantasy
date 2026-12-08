@@ -9,7 +9,7 @@ const yes = process.argv.includes("--yes");
 const clean = (n) =>
   n
     .replace(/^\d{1,3}[A-Z]{3}\s?\d{1,3}\.\d\d\s*/, "") // "12TPE 41.47TZU-YUAN JEN"
-    .replace(/\s+\d{1,2}:\d{2}:\d{2}(\s*[AP]M)?$/i, "") // hora del pie de página
+    .replace(/(?:\s+-)?\s+\d{1,2}:\d{2}:\d{2}(\s*[AP]\.?\s*M\.?)?$/i, "") // hora del pie de página
     .replace(/\s+/g, " ")
     .trim();
 

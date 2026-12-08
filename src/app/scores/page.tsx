@@ -4,14 +4,54 @@ import { getSeasons, getCompetitionsBySeason, searchPeople } from "@/lib/scoresQ
 import { NotConfigured, fmtDate } from "./_components/ui";
 import { circuitLabel } from "@/lib/scoresI18n";
 import { getT } from "@/lib/scoresT";
+import { getLocale } from "@/lib/i18n/getLocale";
+import { searchRecapPeople } from "@/lib/scoresRecap";
+import { RECAP_YEARS } from "@/lib/recapConfig";
+import RecapBanner from "@/app/_components/RecapBanner";
 
 export const dynamic = "force-dynamic";
 
-export default async function ScoresHome({ searchParams }: { searchParams: { q?: string; season?: string; circuit?: string } }) {
+export default async function ScoresHome({ searchParams }: { searchParams: { q?: string; season?: string; circuit?: string; recap?: string } }) {
   if (!scoresConfigured) return <NotConfigured />;
   const t = getT();
 
   const q = (searchParams.q || "").trim();
+  // Búsqueda desde el banner del Recap: solo personas con Recap y enlace directo a él.
+  if (q && searchParams.recap) {
+    const people = await searchRecapPeople(q);
+    const year = RECAP_YEARS[0];
+    const T = {
+      es: { h: `Recap ${year} · “${q}”`, none: `No hay nadie con ese nombre con competiciones en ${year}.`, all: "Buscar en todos los resultados", n: "competiciones" },
+      en: { h: `Recap ${year} · “${q}”`, none: `Nobody with that name has competitions in ${year}.`, all: "Search all results", n: "competitions" },
+      it: { h: `Recap ${year} · “${q}”`, none: `Nessuno con questo nome ha competizioni in ${year}.`, all: "Cerca in tutti i risultati", n: "competizioni" },
+    }[getLocale()];
+    return (
+      <div className="space-y-4">
+        <h1 className="font-display text-2xl font-extrabold">{T.h}</h1>
+        {people.length === 0 ? (
+          <p className="text-ice-100/60 text-sm">{T.none}</p>
+        ) : (
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {people.map((p) => (
+              <Link
+                key={p.id}
+                href={`/scores/p/${p.id}/recap?y=${year}`}
+                className="rounded-xl border border-gold/30 bg-white/5 px-4 py-3 transition hover:border-gold/60"
+              >
+                <div className="font-semibold text-white">{p.name}</div>
+                <div className="text-xs text-ice-100/50">
+                  {p.country || "–"} · Recap {year}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+        <Link href={`/scores?q=${encodeURIComponent(q)}`} className="inline-block text-xs text-accent hover:underline">
+          {T.all}
+        </Link>
+      </div>
+    );
+  }
   if (q) {
     const people = await searchPeople(q);
     return (
@@ -65,6 +105,8 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
           {t("home_sub")}
         </p>
       </div>
+
+      <RecapBanner />
 
       {seasons.length === 0 ? (
         <p className="text-ice-100/60 text-sm">{t("no_comps")}</p>

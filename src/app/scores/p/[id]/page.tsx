@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
 import { getPerson, modalityOf } from "@/lib/scoresQueries";
+import { RECAP_YEARS } from "@/lib/scoresRecap";
 import { getT } from "@/lib/scoresT";
 import { Crumbs, Flag, NotConfigured, RankBadge, f2, fmtDate } from "../../_components/ui";
 import ShowMoreList from "../../_components/ShowMoreList";
@@ -70,6 +71,18 @@ export default async function PersonPage({ params, searchParams }: { params: { i
           >
             Element success rates
           </Link>
+          {(() => {
+            // El Recap solo existe para las temporadas completas (de momento 2026).
+            const ry = RECAP_YEARS.find((y) => entries.some((e) => e.season === y));
+            return ry ? (
+              <Link
+                href={`/scores/p/${person.id}/recap?y=${ry}${dq ? `&d=${encodeURIComponent(selected)}` : ""}`}
+                className="rounded-lg border border-gold/60 px-2.5 py-1 font-semibold text-gold hover:border-gold"
+              >
+                Recap {ry}
+              </Link>
+            ) : null;
+          })()}
         </div>
       </div>
 

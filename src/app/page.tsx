@@ -8,6 +8,7 @@ import { getDictionary } from "@/lib/i18n/dictionary";
 import { computeEventOpenStatus } from "@/lib/eventOpenStatus";
 import { effectiveLocksAt } from "@/lib/segments";
 import WorldSkateGamesCountdown from "@/app/_components/WorldSkateGamesCountdown";
+import RecapBanner from "@/app/_components/RecapBanner";
 import HomeEventCarousel, {
   type HomeEventCarouselLabels,
   type HomeEventSlide,
@@ -316,6 +317,9 @@ export default async function HomePage() {
             </div>
           </div>
         )}
+
+        {/* Banner del Recap de Scores: buscador que lleva al Recap del patinador. */}
+        <RecapBanner />
 
         {/* Rejilla de Tarjetas táctiles (Móvil: 1 columna | Tablet: 2 cols | PC: 3 cols).
             Cada tarjeta mantiene su propio color de acento (azul, esmeralda,

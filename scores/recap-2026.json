@@ -1,0 +1,1326 @@
+{
+  "year": "2026",
+  "parametros": {
+    "minParticipantes": 4,
+    "categorias": [
+      "Seniores",
+      "Juniores"
+    ],
+    "circuitos": [
+      "World Skate"
+    ]
+  },
+  "numbers": {
+    "competiciones": 5,
+    "pruebas": 145,
+    "participaciones": 2032,
+    "patinadores": 1290,
+    "equipos": 99,
+    "resultadosPorPrograma": 2984
+  },
+  "porCircuito": {
+    "World Skate": 5
+  },
+  "competiciones": [
+    {
+      "nombre": "AWC Semifinal Buenos Aires 2026",
+      "circuito": "World Skate",
+      "fecha": "2026-04-11",
+      "pruebas": 30,
+      "participaciones": 414
+    },
+    {
+      "nombre": "AWC Semifinal Garmisch 2026",
+      "circuito": "World Skate",
+      "fecha": "2026-05-08",
+      "pruebas": 34,
+      "participaciones": 610
+    },
+    {
+      "nombre": "AWC Last Chance 2026",
+      "circuito": "World Skate",
+      "fecha": "2026-05-26",
+      "pruebas": 30,
+      "participaciones": 430
+    },
+    {
+      "nombre": "AWC Final Cesena 2026",
+      "circuito": "World Skate",
+      "fecha": "2026-05-30",
+      "pruebas": 29,
+      "participaciones": 226
+    },
+    {
+      "nombre": "World Skate Games 2026",
+      "circuito": "World Skate",
+      "fecha": "2026-10-06",
+      "pruebas": 22,
+      "participaciones": 352
+    }
+  ],
+  "medallero": [
+    {
+      "pais": "ITA",
+      "oro": 45,
+      "plata": 47,
+      "bronce": 26,
+      "total": 118
+    },
+    {
+      "pais": "ESP",
+      "oro": 14,
+      "plata": 13,
+      "bronce": 19,
+      "total": 46
+    },
+    {
+      "pais": "POR",
+      "oro": 12,
+      "plata": 7,
+      "bronce": 10,
+      "total": 29
+    },
+    {
+      "pais": "COL",
+      "oro": 7,
+      "plata": 2,
+      "bronce": 3,
+      "total": 12
+    },
+    {
+      "pais": "ARG",
+      "oro": 6,
+      "plata": 6,
+      "bronce": 14,
+      "total": 26
+    },
+    {
+      "pais": "BRA",
+      "oro": 1,
+      "plata": 9,
+      "bronce": 8,
+      "total": 18
+    },
+    {
+      "pais": "GER",
+      "oro": 1,
+      "plata": 0,
+      "bronce": 0,
+      "total": 1
+    },
+    {
+      "pais": "TPE",
+      "oro": 1,
+      "plata": 0,
+      "bronce": 0,
+      "total": 1
+    },
+    {
+      "pais": "PAR",
+      "oro": 0,
+      "plata": 2,
+      "bronce": 0,
+      "total": 2
+    },
+    {
+      "pais": "NED",
+      "oro": 0,
+      "plata": 1,
+      "bronce": 1,
+      "total": 2
+    },
+    {
+      "pais": "RUS",
+      "oro": 0,
+      "plata": 0,
+      "bronce": 2,
+      "total": 2
+    },
+    {
+      "pais": "USA",
+      "oro": 0,
+      "plata": 0,
+      "bronce": 1,
+      "total": 1
+    },
+    {
+      "pais": "CHI",
+      "oro": 0,
+      "plata": 0,
+      "bronce": 1,
+      "total": 1
+    }
+  ],
+  "medalleroInternacional": [
+    {
+      "pais": "ITA",
+      "oro": 28,
+      "plata": 27,
+      "bronce": 15,
+      "total": 70
+    },
+    {
+      "pais": "POR",
+      "oro": 7,
+      "plata": 3,
+      "bronce": 3,
+      "total": 13
+    },
+    {
+      "pais": "COL",
+      "oro": 7,
+      "plata": 2,
+      "bronce": 3,
+      "total": 12
+    },
+    {
+      "pais": "ESP",
+      "oro": 5,
+      "plata": 9,
+      "bronce": 9,
+      "total": 23
+    },
+    {
+      "pais": "ARG",
+      "oro": 2,
+      "plata": 4,
+      "bronce": 10,
+      "total": 16
+    },
+    {
+      "pais": "GER",
+      "oro": 1,
+      "plata": 0,
+      "bronce": 0,
+      "total": 1
+    },
+    {
+      "pais": "TPE",
+      "oro": 1,
+      "plata": 0,
+      "bronce": 0,
+      "total": 1
+    },
+    {
+      "pais": "BRA",
+      "oro": 0,
+      "plata": 4,
+      "bronce": 6,
+      "total": 10
+    },
+    {
+      "pais": "NED",
+      "oro": 0,
+      "plata": 1,
+      "bronce": 1,
+      "total": 2
+    },
+    {
+      "pais": "PAR",
+      "oro": 0,
+      "plata": 1,
+      "bronce": 0,
+      "total": 1
+    },
+    {
+      "pais": "RUS",
+      "oro": 0,
+      "plata": 0,
+      "bronce": 2,
+      "total": 2
+    },
+    {
+      "pais": "USA",
+      "oro": 0,
+      "plata": 0,
+      "bronce": 1,
+      "total": 1
+    },
+    {
+      "pais": "CHI",
+      "oro": 0,
+      "plata": 0,
+      "bronce": 1,
+      "total": 1
+    }
+  ],
+  "medallasSinPais": 0,
+  "masCompiten": [
+    {
+      "nombre": "ALESSANDRO BOZZINI",
+      "pais": "ITA",
+      "competiciones": 5,
+      "pruebas": 5
+    },
+    {
+      "nombre": "GLORIA DI BELLA",
+      "pais": "ITA",
+      "competiciones": 5,
+      "pruebas": 6
+    },
+    {
+      "nombre": "LUDOVICA AMBROSINO",
+      "pais": "ITA",
+      "competiciones": 5,
+      "pruebas": 7
+    },
+    {
+      "nombre": "VICTORIA BALDO",
+      "pais": "ITA",
+      "competiciones": 5,
+      "pruebas": 5
+    },
+    {
+      "nombre": "CATERINA ARTONI",
+      "pais": "ITA",
+      "competiciones": 5,
+      "pruebas": 8
+    },
+    {
+      "nombre": "YURI ALLEGRANTI",
+      "pais": "ITA",
+      "competiciones": 5,
+      "pruebas": 8
+    },
+    {
+      "nombre": "ELISA CAVINA",
+      "pais": "ITA",
+      "competiciones": 5,
+      "pruebas": 6
+    },
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "competiciones": 4,
+      "pruebas": 4
+    },
+    {
+      "nombre": "ROMINA FRANCA",
+      "pais": "URU",
+      "competiciones": 4,
+      "pruebas": 4
+    },
+    {
+      "nombre": "DELFINA INÉS VELJANOVICH",
+      "pais": "ARG",
+      "competiciones": 4,
+      "pruebas": 4
+    }
+  ],
+  "masOros": [
+    {
+      "nombre": "ROBERTA SASSO",
+      "pais": "ITA",
+      "oros": 6,
+      "podios": 7
+    },
+    {
+      "nombre": "LUCA BUONINCONTRO",
+      "pais": "ITA",
+      "oros": 4,
+      "podios": 7
+    },
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "oros": 4,
+      "podios": 4
+    },
+    {
+      "nombre": "GHERARDO ALTIERI DEGRASSI",
+      "pais": "ITA",
+      "oros": 4,
+      "podios": 4
+    },
+    {
+      "nombre": "JESHUA FOLLECO CÍGARZON",
+      "pais": "COL",
+      "oros": 3,
+      "podios": 5
+    },
+    {
+      "nombre": "LUDOVICA AMBROSINO",
+      "pais": "ITA",
+      "oros": 3,
+      "podios": 5
+    },
+    {
+      "nombre": "LEONARDO MALLOGGI",
+      "pais": "ITA",
+      "oros": 3,
+      "podios": 4
+    },
+    {
+      "nombre": "MAELLE MILZI",
+      "pais": "ITA",
+      "oros": 3,
+      "podios": 4
+    },
+    {
+      "nombre": "GUILLERMO GÓMEZ CORREAS",
+      "pais": "ESP",
+      "oros": 3,
+      "podios": 3
+    },
+    {
+      "nombre": "BRAYAN CARREÑO",
+      "pais": "COL",
+      "oros": 3,
+      "podios": 3
+    }
+  ],
+  "mejoresRachas": [
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "victoriasSeguidas": 4
+    },
+    {
+      "nombre": "ROBERTA SASSO",
+      "pais": "ITA",
+      "victoriasSeguidas": 4
+    },
+    {
+      "nombre": "LUCA BUONINCONTRO",
+      "pais": "ITA",
+      "victoriasSeguidas": 4
+    },
+    {
+      "nombre": "GUILLERMO GÓMEZ CORREAS",
+      "pais": "ESP",
+      "victoriasSeguidas": 3
+    },
+    {
+      "nombre": "BRAYAN CARREÑO",
+      "pais": "COL",
+      "victoriasSeguidas": 3
+    },
+    {
+      "nombre": "JESHUA FOLLECO CÍGARZON",
+      "pais": "COL",
+      "victoriasSeguidas": 2
+    },
+    {
+      "nombre": "GHERARDO ALTIERI DEGRASSI",
+      "pais": "ITA",
+      "victoriasSeguidas": 2
+    },
+    {
+      "nombre": "LUDOVICA AMBROSINO",
+      "pais": "ITA",
+      "victoriasSeguidas": 2
+    },
+    {
+      "nombre": "VICTORIA BALDO",
+      "pais": "ITA",
+      "victoriasSeguidas": 2
+    },
+    {
+      "nombre": "ALESSANDRO COSTAGLIOLA",
+      "pais": "ITA",
+      "victoriasSeguidas": 2
+    }
+  ],
+  "mayoresMejoras": [
+    {
+      "nombre": "SIRA BELLA GALLARDO",
+      "pais": "ESP",
+      "delta": 59.87,
+      "desde": 160.54,
+      "hasta": 220.41,
+      "prueba": "Free Skating · Seniores · LADIES",
+      "pruebas": 3
+    },
+    {
+      "nombre": "VICTORIA BALDO",
+      "pais": "ITA",
+      "delta": 58.78,
+      "desde": 137.92,
+      "hasta": 196.7,
+      "prueba": "Free Skating · Juniores · LADIES",
+      "pruebas": 4
+    },
+    {
+      "nombre": "ERIK MEDZIUKEVICIUS LEITE",
+      "pais": "BRA",
+      "delta": 35.61,
+      "desde": 189.13,
+      "hasta": 224.74,
+      "prueba": "Free Skating · Seniores · MEN",
+      "pruebas": 3
+    },
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "delta": 25.66,
+      "desde": 239.03,
+      "hasta": 264.69,
+      "prueba": "Free Skating · Seniores · LADIES",
+      "pruebas": 4
+    },
+    {
+      "nombre": "KILIAN GOMIS SANCHEZ",
+      "pais": "ESP",
+      "delta": 25.1,
+      "desde": 126.42,
+      "hasta": 151.52,
+      "prueba": "Solo Dance · Seniores · MEN",
+      "pruebas": 3
+    },
+    {
+      "nombre": "COLLIN MOTLEY",
+      "pais": "USA",
+      "delta": 25.04,
+      "desde": 117.61,
+      "hasta": 142.65,
+      "prueba": "Free Skating · Seniores · MEN",
+      "pruebas": 3
+    },
+    {
+      "nombre": "RITA LOURENÇO AZINHEIRA",
+      "pais": "POR",
+      "delta": 24.81,
+      "desde": 169.19,
+      "hasta": 194,
+      "prueba": "Free Skating · Juniores · LADIES",
+      "pruebas": 3
+    },
+    {
+      "nombre": "LAURA GUIMARÃES OLYMPIO",
+      "pais": "BRA",
+      "delta": 23.05,
+      "desde": 131.03,
+      "hasta": 154.08,
+      "prueba": "Free Skating · Seniores · LADIES",
+      "pruebas": 3
+    },
+    {
+      "nombre": "FACUNDO JAVIER NIEVA BIZA",
+      "pais": "ARG",
+      "delta": 22.52,
+      "desde": 139.91,
+      "hasta": 162.43,
+      "prueba": "Solo Dance · Seniores · MEN",
+      "pruebas": 3
+    },
+    {
+      "nombre": "JOEL RIBEIRO DÍAZ",
+      "pais": "ESP",
+      "delta": 19.81,
+      "desde": 133.2,
+      "hasta": 153.01,
+      "prueba": "Solo Dance · Seniores · MEN",
+      "pruebas": 3
+    }
+  ],
+  "records": {
+    "Free Skating": {
+      "total": [
+        {
+          "nombre": "GUILLERMO GÓMEZ CORREAS",
+          "pais": "ESP",
+          "prueba": "Free Skating Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 175.58
+        },
+        {
+          "nombre": "GUILLERMO GÓMEZ CORREAS",
+          "pais": "ESP",
+          "prueba": "Free Skating Men Seniores",
+          "competicion": "AWC Semifinal Garmisch 2026",
+          "programa": "Free Program",
+          "valor": 173.34
+        },
+        {
+          "nombre": "MADALENA RODRIGUES COSTA",
+          "pais": "POR",
+          "prueba": "Free Skating Ladies Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 171.93
+        }
+      ],
+      "tes": [
+        {
+          "nombre": "MADALENA RODRIGUES COSTA",
+          "pais": "POR",
+          "prueba": "Free Skating Ladies Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 121.02
+        }
+      ],
+      "pcs": [
+        {
+          "nombre": "GUILLERMO GÓMEZ CORREAS",
+          "pais": "ESP",
+          "prueba": "Free Skating Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 62.44
+        }
+      ]
+    },
+    "Pairs": {
+      "total": [
+        {
+          "nombre": "TOMMASO CORTINI / MICOL MILLS",
+          "pais": "ITA",
+          "prueba": "Pairs Seniores",
+          "competicion": "AWC Final Cesena 2026",
+          "programa": "Free Program",
+          "valor": 122.26
+        },
+        {
+          "nombre": "JOSÉ ENRICO INGLESE / ANGELICA POLLI",
+          "pais": "ITA",
+          "prueba": "Pairs Seniores",
+          "competicion": "AWC Final Cesena 2026",
+          "programa": "Free Program",
+          "valor": 115.94
+        },
+        {
+          "nombre": "ALESSANDRO BOZZINI / GLORIA DI BELLA",
+          "pais": "ITA",
+          "prueba": "Pairs Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 114.55
+        }
+      ],
+      "tes": [
+        {
+          "nombre": "ALESSANDRO BOZZINI / GLORIA DI BELLA",
+          "pais": "ITA",
+          "prueba": "Pairs Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 69.78
+        }
+      ],
+      "pcs": [
+        {
+          "nombre": "TOMMASO CORTINI / MICOL MILLS",
+          "pais": "ITA",
+          "prueba": "Pairs Seniores",
+          "competicion": "AWC Final Cesena 2026",
+          "programa": "Free Program",
+          "valor": 57.15
+        }
+      ]
+    },
+    "Couple Dance": {
+      "total": [
+        {
+          "nombre": "GHERARDO ALTIERI DEGRASSI / ROBERTA SASSO",
+          "pais": "ITA",
+          "prueba": "Couple Dance Seniores",
+          "competicion": "AWC Final Cesena 2026",
+          "programa": "Free Dance",
+          "valor": 96.59
+        },
+        {
+          "nombre": "RAOUL ALLEGRANTI / CATERINA ARTONI",
+          "pais": "ITA",
+          "prueba": "Couple Dance Seniores",
+          "competicion": "AWC Final Cesena 2026",
+          "programa": "Free Dance",
+          "valor": 93.07
+        },
+        {
+          "nombre": "GHERARDO ALTIERI DEGRASSI / ROBERTA SASSO",
+          "pais": "ITA",
+          "prueba": "Couple Dance Seniores",
+          "competicion": "AWC Semifinal Garmisch 2026",
+          "programa": "Free Dance",
+          "valor": 90.26
+        }
+      ],
+      "tes": [
+        {
+          "nombre": "JESHUA FOLLECO CÍGARZON / MARÍA PAULA MUNOZ MARIN",
+          "pais": "COL",
+          "prueba": "Couple Dance Seniores",
+          "competicion": "AWC Semifinal Buenos Aires 2026",
+          "programa": "Free Dance",
+          "valor": 48.67
+        }
+      ],
+      "pcs": [
+        {
+          "nombre": "GHERARDO ALTIERI DEGRASSI / ROBERTA SASSO",
+          "pais": "ITA",
+          "prueba": "Couple Dance Seniores",
+          "competicion": "AWC Final Cesena 2026",
+          "programa": "Free Dance",
+          "valor": 48.96
+        }
+      ]
+    },
+    "Solo Dance": {
+      "total": [
+        {
+          "nombre": "BRAYAN CARREÑO",
+          "pais": "COL",
+          "prueba": "Solo Dance Men Seniores",
+          "competicion": "AWC Semifinal Buenos Aires 2026",
+          "programa": "Free Dance",
+          "valor": 93.5
+        },
+        {
+          "nombre": "BRAYAN CARREÑO",
+          "pais": "COL",
+          "prueba": "Solo Dance Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Dance",
+          "valor": 93.32
+        },
+        {
+          "nombre": "FACUNDO JAVIER NIEVA BIZA",
+          "pais": "ARG",
+          "prueba": "Solo Dance Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Dance",
+          "valor": 91.89
+        }
+      ],
+      "tes": [
+        {
+          "nombre": "BRAYAN CARREÑO",
+          "pais": "COL",
+          "prueba": "Solo Dance Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Dance",
+          "valor": 45.7
+        }
+      ],
+      "pcs": [
+        {
+          "nombre": "BRAYAN CARREÑO",
+          "pais": "COL",
+          "prueba": "Solo Dance Men Seniores",
+          "competicion": "AWC Semifinal Buenos Aires 2026",
+          "programa": "Free Dance",
+          "valor": 48.63
+        }
+      ]
+    },
+    "Inline Free Skating": {
+      "total": [
+        {
+          "nombre": "YI-FAN CHEN",
+          "pais": "TPE",
+          "prueba": "Inline Free Skating Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 109.77
+        },
+        {
+          "nombre": "ELVIS MARTINELLO",
+          "pais": "ITA",
+          "prueba": "Inline Free Skating Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 92.11
+        },
+        {
+          "nombre": "INDIA GONZALEZ ROJO",
+          "pais": "ESP",
+          "prueba": "Inline Free Skating Ladies Juniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 76.91
+        }
+      ],
+      "tes": [
+        {
+          "nombre": "YI-FAN CHEN",
+          "pais": "TPE",
+          "prueba": "Inline Free Skating Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 62.76
+        }
+      ],
+      "pcs": [
+        {
+          "nombre": "YI-FAN CHEN",
+          "pais": "TPE",
+          "prueba": "Inline Free Skating Men Seniores",
+          "competicion": "World Skate Games 2026",
+          "programa": "Free Program",
+          "valor": 48.01
+        }
+      ]
+    }
+  },
+  "totalesMasAltos": [
+    {
+      "nombre": "GUILLERMO GÓMEZ CORREAS",
+      "pais": "ESP",
+      "prueba": "Free Skating Men Seniores",
+      "competicion": "World Skate Games 2026",
+      "total": 275.76
+    },
+    {
+      "nombre": "GUILLERMO GÓMEZ CORREAS",
+      "pais": "ESP",
+      "prueba": "Free Skating Men Seniores",
+      "competicion": "AWC Semifinal Garmisch 2026",
+      "total": 271.17
+    },
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "prueba": "Free Skating Ladies Seniores",
+      "competicion": "World Skate Games 2026",
+      "total": 264.69
+    },
+    {
+      "nombre": "GUILLERMO GÓMEZ CORREAS",
+      "pais": "ESP",
+      "prueba": "Free Skating Men Seniores",
+      "competicion": "AWC Final Cesena 2026",
+      "total": 262.77
+    },
+    {
+      "nombre": "JOÃO PEDRO CRUZ",
+      "pais": "POR",
+      "prueba": "Free Skating Men Juniores",
+      "competicion": "World Skate Games 2026",
+      "total": 255.75
+    },
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "prueba": "Free Skating Ladies Seniores",
+      "competicion": "AWC Semifinal Garmisch 2026",
+      "total": 255.06
+    },
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "prueba": "Free Skating Ladies Seniores",
+      "competicion": "AWC Final Cesena 2026",
+      "total": 248.95
+    },
+    {
+      "nombre": "ALESSANDRO COSTAGLIOLA",
+      "pais": "ITA",
+      "prueba": "Free Skating Men Juniores",
+      "competicion": "AWC Semifinal Garmisch 2026",
+      "total": 242.38
+    },
+    {
+      "nombre": "MADALENA RODRIGUES COSTA",
+      "pais": "POR",
+      "prueba": "Free Skating Ladies Seniores",
+      "competicion": "AWC Semifinal Buenos Aires 2026",
+      "total": 239.03
+    },
+    {
+      "nombre": "ALESSANDRO COSTAGLIOLA",
+      "pais": "ITA",
+      "prueba": "Free Skating Men Juniores",
+      "competicion": "AWC Final Cesena 2026",
+      "total": 232.71
+    }
+  ],
+  "finalesAjustadas": [
+    {
+      "prueba": "Pairs Juniores",
+      "competicion": "AWC Semifinal Garmisch 2026",
+      "primero": "LEONARDO MALLOGGI / MAELLE MILZI",
+      "segundo": "RICCARDO NALE / MARTINA NALE",
+      "diferencia": 0.04
+    },
+    {
+      "prueba": "Solo Dance Men Juniores",
+      "competicion": "AWC Semifinal Buenos Aires 2026",
+      "primero": "JESHUA FOLLECO CÍGARZON",
+      "segundo": "LUCA BUONINCONTRO",
+      "diferencia": 0.59
+    },
+    {
+      "prueba": "Solo Dance Ladies Juniores",
+      "competicion": "World Skate Games 2026",
+      "primero": "ALBINA KACHUR",
+      "segundo": "LUDOVICA AMBROSINO",
+      "diferencia": 1.06
+    },
+    {
+      "prueba": "Free Skating Men Juniores",
+      "competicion": "AWC Semifinal Buenos Aires 2026",
+      "primero": "TIZIANO MARTINO",
+      "segundo": "MARTIN VEGA AYBAR",
+      "diferencia": 1.54
+    },
+    {
+      "prueba": "Free Skating Ladies Juniores",
+      "competicion": "AWC Semifinal Garmisch 2026",
+      "primero": "COSTANZA BIONDI",
+      "segundo": "VICTORIA BALDO",
+      "diferencia": 1.67
+    }
+  ],
+  "recordsTotal": {
+    "Free Skating MEN": [
+      {
+        "nombre": "GUILLERMO GÓMEZ CORREAS",
+        "personId": "cmx64xsah00057rfeca6eksym",
+        "pais": "ESP",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Free Skating Men Seniores",
+        "valor": 275.76
+      },
+      {
+        "nombre": "UNAI CEREIJO GARCÍA",
+        "personId": "cmv79jo9v000aohnjcty2ubuv",
+        "pais": "ESP",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Free Skating Men Seniores",
+        "valor": 260.16
+      },
+      {
+        "nombre": "JOÃO PEDRO CRUZ",
+        "personId": "cmv7b2el600gv7td1h13wfekw",
+        "pais": "POR",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Free Skating Men Juniores",
+        "valor": 255.75
+      }
+    ],
+    "Pairs": [
+      {
+        "nombre": "TOMMASO CORTINI / MICOL MILLS",
+        "personId": "cmv7b3ke401e07td1t12p5usx",
+        "pais": "ITA",
+        "competicion": "AWC Final Cesena 2026",
+        "prueba": "Pairs Seniores",
+        "valor": 205.98
+      },
+      {
+        "nombre": "JOSÉ ENRICO INGLESE / ANGELICA POLLI",
+        "personId": "cmx42oqbp0278d6r3jxp6uzp2",
+        "pais": "ITA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Pairs Seniores",
+        "valor": 199.3
+      },
+      {
+        "nombre": "ALESSANDRO BOZZINI / GLORIA DI BELLA",
+        "personId": "cmx42oqit027dd6r3rv6qb5zt",
+        "pais": "ITA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Pairs Seniores",
+        "valor": 186.69
+      }
+    ],
+    "Free Skating LADIES": [
+      {
+        "nombre": "MADALENA RODRIGUES COSTA",
+        "personId": "cmv7b2iha00k17td13jtl2h8s",
+        "pais": "POR",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Free Skating Ladies Seniores",
+        "valor": 264.69
+      },
+      {
+        "nombre": "SIRA BELLA GALLARDO",
+        "personId": "cmv7b2imq00k67td109azbfpi",
+        "pais": "ESP",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Free Skating Ladies Seniores",
+        "valor": 220.41
+      },
+      {
+        "nombre": "VICTORIA BALDO",
+        "personId": "cmx42nms9018qd6r39thjsktw",
+        "pais": "ITA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Free Skating Ladies Juniores",
+        "valor": 196.7
+      }
+    ],
+    "Couple Dance": [
+      {
+        "nombre": "GHERARDO ALTIERI DEGRASSI / ROBERTA SASSO",
+        "personId": "cmv7c25a7007wv32f8tqg9nmi",
+        "pais": "ITA",
+        "competicion": "AWC Final Cesena 2026",
+        "prueba": "Couple Dance Seniores",
+        "valor": 173.27
+      },
+      {
+        "nombre": "RAOUL ALLEGRANTI / CATERINA ARTONI",
+        "personId": "cmv7b1ya1004c7td1o17tde8v",
+        "pais": "ITA",
+        "competicion": "AWC Final Cesena 2026",
+        "prueba": "Couple Dance Seniores",
+        "valor": 161.53
+      },
+      {
+        "nombre": "JESHUA FOLLECO CÍGARZON / MARÍA PAULA MUNOZ MARIN",
+        "personId": "cmv7e9ccg001pfyjdbhl6xxkb",
+        "pais": "COL",
+        "competicion": "AWC Semifinal Buenos Aires 2026",
+        "prueba": "Couple Dance Seniores",
+        "valor": 156.96
+      }
+    ],
+    "Solo Dance LADIES": [
+      {
+        "nombre": "ROBERTA SASSO",
+        "personId": "cmv7c1ub90005v32fxh0pnabc",
+        "pais": "ITA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Solo Dance Ladies Seniores",
+        "valor": 161.23
+      },
+      {
+        "nombre": "NATALIA BALDIZZONE MORALES",
+        "personId": "cmv7c1uwr000av32fgksegn4s",
+        "pais": "ESP",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Solo Dance Ladies Seniores",
+        "valor": 156.98
+      },
+      {
+        "nombre": "GABRIELLA GIRALDI",
+        "personId": "cmv7c35lm000dwcj5pipsflsn",
+        "pais": "BRA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Solo Dance Ladies Seniores",
+        "valor": 156.84
+      }
+    ],
+    "Solo Dance MEN": [
+      {
+        "nombre": "BRAYAN CARREÑO",
+        "personId": "cmv7c3c4z002mwcj5zao0ajia",
+        "pais": "COL",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Solo Dance Men Seniores",
+        "valor": 165.25
+      },
+      {
+        "nombre": "FACUNDO JAVIER NIEVA BIZA",
+        "personId": "cmx6l70tm01xka2ik4eszgu39",
+        "pais": "ARG",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Solo Dance Men Seniores",
+        "valor": 162.43
+      },
+      {
+        "nombre": "JESHUA FOLLECO CÍGARZON",
+        "personId": "cmv7e9ccg001pfyjdbhl6xxkb",
+        "pais": "COL",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Solo Dance Men Juniores",
+        "valor": 159.75
+      }
+    ],
+    "Inline Free Skating LADIES": [
+      {
+        "nombre": "INDIA GONZALEZ ROJO",
+        "personId": "cmx6l5w1600wua2ikeve90cyg",
+        "pais": "ESP",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Inline Free Skating Ladies Juniores",
+        "valor": 130.59
+      },
+      {
+        "nombre": "SOFIA CIACIA",
+        "personId": "cmx42v1jv010z1qlklnqjvr1d",
+        "pais": "ITA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Inline Free Skating Ladies Seniores",
+        "valor": 127.92
+      },
+      {
+        "nombre": "CLARA BARATTONI",
+        "personId": "cmx42v1ee010u1qlkm6zwdm45",
+        "pais": "ITA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Inline Free Skating Ladies Seniores",
+        "valor": 119.64
+      }
+    ],
+    "Inline Free Skating MEN": [
+      {
+        "nombre": "YI-FAN CHEN",
+        "personId": "cmx6l61ic0124a2ikprh9ikwy",
+        "pais": "TPE",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Inline Free Skating Men Seniores",
+        "valor": 183.28
+      },
+      {
+        "nombre": "ELVIS MARTINELLO",
+        "personId": "cmx42v45z012x1qlkgnl1mwgl",
+        "pais": "ITA",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Inline Free Skating Men Seniores",
+        "valor": 160
+      },
+      {
+        "nombre": "EGOR TOMILIN",
+        "personId": "cmx6l61rw012da2ikgfguz6tj",
+        "pais": "RUS",
+        "competicion": "World Skate Games 2026",
+        "prueba": "Inline Free Skating Men Seniores",
+        "valor": 104.64
+      }
+    ]
+  },
+  "equipos": {
+    "Show": {
+      "campeones": [
+        {
+          "disciplina": "Show",
+          "equipo": "CPA TONA",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "AWC Final Cesena 2026",
+          "prueba": "SHOW Junior Groups",
+          "puesto": 1,
+          "puntos": 29.41,
+          "participantes": 11
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "CPA GIRONA",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "AWC Final Cesena 2026",
+          "prueba": "SHOW Large Groups",
+          "puesto": 1,
+          "puntos": 31.8,
+          "participantes": 6
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "CPA CONDADO",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "AWC Final Cesena 2026",
+          "prueba": "SHOW Small Groups",
+          "puesto": 1,
+          "puntos": 35.71,
+          "participantes": 12
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "ARTISTIC SKATING CUNIT",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Junior Groups",
+          "puesto": 1,
+          "puntos": 35.27,
+          "participantes": 8
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "CPA OLOT",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Large Groups",
+          "puesto": 1,
+          "puntos": 41.53,
+          "participantes": 10
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "ARTISTIC SKATING CUNIT",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Small Groups",
+          "puesto": 1,
+          "puntos": 43.89,
+          "participantes": 15
+        }
+      ],
+      "mejoresPuntuaciones": [
+        {
+          "disciplina": "Show",
+          "equipo": "ARTISTIC SKATING CUNIT",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Small Groups",
+          "puesto": 1,
+          "puntos": 43.89,
+          "participantes": 15
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "CPA TONA",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Small Groups",
+          "puesto": 2,
+          "puntos": 41.76,
+          "participantes": 15
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "CPA OLOT",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Large Groups",
+          "puesto": 1,
+          "puntos": 41.53,
+          "participantes": 10
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "ROYAL EAGLES",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Large Groups",
+          "puesto": 2,
+          "puntos": 38.24,
+          "participantes": 10
+        },
+        {
+          "disciplina": "Show",
+          "equipo": "EVOLUTION",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "SHOW Small Groups",
+          "puesto": 3,
+          "puntos": 37.85,
+          "participantes": 15
+        }
+      ]
+    },
+    "Precision": {
+      "campeones": [],
+      "mejoresPuntuaciones": [
+        {
+          "disciplina": "Precision",
+          "equipo": "SINCRO ROLLER",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Precision Seniores",
+          "puesto": null,
+          "puntos": 75.71,
+          "participantes": 7
+        },
+        {
+          "disciplina": "Precision",
+          "equipo": "MONZA PRECISION TEAM",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Precision Seniores",
+          "puesto": null,
+          "puntos": 74.62,
+          "participantes": 7
+        },
+        {
+          "disciplina": "Precision",
+          "equipo": "MONZA PRECISION TEAM",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "AWC Final Cesena 2026",
+          "prueba": "Precision Seniores",
+          "puesto": null,
+          "puntos": 73.7,
+          "participantes": 3
+        },
+        {
+          "disciplina": "Precision",
+          "equipo": "ROLLER DREAMS",
+          "pais": "ARG",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Precision Seniores",
+          "puesto": null,
+          "puntos": 71.69,
+          "participantes": 7
+        },
+        {
+          "disciplina": "Precision",
+          "equipo": "PRECISION SKATE BOLOGNA",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Precision Juniores",
+          "puesto": null,
+          "puntos": 66.55,
+          "participantes": 6
+        }
+      ]
+    },
+    "Quartets": {
+      "campeones": [],
+      "mejoresPuntuaciones": [
+        {
+          "disciplina": "Quartets",
+          "equipo": "VORTEX",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Quartets Seniores",
+          "puesto": null,
+          "puntos": 67.26,
+          "participantes": 21
+        },
+        {
+          "disciplina": "Quartets",
+          "equipo": "VENTO",
+          "pais": "COL",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Quartets Seniores",
+          "puesto": null,
+          "puntos": 65.38,
+          "participantes": 21
+        },
+        {
+          "disciplina": "Quartets",
+          "equipo": "NEOVIS",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Quartets Seniores",
+          "puesto": null,
+          "puntos": 61.27,
+          "participantes": 21
+        },
+        {
+          "disciplina": "Quartets",
+          "equipo": "CYGNARA",
+          "pais": "ESP",
+          "club": null,
+          "competicion": "World Skate Games 2026",
+          "prueba": "Quartets Seniores",
+          "puesto": null,
+          "puntos": 54.75,
+          "participantes": 21
+        },
+        {
+          "disciplina": "Quartets",
+          "equipo": "FASHION ONE",
+          "pais": "ITA",
+          "club": null,
+          "competicion": "AWC Final Cesena 2026",
+          "prueba": "Quartets Seniores",
+          "puesto": null,
+          "puntos": 51.97,
+          "participantes": 10
+        }
+      ]
+    }
+  }
+}

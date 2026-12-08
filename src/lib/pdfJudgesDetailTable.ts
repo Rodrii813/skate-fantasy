@@ -153,7 +153,13 @@ function parseChunk(chunk: string): SkaterDetailTable | null {
       lines[lines.length - 1] = prev + " " + l;
       continue;
     }
-    if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z].*[A-Za-z]$/.test(prev) && /^[A-Za-z][A-Za-z0-9]{1,8}\s+(?:[+-]?\d)+(?:-?\d\.\d\d)?[%+*!HBTe]*$/.test(l)) {
+    // Pattern Sequence cuyo nombre acaba en "Section" y el número de sección cae en la línea siguiente
+    // ("...Swing Foxtrot Couple Section" / "2" / "SFC2LB -2-3-3-2-3-0.53").
+    if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z].*Section$/.test(prev) && /^\d$/.test(l)) {
+      lines[lines.length - 1] = prev + " " + l;
+      continue;
+    }
+    if (lines.length > 1 && /^\d+\.\d\d(?: \d+\.\d\d)?[A-Za-z].*(?:[A-Za-z]|Section \d)$/.test(prev) && /^[A-Za-z][A-Za-z0-9]{1,8}\s+(?:[+-]?\d)+(?:-?\d\.\d\d)?[%+*!HBTe]*$/.test(l)) {
       lines[lines.length - 1] = prev + " " + l;
       continue;
     }

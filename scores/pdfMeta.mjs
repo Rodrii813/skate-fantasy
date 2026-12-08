@@ -81,7 +81,7 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // (nación | club) + nombre + puesto. Se localiza cada nombre conocido (los de
 // las tablas de detalle) para separar bien nación/club, nombre y puesto.
 // Pies y cabeceras que se repiten al cambiar de página dentro de una tabla.
-const PAGE_NOISE = /^(WORLDSKATE|Verif\w*\s*\[|Verified|Pl\.\s|\d{1,2}:\d\d:\d\d\s*[AP]M$)/i;
+const PAGE_NOISE = /^(WORLDSKATE|Verif\w*\s*\[|Verified|Pl\.\s|\d{1,2}:\d\d:\d\d\s*[AP]\.?\s*M\.?$)/i;
 
 // Clubes de campeonatos nacionales: "CATCPA TONA (CATALANA)". La sigla de la comunidad va pegada
 // al nombre en algunas actas y en otras no; se quita para que el mismo club salga igual siempre, y
