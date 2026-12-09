@@ -40,6 +40,26 @@ export async function readPdf(file) {
     }
     // Jueces sin nación en el acta (federaciones nacionales): se usa la del campeonato (--country), si la hay.
     for (const j of lay.judges || []) if (!j.country) j.country = ctx.country || "";
+    // Danza obligatoria leída por coordenadas: el PDF trae las hojas de "Compulsory 1" y "Compulsory 2" una detrás de otra
+    // con el mismo título; sin separarlas, la 2.ª puntuación de cada patinador pisaría a la 1.ª. Cada vez que un nombre
+    // se repite empieza la siguiente obligatoria (la 1.ª pasada de todos, luego la 2.ª...). El puesto de cada una sale de su puntuación.
+    if (/compulsory/i.test(lay.header.segmentName || "") && lay.details.length > 1) {
+      const rounds = [];
+      for (const d of lay.details) {
+        let r = rounds.find((x) => !x.names.has(d.name));
+        if (!r) { r = { names: new Set(), ds: [] }; rounds.push(r); }
+        r.names.add(d.name); r.ds.push(d);
+      }
+      if (rounds.length > 1) {
+        return rounds.map((r, i) => ({
+          file, ...lay,
+          header: { ...lay.header, segmentName: "Compulsory " + (i + 1) },
+          details: r.ds,
+          table: new Map(r.ds.map((d) => [d.name, { ...(lay.table?.get?.(d.name) || {}), rank: null }])),
+          final: [],
+        }));
+      }
+    }
     return { file, ...lay };
   }
 }

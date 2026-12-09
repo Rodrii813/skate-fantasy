@@ -40,9 +40,12 @@ export function parseHeader(text) {
   const dli = lines.slice(0, idx).lastIndexOf(dateLine);
   let compTitle = "";
   for (let k = dli - 1; k >= 0; k--) if (lines[k]) { compTitle = lines[k]; break; }
-  if (/\binline\b/i.test(compTitle) && /^Free Skating/i.test(eventName)) eventName = "Inline " + eventName;
+  if (/\bI?NLINE\b/i.test(compTitle) && /^Free Skating/i.test(eventName)) eventName = "Inline " + eventName;
   const segmentName = cut < 0 ? (/quartet/i.test(evLine) ? "Quartets" : "Final") : clean(evLine.slice(cut + 3));
   const titleHint = head[di + 2] ? clean(head[di + 2]) : null;
+  // Europeo Andorra 2022: la prueba se llama "Free Skating ..." y solo el título del acta dice "... - INLINE"
+  // (a veces con la I cortada: "NLINE"). Sin esto se mezcla con el Free Skating de quad.
+  if (/\bI?NLINE\b/i.test(titleHint || "") && /^Free Skating/i.test(eventName)) eventName = "Inline " + eventName;
   return { location, date, eventName, segmentName, titleHint };
 }
 

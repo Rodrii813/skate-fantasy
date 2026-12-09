@@ -11,7 +11,7 @@ try {
     if (!people.length) people = await db.person.findMany({ where: { name: { equals: name, mode: "insensitive" } } });
     if (!people.length) console.log(`\n"${name}": no existe`);
     for (const p of people) {
-      console.log(`\n=== ${p.name} [${p.country ?? "?"}] ===`);
+      console.log(`\n=== ${p.name} [${p.country ?? "?"}] id:${p.id} ===`);
       const entries = await db.entry.findMany({
         where: { OR: [{ personId: p.id }, { partnerId: p.id }] },
         include: { event: { include: { competition: true } }, results: { include: { segment: true } }, partner: true },

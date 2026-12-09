@@ -11,6 +11,8 @@ const isJ = (s) => /^[+-]?\d$/.test(s);
 const isNation = (s) => /^[A-Z]{3}$/.test(s);
 const num = (s) => Number(s);
 const clean = (s) => s.replace(/\s+/g, " ").trim();
+// Algunos PDFs separan el signo de la cifra ("- 1.00" en vez de "-1.00"): se vuelve a juntar.
+const fixMinus = (r) => { const o = []; for (let k = 0; k < r.length; k++) { if (r[k] === "-" && isDec(r[k + 1] || "")) { o.push("-" + r[k + 1]); k++; } else o.push(r[k]); } return o; };
 // Cabecera de la tabla del patinador: "Rank" (World Skate) o "Prov.rank Name" (PDFs de la federación portuguesa).
 const isRankHead = (s) => s === "Rank" || /^Prov\.?\s*rank\b/i.test(s || "");
 
@@ -60,7 +62,7 @@ function parseSkaterPage(rows) {
   let rank = null;
   let nation = null;
   for (; i < rows.length; i++) {
-    const r = rows[i];
+    const r = fixMinus(rows[i]);
     if (r.every(isDec)) break;
     let toks = r;
     if (rank === null && isInt(toks[0])) { rank = Number(toks[0]); toks = toks.slice(1); }
@@ -68,7 +70,7 @@ function parseSkaterPage(rows) {
     nameTokens.push(...toks);
   }
   if (i >= rows.length) return null;
-  const totals = rows[i].map(num);
+  const totals = fixMinus(rows[i]).map(num);
   i++;
   // Parejas: el nombre del segundo patinador puede caer en la fila siguiente a los totales.
   while (i < rows.length && rows[i].length === 1 && /^[\p{Lu}'.\- ]+$/u.test(rows[i][0]) && !/^(Base|QOE|Value|Panel|Info)$/.test(rows[i][0])) {

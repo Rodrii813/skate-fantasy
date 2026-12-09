@@ -26,7 +26,8 @@ const accents = (s) => (s.match(/[^\x00-\x7F]/g) || []).length;
 // con how = "matched" | "created" | "homonym" | "ambiguous" para que el
 // importador lo enseñe y puedas revisar los casos dudosos.
 export async function resolvePerson(db, name, country) {
-  name = fixGrave(name, country);
+  // Las actas portuguesas traen el nº de licencia delante del nombre ("71183 MADALENA ..."): se quita.
+  name = fixGrave(name, country).replace(/^\s*(?:\d{3,}\s*-\s*)*\d{3,}\s+/, "");
   const norm = normalizeName(name);
   const alias = await db.personAlias.findUnique({ where: { alias: norm } });
   let cands;
