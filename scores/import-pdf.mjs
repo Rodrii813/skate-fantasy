@@ -23,6 +23,9 @@ for (let i = 0; i < argv.length; i++) {
   else inputs.push(a.replace(/["\\\s]+$/, ""));
 }
 ctx.country = opt.country || null;
+// --country none: solo para los jueces (sin país en el acta). NO es un país de campeonato: el resto del
+// importador (países de patinadores, clubes, fichas) debe verlo como "sin --country".
+if (opt.country === "none") delete opt.country;
 if (!inputs.length) {
   console.error('Uso: import-pdf.mjs <carpeta-o-pdfs...> [--competition "Nombre"] [--season 2026] [--circuit "España"] [--apply]');
   console.error("Si pasas UNA carpeta, su nombre se usa como nombre de la competición.");

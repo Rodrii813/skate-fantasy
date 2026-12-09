@@ -24,7 +24,10 @@ export function parseHeader(text) {
   }
   const dm = dateLine.match(/^(.*?)\s*-\s*(\d{2})\/(\d{2})\/(\d{4})\s*$/);
   const location = dm ? clean(dm[1]) : null;
-  const date = dm ? new Date(Date.UTC(+dm[4], +dm[3] - 1, +dm[2])) : null;
+  // Algunas actas de la federación portuguesa traen el año mal escrito en el propio PDF ("19/06/2525", "17/06/2424"):
+  // un año > 2100 se lee como 20 + las dos últimas cifras.
+  const yr = dm ? (+dm[4] > 2100 ? 2000 + (+dm[4] % 100) : +dm[4]) : 0;
+  const date = dm ? new Date(Date.UTC(yr, +dm[3] - 1, +dm[2])) : null;
   const di = head.indexOf(dateLine);
   const evLine = head[di + 1];
   if (!evLine) return null;

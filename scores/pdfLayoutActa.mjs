@@ -11,6 +11,8 @@ const isJ = (s) => /^[+-]?\d$/.test(s);
 const isNation = (s) => /^[A-Z]{3}$/.test(s);
 const num = (s) => Number(s);
 const clean = (s) => s.replace(/\s+/g, " ").trim();
+// Cabecera de la tabla del patinador: "Rank" (World Skate) o "Prov.rank Name" (PDFs de la federación portuguesa).
+const isRankHead = (s) => s === "Rank" || /^Prov\.?\s*rank\b/i.test(s || "");
 
 function parseElementRow(t, judgeCount) {
   let n = null;
@@ -49,7 +51,7 @@ function parseElementRow(t, judgeCount) {
 
 function parseSkaterPage(rows) {
   // Cabecera: fila "Rank | Name | Nation | ..." (o "Group Name")
-  const h = rows.findIndex((r) => r[0] === "Rank");
+  const h = rows.findIndex((r) => isRankHead(r[0]));
   if (h < 0) return null;
   let i = h + 1;
   while (i < rows.length && !isInt(rows[i][0])) i++;
@@ -131,13 +133,16 @@ function parsePanel(allRows) {
   const out = [];
   const seen = new Set();
   for (const r of allRows) {
-    for (let k = 0; k < r.length - 2; k++) {
+    for (let k = 0; k < r.length - 1; k++) {
       const m = r[k].match(/^(?:Judge (\d+)|Referee)$/);
       if (!m) continue;
       const n = m[1] ? Number(m[1]) : 0;
       if (seen.has(n)) continue;
+      // Con nación ("Judge 3 | AUS | NOMBRE") o sin ella ("Judge 3 | NOMBRE", PDFs de la federación portuguesa).
+      const withCountry = r.length > k + 2 && /^[A-Z]{2,3}$/.test(r[k + 1]);
+      if (!withCountry && r.length > k + 2 && !/^(Judge \d+|Referee)$/.test(r[k + 2])) continue;
       seen.add(n);
-      out.push({ n, role: n ? "Judge" : "Referee", country: r[k + 1], name: clean(r[k + 2]) });
+      out.push({ n, role: n ? "Judge" : "Referee", country: withCountry ? r[k + 1] : "", name: clean(withCountry ? r[k + 2] : r[k + 1]) });
     }
   }
   return out.sort((a, b) => a.n - b.n);
@@ -147,13 +152,13 @@ export async function parseLayoutActa(buf) {
   const pages = await layoutLines(buf);
   const flat = pages.map((pg) => pg.map((r) => r.map((c) => c.s)));
   const all = flat.flat();
-  const isShow = all.some((r) => r[0] === "Rank" && r.includes("Group Name"));
+  const isShow = all.some((r) => isRankHead(r[0]) && r.includes("Group Name"));
   const details = [];
   const table = new Map();
   const final = [];
   let headerPage = null;
   for (const rows of flat) {
-    if (!rows.some((r) => r[0] === "Rank")) continue;
+    if (!rows.some((r) => isRankHead(r[0]))) continue;
     const p = parseSkaterPage(rows);
     if (!p || !p.detail.name) continue;
     if (!headerPage) headerPage = rows;
@@ -187,12 +192,15 @@ export async function parseLayoutActa(buf) {
     }
   }
   // Cabecera de la prueba desde la primera página de detalle.
-  const lines = headerPage.slice(0, 3).map((r) => r.join(" "));
+  const top = headerPage.slice(0, 5).map((r) => r.join(" "));
   let header = null;
-  if (lines.length === 3 && /\d{2}\/\d{2}\/\d{4}\s*$/.test(lines[1])) {
-    header = parseHeader(`${lines[0]}\n${lines[1]}\n${lines[2]}\nJUDGES DETAILS PER SKATER`);
+  // La línea de fecha es la 2.ª; si el título ocupa dos filas (PDFs de la FPP: "... - Junior -" / "F"), es la 3.ª.
+  const di = top.findIndex((l, k) => k >= 1 && /\d{2}\/\d{2}\/\d{4}\s*$/.test(l));
+  if (di >= 1 && top[di + 1]) {
+    const title = clean(top.slice(0, di).join(" "));
+    header = parseHeader(`${title}\n${top[di]}\n${top[di + 1]}\nJUDGES DETAILS PER SKATER`);
     if (isShow && header) header.segmentName = "Show";
-    if (header) header.titleHint = clean(lines[0]);
+    if (header) header.titleHint = title;
   }
   // Equipos (Quartets, Show, Precision, Grupos): la línea de debajo del nombre es el TÍTULO DEL PROGRAMA
   // ("CRSG" / "TIARNA"), no una pareja. Se había pegado al nombre ("CRSG - TIARNA") y ese equipo no

@@ -29,6 +29,17 @@ export async function readPdf(file) {
     }
     const lay = await parseLayoutActa(bytes);
     if (!lay || !lay.header) throw e;
+    // PDF individual de la federación portuguesa (un PDF por patinador, nombre con nº de licencia delante):
+    // junto al PDF, "<archivo>.pdf.json" (lo crea scores/fetch-fpp.mjs) trae nombre, club, puesto y clasificación final.
+    const side = file + ".json";
+    if (lay.details.length === 1 && fs.existsSync(side)) {
+      const meta = JSON.parse(fs.readFileSync(side, "utf8"));
+      lay.details[0].name = meta.name;
+      lay.table = new Map([[meta.name, { rank: meta.rank ?? null, country: null, club: meta.club || null }]]);
+      lay.final = meta.finalRank ? [{ rank: meta.finalRank, points: meta.finalPoints ?? null, name: meta.name, origin: meta.club || "" }] : [];
+    }
+    // Jueces sin nación en el acta (federaciones nacionales): se usa la del campeonato (--country), si la hay.
+    for (const j of lay.judges || []) if (!j.country) j.country = ctx.country || "";
     return { file, ...lay };
   }
 }
@@ -77,6 +88,9 @@ async function readPdfText(file) {
   }
   const details = parseJudgesDetailTables(full);
   if (!details.length) throw new Error("No se han podido leer resultados detallados en " + path.basename(file));
+  // Danza obligatoria: un solo PDF con la tabla resumen (CD 1, CD 2, Total) y las hojas de cada obligatoria.
+  const cd = splitCompulsory(full, header, details, file);
+  if (cd) return cd;
   let table = parseResultsTable(full, details.map((d) => d.name));
   let final = parseFinalResult(full);
   const judges = parseJudgesPanel(full);
@@ -92,20 +106,67 @@ async function readPdfText(file) {
   return { file, header, details, table, final, judges };
 }
 
+// Acta de danza obligatoria: el PDF trae "Pl. Name Nation CD 1 CD 2 Total" y, detrás, las hojas por patinador de
+// "Compulsory 1" y de "Compulsory 2" bajo el mismo título "Compulsory Dance". Sin separarlas, cada patinador
+// aparecería dos veces y la 2.ª puntuación pisaría a la 1.ª. Se devuelve un acta por obligatoria; el puesto
+// de cada una sale de su puntuación y la nación, de la tabla resumen. Si no cuadra, falla antes de guardar mal.
+function splitCompulsory(full, header, details, file) {
+  const hm = full.match(/^Pl\.\s+Name\s+Nation((?:\s+CD\s*\d)+)\s+Total/m);
+  if (!hm || !/compulsory/i.test(header.segmentName)) return null;
+  const nCd = (hm[1].match(/CD\s*\d/g) || []).length;
+  const chunks = full.split(/JUDGES DETAILS PER SKATER/i);
+  if (chunks.length - 1 !== details.length) {
+    throw new Error(`Danza obligatoria: ${details.length} hojas leídas de ${chunks.length - 1} en ${path.basename(file)}`);
+  }
+  const num = "\\d+\\.\\d\\d";
+  const rowRe = new RegExp(`^((?:${num} ?){${nCd}})([A-Z]{3})(.+?)\\s+(${num})(\\d+)$`);
+  const nation = new Map();
+  for (const l of full.slice(full.indexOf(hm[0])).split("\n")) {
+    const m = l.trim().match(rowRe);
+    if (m) nation.set(m[3].trim(), m[2]);
+  }
+  const bySeg = new Map();
+  details.forEach((d, i) => {
+    const tail = chunks[i].slice(-300);
+    const k = [...tail.matchAll(/Compulsory\s*(\d)/gi)].pop();
+    if (!k) throw new Error("Danza obligatoria: no sé de qué obligatoria es una hoja en " + path.basename(file));
+    if (!bySeg.has(k[1])) bySeg.set(k[1], []);
+    bySeg.get(k[1]).push(d);
+  });
+  const judges = parseJudgesPanel(full);
+  return [...bySeg.entries()].sort().map(([k, ds]) => ({
+    file,
+    header: { ...header, segmentName: "Compulsory " + k },
+    details: ds,
+    table: new Map(ds.map((d) => [d.name, { rank: null, country: nation.get(d.name) ?? null, club: null }])),
+    final: [],
+    judges,
+  }));
+}
+
 // Panel de jueces del acta ("Judge 1 POR NOMBRE APELLIDO"); sale repetido en cada página.
 export function parseJudgesPanel(full) {
+  // Algunas actas ponen dos jueces en la misma línea ("Referee A Judge 1 B", "Judge 2 C Judge 3 D"): se separan.
+  full = full.replace(/(\S)[ \t]+(?=Judge\s+\d+\s)/g, "$1\n");
   const out = [];
   const seen = new Set();
   const lines = [...full.matchAll(/^(Referee|Judge\s+(\d+))\s+([^\n]+)$/gm)];
   // ¿El panel indica país ("Judge 1 ITA NOMBRE", "Judge 1 RFEP NOMBRE")? Solo si TODAS las líneas lo
   // traen; en algunas actas de la federación española van sin país ("Judge 1 PILAR CASTRO").
   const hasCountry = lines.length > 0 && lines.every((m) => /^[A-Z]{2,4}\s+\S/.test(m[3]));
-  const defCountry = ctx.country || "ESP"; // acta sin país: jueces del país del campeonato (por defecto, España)
+  // --country none: campeonato con jueces de varios países y el acta sin nación => jueces sin país (mejor que uno erróneo).
+  const noCountry = ctx.country === "none";
+  const defCountry = noCountry ? "" : ctx.country || "ESP"; // acta sin país: jueces del país del campeonato (por defecto, España)
   for (const m of lines) {
     let country = defCountry;
     let rest = m[3];
     // Actas donde solo algunos jueces llevan el país ("Judge 2 POR CAROLINA COSTA"): se quita el prefijo.
-    if (!hasCountry && ctx.country && rest.startsWith(ctx.country + " ")) rest = rest.slice(ctx.country.length + 1);
+    if (!hasCountry && ctx.country && !noCountry && rest.startsWith(ctx.country + " ")) rest = rest.slice(ctx.country.length + 1);
+    // Sin país en el acta pero algún juez lo lleva delante ("BRA ANA PAOLA OLIVEIRA"): se usa ese y se quita del nombre.
+    if (!hasCountry && noCountry) {
+      const pm = rest.match(/^(ARG|BRA|CHI|COL|ECU|MEX|PAR|PER|URU|USA|VEN|BOL|CAN|DOM|CUB|PAN|CRC|GUA|ESA|HON|NCA|PUR)\s+(\S.*)$/);
+      if (pm) { country = pm[1]; rest = pm[2]; }
+    }
     if (hasCountry) {
       const cm = rest.match(/^([A-Z]{2,4})\s+(.+)$/);
       country = cm[1] === "RFEP" ? "ESP" : cm[1];
