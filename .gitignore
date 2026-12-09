@@ -10,3 +10,4 @@ tsconfig.tsbuildinfo
 .env*
 scores/generated
 scores/.env
+scores/parecidos.log
