@@ -183,7 +183,7 @@ export default async function TopPage({ searchParams }: { searchParams: SP }) {
           </div>
           <div>
             <div className={label}>{t("el_code")}</div>
-            <input name="e" defaultValue={element} placeholder="4Lz, 3A, ChSt…" className={inp + " w-32"} />
+            <input name="e" defaultValue={element} placeholder="3Lz, 2A, ChSt…" className={inp + " w-32"} />
           </div>
           <div>
             <div className={label}>{t("show_n")}</div>

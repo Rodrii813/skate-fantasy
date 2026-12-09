@@ -5,6 +5,7 @@ import { getPerson, modalityOf } from "@/lib/scoresQueries";
 import { cleanCode } from "@/lib/elementCode";
 import { normalizeName } from "@/lib/normalizeName";
 import { RECAP_YEARS } from "@/lib/recapConfig";
+import { unstable_cache } from "next/cache";
 
 export interface RecapItem {
   code: string; // código del elemento (p. ej. 3Lz+3T)
@@ -94,7 +95,7 @@ const ORDER: Record<string, string[]> = {
   Pairs: ["Death spiral", "Twist", "Throw jump", "Side by side jump", "Lift", "Spin", "Footwork", "Choreo"],
 };
 
-export async function getRecap(id: string, year?: string, disc?: string): Promise<RecapData | null> {
+async function _getRecap(id: string, year?: string, disc?: string): Promise<RecapData | null> {
   const data = await getPerson(id);
   if (!data) return null;
   const { person, entries: all } = data;
@@ -218,7 +219,7 @@ function freeOrOther(discipline: string) {
 }
 
 // Buscador del banner del Recap: solo personas con participaciones en temporadas con Recap.
-export async function searchRecapPeople(q: string) {
+async function _searchRecapPeople(q: string) {
   const norm = normalizeName(q || "");
   if (norm.length < 2) return [];
   const inYears = { event: { competition: { season: { in: RECAP_YEARS } } } };
@@ -235,3 +236,17 @@ export async function searchRecapPeople(q: string) {
   });
   return rows.map((p) => ({ id: p.id as string, name: p.name as string, country: (p.country ?? null) as string | null, n: (p._count.entries + p._count.partnerEntries) as number }));
 }
+
+// Caché de datos (7 días, misma etiqueta "scores" que el resto: se limpia con /api/scores/revalidate).
+// Antes cada apertura del Recap y cada pulsación del buscador recalculaban todo en una función de Vercel.
+// RecapData es JSON plano (las fechas ya van como texto ISO), así que no hace falta revivir fechas.
+export const getRecap: (id: string, year?: string, disc?: string) => Promise<RecapData | null> = unstable_cache(
+  _getRecap,
+  ["scores", "recap"],
+  { revalidate: 604800, tags: ["scores"] },
+);
+export const searchRecapPeople: (q: string) => ReturnType<typeof _searchRecapPeople> = unstable_cache(
+  _searchRecapPeople,
+  ["scores", "recap-search"],
+  { revalidate: 604800, tags: ["scores"] },
+);

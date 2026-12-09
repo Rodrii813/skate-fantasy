@@ -245,6 +245,12 @@ function elementMark(e: any, rows: any[]): number | null {
   return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
 }
 
+// Marcas de rotación pegadas al código del salto ("3Lz<", "3Lz<<", "3Lz<<<"; la "q" no existe en ruedas). Ya tienen sus propias columnas
+// (<, <<, <<<), así que no deben crear un salto distinto: "3Lz" y "3Lz<" son el mismo salto.
+const ROT_MARKS = /\s*[<>]+\s*$/;
+const jumpBase = (code: unknown) => String(code ?? "").trim().replace(ROT_MARKS, "");
+const jumpMarks = (x: any) => String(x?.marks || "") + (String(x?.code ?? "").trim().match(ROT_MARKS)?.[0] ?? "");
+
 const SPIN_FAMILY: Record<string, string> = { Upr: "U", Sit: "S", Inv: "In", Bro: "Br" };
 const isNoLevel = (code: unknown) => /^(NL|No [Ll]evel)/.test(String(code));
 
@@ -325,20 +331,20 @@ async function _getElementStats(id: string, discipline?: string) {
 
       if (group === "Saltos") {
         // Elemento completo (4Lz+3T): falls/marcas si cualquiera de sus saltos los tiene.
-        const st = stat("Saltos", rows.map((x) => x.code).join("+"));
+        const st = stat("Saltos", rows.map((x) => jumpBase(x.code)).join("+"));
         st.n++;
         addQoe(st, meanQ(rows));
-        for (const x of rows) addMarks(st, String(x.marks || ""));
+        for (const x of rows) addMarks(st, jumpMarks(x));
         if (fellEl) st.falls++;
         addMark(st, elementMark(e, rows));
         // Cada salto por separado (una fila de la combinación = un salto).
         for (const x of rows) {
           // "NJ" (no jump) es un enlace de la combinación: sale en el elemento completo, pero no es un salto suelto.
           if (/^NJ\b/i.test(String(x.code).trim())) continue;
-          const sj = stat("Saltos por tipo", String(x.code));
+          const sj = stat("Saltos por tipo", jumpBase(x.code));
           sj.n++;
           if (rows.length > 1) sj.combo++;
-          addMarks(sj, String(x.marks || ""));
+          addMarks(sj, jumpMarks(x));
           if (isFall(x.judges) || (rows.length === 1 && isFall(e.judges))) sj.falls++;
           addQoe(sj, typeof x.qoe === "number" ? x.qoe : null);
           addMark(sj, elementMark(e, [x]));
