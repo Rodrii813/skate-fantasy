@@ -121,7 +121,10 @@ export default async function CompetitionPage({
                     </td>
                     <td className="py-1.5 leading-tight sm:py-2">
                       <SkaterLink person={e.person} partner={e.partner} />
-                      <Flag code={originOf(e)} className="mt-0.5 block text-[11px] text-ice-100/50 sm:hidden" />
+                      {/* En móvil la bandera va en su propia línea bajo el nombre (si no, queda pegada a la última palabra). */}
+                    <div className="mt-1.5 text-[11px] text-ice-100/50 sm:hidden">
+                      <Flag code={originOf(e)} />
+                    </div>
                     </td>
                     <td className="hidden px-2 py-2 text-xs text-ice-100/50 sm:table-cell">{originOf(e)}</td>
                     <td className="px-2 py-1.5 text-right tabular-nums text-ice-100 sm:px-3 sm:py-2">{f2(e.points)}</td>

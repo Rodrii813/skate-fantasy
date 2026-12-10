@@ -163,6 +163,34 @@ export async function sendContactEmail(input: {
   });
 }
 
+// Reporte de un error en Rollart Scores (botón "Reportar un error" del pie de /scores). Va al mismo destino que
+// el formulario de contacto. El enlace es la página desde la que se reportó, para ir directo al resultado.
+export async function sendScoresReportEmail(input: {
+  message: string;
+  pageUrl: string; // enlace completo (o solo la ruta si no se conoce el dominio)
+  pageTitle: string;
+  email?: string; // contacto opcional de quien reporta
+}) {
+  if (!hasProvider()) {
+    console.warn("[email] Ningún proveedor de email configurado — reporte de Scores solo registrado aquí:", input);
+    return;
+  }
+  const link = escapeHtml(input.pageUrl);
+  await deliver({
+    to: CONTACT_EMAIL,
+    ...(input.email ? { replyTo: input.email } : {}),
+    subject: `[Scores] Error reportado — ${input.pageTitle || input.pageUrl}`.slice(0, 200),
+    html: `
+      <div style="font-family: sans-serif; max-width: 520px; margin: 0 auto; color: #0f172a;">
+        <h2 style="margin-bottom: 4px;">Error reportado en Rollart Scores</h2>
+        <p><strong>Página:</strong> ${escapeHtml(input.pageTitle || "—")}<br /><a href="${link}">${link}</a></p>
+        <p><strong>Contacto:</strong> ${input.email ? escapeHtml(input.email) : "(no ha dejado email)"}</p>
+        <p style="margin-top:16px;white-space:pre-wrap;border-top:1px solid #e2e8f0;padding-top:12px;">${escapeHtml(input.message)}</p>
+      </div>
+    `,
+  });
+}
+
 export async function sendVerificationEmail(to: string, verifyUrl: string) {
   if (!hasProvider()) {
     console.warn(

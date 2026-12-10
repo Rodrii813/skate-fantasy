@@ -270,12 +270,24 @@ function levelOf(code: string): { family: string; level: string | null } {
   return { family: code, level: null };
 }
 
-async function _getElementStats(id: string, discipline?: string) {
+export interface ElementFilter {
+  season?: string;
+  category?: string;
+  competitionId?: string;
+}
+
+async function _getElementStats(id: string, discipline?: string, filter?: ElementFilter) {
   const person = await db.person.findUnique({ where: { id } });
   if (!person) return null;
   // Cada modalidad (Free Skating, Solo Dance, Parejas…) se calcula por separado.
   const discName = discipline ? discipline.split(" · ")[0] : "";
-  const disc = discName ? { event: { discipline: discName === "Otros" ? null : discName } } : {};
+  // Filtros opcionales (comparador): temporada, categoría y competición.
+  const ev: Record<string, unknown> = {};
+  if (discName) ev.discipline = discName === "Otros" ? null : discName;
+  if (filter?.category) ev.category = filter.category;
+  if (filter?.competitionId) ev.competitionId = filter.competitionId;
+  if (filter?.season) ev.competition = { season: filter.season };
+  const disc = Object.keys(ev).length ? { event: ev } : {};
   const results = await db.segmentResult.findMany({
     where: { entry: { OR: [{ personId: id }, { partnerId: id }], ...disc } },
     select: { detail: true },

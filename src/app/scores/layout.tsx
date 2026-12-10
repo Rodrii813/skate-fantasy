@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getT } from "@/lib/scoresT";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import ReportError from "./_components/ReportError";
 
 export const metadata: Metadata = {
   title: { default: "Rollart Scores", template: "%s · Rollart Scores" },
@@ -24,6 +26,9 @@ export default function ScoresLayout({ children }: { children: React.ReactNode }
           <Link href="/scores/records" className="text-[13px] text-accent hover:underline sm:text-sm">
             {t("nav_records")}
           </Link>
+          <Link href="/scores/compare" className="text-[13px] text-accent hover:underline sm:text-sm">
+            {t("nav_compare")}
+          </Link>
           <form action="/scores" className="order-last w-full sm:order-none sm:w-auto sm:min-w-[220px] sm:max-w-md sm:flex-1">
             <input
               type="text"
@@ -34,6 +39,22 @@ export default function ScoresLayout({ children }: { children: React.ReactNode }
           </form>
         </div>
         {children}
+        <Suspense fallback={null}>
+          <ReportError
+            labels={{
+              link: t("report_link"),
+              title: t("report_title"),
+              hint: t("report_hint"),
+              message: t("report_message"),
+              email: t("report_email"),
+              send: t("report_send"),
+              sending: t("report_sending"),
+              cancel: t("report_cancel"),
+              sent: t("report_sent"),
+              error: t("report_error"),
+            }}
+          />
+        </Suspense>
       </div>
     </div>
   );

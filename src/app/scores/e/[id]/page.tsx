@@ -78,7 +78,10 @@ export default async function EventResultsPage({ params }: { params: { id: strin
                   </td>
                   <td className="px-1.5 py-1.5 leading-tight sm:px-2 sm:py-2">
                     <SkaterLink person={e.person} partner={e.partner} />
-                    <Flag code={originOf(e)} className="mt-0.5 block text-[11px] text-ice-100/50 sm:hidden" />
+                    {/* En móvil la bandera va en su propia línea bajo el nombre (si no, queda pegada a la última palabra). */}
+                    <div className="mt-1.5 text-[11px] text-ice-100/50 sm:hidden">
+                      <Flag code={originOf(e)} />
+                    </div>
                   </td>
                   <td className="hidden px-2 py-2 text-xs text-ice-100/50 sm:table-cell">{originOf(e)}</td>
                   <td className="px-1.5 py-1.5 text-right font-bold tabular-nums text-gold sm:hidden">{e.results.length || e.points != null ? f2(total) : "–"}</td>

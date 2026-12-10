@@ -71,6 +71,12 @@ export default async function PersonPage({ params, searchParams }: { params: { i
           >
             Element success rates
           </Link>
+          <Link
+            href={`/scores/compare?a=${person.id}${modalities.length > 1 ? `&d=${encodeURIComponent(selected)}` : ""}`}
+            className="rounded-lg border border-white/15 px-2.5 py-1 text-accent hover:border-white/40"
+          >
+            {t("cmp_compare_btn")}
+          </Link>
           {(() => {
             // El Recap solo existe para las temporadas completas (de momento 2026).
             const ry = RECAP_YEARS.find((y) => entries.some((e) => e.season === y));
