@@ -16,6 +16,18 @@ export interface CmpSegment {
   tes: number; // media de TES
   pcs: number; // media de PCS
 }
+// Una participación (prueba) de un patinador, para la gráfica de trayectoria.
+export interface CmpPoint {
+  eventId: string;
+  date: string | null;
+  season: string;
+  comp: string;
+  event: string;
+  category: string | null;
+  total: number;
+  rank: number | null;
+  segs: number; // nº de segmentos de la prueba (1 = solo programa corto/libre; 2 = corto + libre...)
+}
 export interface CmpSide {
   id: string;
   name: string;
@@ -28,6 +40,7 @@ export interface CmpSide {
   bestTotal: number | null;
   segments: CmpSegment[];
   components: { name: string; avg: number }[];
+  points: CmpPoint[]; // por orden cronológico
 }
 export interface CmpCell {
   n: number;
@@ -200,6 +213,21 @@ async function _getCompare(idA: string, idB: string, f: CmpFilter = {}): Promise
       bestTotal: totals.length ? Math.max(...totals) : null,
       segments,
       components: [...comp.entries()].map(([name, v]) => ({ name, avg: r2(v.sum / v.n) })),
+      points: entries
+        .map((e) => ({ e, t: total(e) }))
+        .filter((x): x is { e: (typeof entries)[number]; t: number } => x.t != null && x.t > 0)
+        .map(({ e, t }) => ({
+          eventId: e.eventId,
+          date: e.date ? e.date.toISOString() : null,
+          season: e.season,
+          comp: e.competition,
+          event: e.event,
+          category: e.category ?? null,
+          total: t,
+          rank: placing(e),
+          segs: e.results.length,
+        }))
+        .sort((x, y) => (x.date ?? x.season).localeCompare(y.date ?? y.season)),
     };
   };
 
@@ -242,7 +270,7 @@ async function _getCompare(idA: string, idB: string, f: CmpFilter = {}): Promise
   return { kind: "ok", modality, modalities: shared, facets, filter, a: sa, b: sb, elements, h2h };
 }
 
-export const getCompare: (a: string, b: string, f?: CmpFilter) => Promise<CompareData> = unstable_cache(_getCompare, ["scores", "compare-v4"], {
+export const getCompare: (a: string, b: string, f?: CmpFilter) => Promise<CompareData> = unstable_cache(_getCompare, ["scores", "compare-v6"], {
   revalidate: 604800,
   tags: ["scores"],
 });

@@ -33,8 +33,10 @@ const inter = Inter({
 
 const BASE_URL = process.env.NEXTAUTH_URL || "https://rollartfantasy.com";
 const SITE_TITLE = "Rollart Fantasy — Artistic Skating Fantasy & Predictions";
+// Texto fijo en inglés: es lo que ven los rastreadores (WhatsApp, X, Facebook, Google) al compartir un enlace,
+// y no dependen de la cookie de idioma. Sin referencias a eventos concretos: la web es permanente.
 const SITE_DESCRIPTION =
-  "Elige a tus patinadores para cada elemento y compite en el ranking global.";
+  "Artistic skating results, records and skater comparisons, plus a fantasy game: pick your skaters and compete in the global ranking.";
 
 // metadataBase + openGraph/twitter: sin esto, cuando alguien comparte un
 // enlace de la web en WhatsApp/Twitter/Facebook no aparece ninguna tarjeta
@@ -56,7 +58,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     url: BASE_URL,
     siteName: "Rollart Fantasy",
-    locale: "es_ES",
+    locale: "en_US",
     type: "website",
   },
   twitter: {

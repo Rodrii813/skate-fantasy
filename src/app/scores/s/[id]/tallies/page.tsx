@@ -5,7 +5,8 @@ import { LoginWall, isLoggedIn } from "../../../_components/gate";
 import { getSegment, type PanelJudge } from "@/lib/scoresQueries";
 import { judgeKey, judgeScores, rankDesc } from "@/lib/judgeScores";
 import { getT } from "@/lib/scoresT";
-import { Crumbs, NotConfigured, RankBadge, SkaterLink, f2 } from "../../../_components/ui";
+import JudgeSpreadChart from "../../../_components/JudgeSpreadChart";
+import { Crumbs, Flag, NotConfigured, RankBadge, SkaterLink, f2 } from "../../../_components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -70,11 +71,12 @@ function Table({
             {rows.map((x, idx) => (
               <tr key={x.r.id} className="border-t border-white/5">
                 <td className={`${sticky} px-2 py-1.5`}>
-                  <div className="flex w-[7rem] items-center gap-1.5 sm:w-auto">
+                  <div className="flex w-[9.5rem] items-center gap-1.5 sm:w-auto">
                     <RankBadge rank={x.r.rank} />
                     <span className="truncate sm:whitespace-nowrap sm:overflow-visible">
                       <SkaterLink person={x.r.entry.person} partner={x.r.entry.partner} />
                     </span>
+                    <Flag code={x.r.entry.country || x.r.entry.club || ""} className="shrink-0 text-[10px] text-ice-100/45" />
                   </div>
                 </td>
                 {judges.map((j) => (
@@ -211,6 +213,26 @@ export default async function TalliesPage({ params }: { params: { id: string } }
             panelValue={(r) => r.pcs}
             note={t("t_pcs_note")}
           />
+
+          {(() => {
+            const jl = judges.map((j) => ({ n: j + 1, name: heads[j]?.name, country: heads[j]?.country }));
+            const mk = (field: "total" | "tes" | "pcs") =>
+              rows.map((x) => ({
+                id: x.r.id as string,
+                rank: x.r.rank as number | null,
+                label: [x.r.entry.person?.name, x.r.entry.partner?.name].filter(Boolean).join(" / "),
+                origin: (x.r.entry.country || x.r.entry.club || "") as string,
+                panel: x.r[field] as number,
+                vals: judges.map((j) => (x.js[j] ? (x.js[j][field] as number) : null)),
+              }));
+            return (
+              <>
+                <JudgeSpreadChart title={allExact ? t("js_total") : t("js_total_est")} rows={mk("total")} judges={jl} spreadLabel="Δ" note={t("js_note")} />
+                <JudgeSpreadChart title={t("js_pcs")} rows={mk("pcs")} judges={jl} spreadLabel="Δ" />
+              </>
+            );
+          })()}
+
         </>
       )}
     </div>

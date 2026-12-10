@@ -5,6 +5,7 @@ import { getCompare, type CmpCell, type CmpSide } from "@/lib/scoresCompare";
 import { categoryLabel } from "@/lib/scoresI18n";
 import CompareFilters from "./CompareFilters";
 import ShareCompare from "./ShareCompare";
+import TrajectoryChart from "./TrajectoryChart";
 import { compareImagePayload, compareImageUrl, type ImgLabels } from "@/lib/compareImage";
 import type { T } from "@/lib/scoresI18n";
 import { getT } from "@/lib/scoresT";
@@ -38,7 +39,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }) {
 }
 
 // a, b: patinadores · qa, qb: texto de búsqueda · d: modalidad · ya/ca/ka y yb/cb/kb: año, categoría y competición de cada patinador
-type SP = { a?: string; b?: string; qa?: string; qb?: string; d?: string; ya?: string; ca?: string; ka?: string; yb?: string; cb?: string; kb?: string };
+type SP = { a?: string; b?: string; qa?: string; qb?: string; d?: string; ya?: string; ca?: string; ka?: string; yb?: string; cb?: string; kb?: string; tr?: string };
 const NO_FILTERS = { ya: undefined, ca: undefined, ka: undefined, yb: undefined, cb: undefined, kb: undefined };
 
 const win = "font-bold text-gold";
@@ -299,6 +300,22 @@ export default async function ComparePage({ searchParams }: { searchParams: SP }
               return <Row label={t("cmp_best_total")} a={num(A.bestTotal)} b={num(B.bestTotal)} ca={ca} cb={cb} />;
             })()}
           </Card>
+
+          {A.points.length + B.points.length >= 2 && (
+            <TrajectoryChart
+              title={t("cmp_trajectory")}
+              note={t("cmp_traj_note")}
+              ptsWord={t("cmp_traj_pts")}
+              rankWord={t("cmp_traj_rank")}
+              showAll={searchParams.tr === "all"}
+              toggleHref={href({ tr: searchParams.tr === "all" ? undefined : "all" })}
+              hiddenText={t("cmp_traj_hidden")}
+              showAllText={t("cmp_traj_show_all")}
+              showSameText={t("cmp_traj_show_same")}
+              a={{ name: A.name, points: A.points }}
+              b={{ name: B.name, points: B.points }}
+            />
+          )}
 
           {segNames.length > 0 && (
             <Card title={t("cmp_segments")} head={sideNames}>

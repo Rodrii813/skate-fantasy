@@ -62,6 +62,7 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
   const { locale } = useLocale();
   const t = makeT(locale);
   const scroller = useRef<HTMLDivElement>(null);
+  const [showAll, setShowAll] = useState(false);
   const [avail, setAvail] = useState(0);
   useEffect(() => {
     const el = scroller.current;
@@ -75,9 +76,9 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
   useEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
-  }, [entries.length, avail]);
+  }, [entries.length, avail, showAll]);
 
-  const pts: Pt[] = [...entries]
+  const allPts: Pt[] = [...entries]
     .filter((e) => e.results.length)
     .sort((a, b) => (a.date ? new Date(a.date).getTime() : 0) - (b.date ? new Date(b.date).getTime() : 0))
     .map((e) => ({
@@ -106,6 +107,12 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
               : null,
       },
     }));
+  // Por defecto solo las pruebas completas (con total de corto + libre): las de un único segmento tienen
+  // puntuaciones de otra escala y rompen la línea. Si quedan menos de 2, se enseñan todas.
+  const complete = allPts.filter((p) => p.vals.total);
+  const hidden = allPts.length - complete.length;
+  const fullOnly = !showAll && hidden > 0 && complete.length >= 2;
+  const pts = fullOnly ? complete : allPts;
   if (pts.length < 2) return null;
 
   // Etiqueta más larga: reserva sitio a la izquierda y abajo para que ningún nombre se corte.
@@ -157,6 +164,14 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
       <h2 className="px-1 font-display text-base font-bold text-white">{t("chart_title")}</h2>
+      {hidden > 0 && complete.length >= 2 && (
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[11px] text-ice-100/55">
+          <span>{fullOnly ? t("chart_hidden", { n: hidden }) : t("chart_showing_all")}</span>
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="text-accent hover:underline">
+            {fullOnly ? t("cmp_traj_show_all") : t("chart_only_full")}
+          </button>
+        </div>
+      )}
       <div className="mb-2 mt-1 flex flex-wrap gap-x-3 gap-y-1 px-1 text-[11px] text-ice-100/70">
         {series.map((s) => (
           <span key={s.key} className="inline-flex items-center gap-1">

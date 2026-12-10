@@ -4,9 +4,10 @@ import type { MetadataRoute } from "next";
 // (Android/iPhone) y abrirla a pantalla completa como una app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Rollart Fantasy — World Skate Games",
+    name: "Rollart Fantasy",
     short_name: "Rollart Fantasy",
-    description: "Elige a tus patinadores para cada elemento y compite en el ranking global.",
+    description: "Artistic skating results, records and skater comparisons, plus a fantasy game.",
+    lang: "en",
     start_url: "/",
     scope: "/",
     display: "standalone",

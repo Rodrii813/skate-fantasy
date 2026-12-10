@@ -1,3 +1,4 @@
+import { compKind } from "@/lib/scoresFilters";
 import { scoresDb as db } from "@/lib/scoresDb";
 import { normalizeName } from "@/lib/normalizeName";
 import { cleanCode } from "@/lib/elementCode";
@@ -16,6 +17,12 @@ async function _getCompetitionsBySeason(season: string) {
     include: { _count: { select: { events: true } } },
   });
   return comps;
+}
+
+// Pruebas de cada competición de una temporada (modalidad, categoría, género), para filtrar la portada.
+async function _getSeasonEvents(season: string) {
+  const rows = await db.event.findMany({ where: { competition: { season } }, select: { competitionId: true, discipline: true, category: true, gender: true } });
+  return rows.map((r: any) => ({ cid: r.competitionId as string, d: (r.discipline ?? "Otros") as string, c: (r.category ?? null) as string | null }));
 }
 
 async function _searchPeople(q: string, country?: string) {
@@ -108,6 +115,49 @@ async function _getSegment(id: string) {
     },
   });
   return segment;
+}
+
+// Etiquetas PB / SB de cada patinador en un segmento: PB si es su mejor marca en ese tipo de segmento
+// (mismo nombre y modalidad), SB si es la mejor de esa temporada.
+async function _getSegmentMarks(segmentId: string) {
+  const seg: any = await db.segment.findUnique({
+    where: { id: segmentId },
+    select: {
+      name: true,
+      event: { select: { discipline: true } },
+      results: { select: { id: true, entry: { select: { personId: true, partnerId: true } } } },
+    },
+  });
+  if (!seg) return null;
+  const ev = seg.event;
+  const nameWhere = { equals: seg.name as string, mode: "insensitive" as const };
+
+  const ids = [...new Set<string>(seg.results.map((r: any) => r.entry.personId))];
+  const hist: any[] = ids.length
+    ? await db.segmentResult.findMany({
+        where: { total: { gt: 0 }, entry: { personId: { in: ids } }, segment: { name: nameWhere, event: { discipline: ev.discipline } } },
+        select: { id: true, total: true, entry: { select: { personId: true, partnerId: true } }, segment: { select: { event: { select: { competition: { select: { season: true } } } } } } },
+      })
+    : [];
+  const key = (e: { personId: string; partnerId: string | null }) => e.personId + "|" + (e.partnerId ?? "");
+  const byKey = new Map<string, any[]>();
+  for (const h of hist) byKey.set(key(h.entry), [...(byKey.get(key(h.entry)) ?? []), h]);
+  const tags: Record<string, "pb" | "sb"> = {};
+  for (const r of seg.results as any[]) {
+    const list = byKey.get(key(r.entry)) ?? [];
+    if (list.length < 2) continue;
+    const mine = list.find((h) => h.id === r.id);
+    if (!mine) continue;
+    const bestAll = list.reduce((m, h) => (h.total > m.total ? h : m), list[0]);
+    if (bestAll.id === r.id) {
+      tags[r.id] = "pb";
+      continue;
+    }
+    const season = mine.segment.event.competition.season;
+    const inSeason = list.filter((h) => h.segment.event.competition.season === season);
+    if (inSeason.length > 1 && inSeason.reduce((m, h) => (h.total > m.total ? h : m), inSeason[0]).id === r.id) tags[r.id] = "sb";
+  }
+  return { tags };
 }
 
 const personInclude = {
@@ -497,10 +547,12 @@ async function _getJudgeSegments(key: string) {
 
 export const getSeasons = cached("getSeasons", _getSeasons);
 export const getCompetitionsBySeason = cached("getCompetitionsBySeason", _getCompetitionsBySeason);
+export const getSeasonEvents = cached("getSeasonEvents-v1", _getSeasonEvents);
 export const searchPeople = cached("searchPeople", _searchPeople);
 export const getCompetition = cached("getCompetition", _getCompetition);
 export const getEvent = cached("getEvent", _getEvent);
 export const getSegment = cached("getSegment", _getSegment);
+export const getSegmentMarks = cached("getSegmentMarks-v2", _getSegmentMarks);
 export const getPerson = cached("getPerson-v2", _getPerson);
 export const getElementStats = cached("getElementStats", _getElementStats);
 export const getJudges = cached("getJudges", _getJudges);
@@ -512,6 +564,8 @@ export interface TopParams {
   genders: string[]; // "MEN" | "LADIES" | "NONE"
   cats: string[]; // texto de categoría | "NONE"
   circuits: string[];
+  kinds: string[]; // tipo de competición (worlds, euro, series, national…) deducido del nombre
+  cid: string; // id de una competición concreta ("" = todas)
   countries: string[]; // códigos IOC
   comp: string; // texto contenido en el nombre de la competición
   skater: string; // texto contenido en el nombre del patinador/pareja
@@ -524,17 +578,53 @@ export interface TopParams {
 }
 
 async function _getTopOptions() {
-  const rows = await db.event.findMany({ select: { discipline: true, gender: true, category: true, competition: { select: { season: true, circuit: true } } } });
+  const rows = await db.event.findMany({ select: { competitionId: true, discipline: true, gender: true, category: true } });
+  const comps = (await db.competition.findMany({ select: { id: true, name: true, season: true, circuit: true } })) as any[];
   const uniq = (xs: (string | null)[]) => Array.from(new Set(xs.filter((x): x is string => !!x))).sort((a, b) => a.localeCompare(b));
   const ent = await db.entry.findMany({ select: { country: true }, distinct: ["country"] });
+  const disciplines = uniq(rows.map((r: any) => r.discipline));
+  const categories = uniq(rows.map((r: any) => r.category));
+  const compList = comps.map((c) => ({ id: c.id as string, n: c.name as string, s: c.season as string, c: (c.circuit ?? "") as string }));
+  const compIdx = new Map(compList.map((c, i) => [c.id, i]));
+  // Combinaciones (competición, modalidad, género, categoría) que existen de verdad. Con ellas los filtros
+  // del navegador ocultan lo que no tiene datos. Formato compacto: [compIdx, discIdx, gender(0 MEN,1 LADIES,2 sin género), catIdx(-1 sin categoría)].
+  const seen = new Set<string>();
+  const facets: number[][] = [];
+  for (const r of rows as any[]) {
+    const ci = compIdx.get(r.competitionId);
+    if (ci == null) continue;
+    const di = disciplines.indexOf(r.discipline);
+    const g = r.gender === "MEN" ? 0 : r.gender === "LADIES" ? 1 : 2;
+    const cat = r.category ? categories.indexOf(r.category) : -1;
+    const k = `${ci}|${di}|${g}|${cat}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    facets.push([ci, di, g, cat]);
+  }
   return {
-    disciplines: uniq(rows.map((r: any) => r.discipline)),
-    categories: uniq(rows.map((r: any) => r.category)),
-    seasons: uniq(rows.map((r: any) => r.competition.season)),
-    circuits: uniq(rows.map((r: any) => r.competition.circuit)),
+    disciplines,
+    categories,
+    seasons: uniq(compList.map((c) => c.s)),
+    circuits: uniq(compList.map((c) => c.c)),
     countries: uniq(ent.map((e: any) => e.country)),
-    hasNoGender: rows.some((r: any) => !r.gender),
-    hasNoCategory: rows.some((r: any) => !r.category),
+    hasNoGender: (rows as any[]).some((r) => !r.gender),
+    hasNoCategory: (rows as any[]).some((r) => !r.category),
+    comps: compList,
+    facets,
+  };
+}
+
+// Ids de las competiciones de los tipos pedidos (deducidos del nombre).
+async function idsOfKinds(kinds: string[]): Promise<string[]> {
+  const all = (await db.competition.findMany({ select: { id: true, name: true } })) as any[];
+  return all.filter((c) => kinds.includes(compKind(c.name))).map((c) => c.id as string);
+}
+function compWhere(p: { from: string; to: string; circuits: string[]; comp: string; cid: string }, kindIds: string[] | null) {
+  return {
+    season: { gte: p.from, lte: p.to },
+    ...(p.cid ? { id: p.cid } : kindIds ? { id: { in: kindIds } } : {}),
+    ...(p.circuits.length ? { circuit: { in: p.circuits } } : {}),
+    ...(p.comp ? { name: { contains: p.comp, mode: "insensitive" } } : {}),
   };
 }
 
@@ -548,12 +638,9 @@ function orNull(field: string, values: string[]) {
 }
 
 async function _getTop(p: TopParams) {
+  const kindIds = p.kinds.length ? await idsOfKinds(p.kinds) : null;
   const evWhere: any = {
-    competition: {
-      season: { gte: p.from, lte: p.to },
-      ...(p.circuits.length ? { circuit: { in: p.circuits } } : {}),
-      ...(p.comp ? { name: { contains: p.comp, mode: "insensitive" } } : {}),
-    },
+    competition: compWhere(p, kindIds),
     ...(p.discs.length ? { discipline: { in: p.discs } } : {}),
     AND: [orNull("gender", p.genders), orNull("category", p.cats)],
   };
@@ -624,8 +711,8 @@ async function _getTop(p: TopParams) {
   return (p.unique ? dedupe(rows) : rows).slice(0, p.limit);
 }
 
-export const getTopOptions = cached("getTopOptions-v2", _getTopOptions);
-export const getTop = cached("getTop-v2", _getTop);
+export const getTopOptions = cached("getTopOptions-v3", _getTopOptions);
+export const getTop = cached("getTop-v3", _getTop);
 
 // ---------- Récords de elementos (/scores/records) ----------
 export interface RecordParams {
@@ -633,6 +720,8 @@ export interface RecordParams {
   genders: string[];
   cats: string[];
   circuits: string[];
+  kinds: string[];
+  cid: string;
   countries: string[];
   comp: string;
   skater: string;
@@ -645,12 +734,9 @@ export interface RecordParams {
 }
 
 async function _getRecords(p: RecordParams) {
+  const kindIds = p.kinds.length ? await idsOfKinds(p.kinds) : null;
   const evWhere: any = {
-    competition: {
-      season: { gte: p.from, lte: p.to },
-      ...(p.circuits.length ? { circuit: { in: p.circuits } } : {}),
-      ...(p.comp ? { name: { contains: p.comp, mode: "insensitive" } } : {}),
-    },
+    competition: compWhere(p, kindIds),
     ...(p.discs.length ? { discipline: { in: p.discs } } : {}),
     AND: [orNull("gender", p.genders), orNull("category", p.cats)],
   };
@@ -730,4 +816,4 @@ async function _getRecords(p: RecordParams) {
   return { rows: rowsOut, types: Array.from(types, ([type, n]) => ({ type, n })).sort((a, b) => b.n - a.n) };
 }
 
-export const getRecords = cached("getRecords-v4", _getRecords);
+export const getRecords = cached("getRecords-v5", _getRecords);

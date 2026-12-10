@@ -7,7 +7,18 @@ import { getT } from "@/lib/scoresT";
 const sg = (n: number | null | undefined) => (n == null ? "" : (n > 0 ? "+" : "") + n);
 const jcls = (j: number) => (j < 0 ? "text-rose-400" : j > 0 ? "text-accent" : "text-ice-100/40");
 
-export default function ProtocolCard({ result }: { result: any }) {
+const rkTxt = (n: number | null | undefined) => (n == null ? "" : ` (${n})`);
+
+// `ranks` (puesto en TES, PCS y cada componente dentro del segmento) y `mark` (récord / PB / SB) son opcionales.
+export default function ProtocolCard({
+  result,
+  ranks,
+  mark,
+}: {
+  result: any;
+  ranks?: { tes: number | null; pcs: number | null; comps: Record<string, number | null> };
+  mark?: React.ReactNode;
+}) {
   const t = getT();
   const d = result.detail as any;
   const entry = result.entry;
@@ -29,11 +40,12 @@ export default function ProtocolCard({ result }: { result: any }) {
         <span className="font-bold">
           <SkaterLink person={entry.person} partner={entry.partner} />
         </span>
+        {mark}
         <Flag code={entry.country || entry.club || ""} className="text-xs text-ice-100/50" />
         <span className="ml-auto text-right">
           <span className="block text-lg font-extrabold leading-none text-gold tabular-nums">{f2(result.total)}</span>
           <span className="text-[10px] text-ice-100/60 tabular-nums">
-            TES {f2(result.tes)} · PCS {f2(result.pcs)} · DED {f2(result.ded)}
+            TES {f2(result.tes)}{rkTxt(ranks?.tes)} · PCS {f2(result.pcs)}{rkTxt(ranks?.pcs)} · DED {f2(result.ded)}
           </span>
         </span>
       </div>
@@ -121,7 +133,7 @@ export default function ProtocolCard({ result }: { result: any }) {
                       {c.judges?.[k] ?? ""}
                     </td>
                   ))}
-                  <td className="px-0.5 py-1 sm:px-1 text-right font-semibold">{f2(c.score)}</td>
+                  <td className="px-0.5 py-1 sm:px-1 text-right font-semibold">{f2(c.score)}<span className="ml-1 text-[9px] font-normal text-ice-100/40">{rkTxt(ranks?.comps?.[c.name])}</span></td>
                 </tr>
               ))}
               <tr className="border-t border-white/20 text-gold">

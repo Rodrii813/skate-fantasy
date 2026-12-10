@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { scoresConfigured } from "@/lib/scoresDb";
-import { getSegment } from "@/lib/scoresQueries";
+import { getSegment, getSegmentMarks } from "@/lib/scoresQueries";
 import { getT } from "@/lib/scoresT";
 import { Crumbs, NotConfigured } from "../../_components/ui";
 import ProtocolCard from "../../_components/ProtocolCard";
+import SegmentSummary, { MarkBadge, componentRanks, markFor } from "../../_components/SegmentSummary";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,8 @@ export default async function SegmentProtocolPage({
   const only = searchParams.entry ? seg.results.filter((r: any) => r.entry.id === searchParams.entry) : [];
   const results = only.length ? only : seg.results;
   const single = only.length === 1;
+  const marks = await getSegmentMarks(seg.id);
+  const { out: ranks } = componentRanks(seg.results as any[]);
 
   return (
     <div className="space-y-5">
@@ -66,6 +69,8 @@ export default async function SegmentProtocolPage({
         </div>
       </div>
 
+      {!single && <SegmentSummary results={seg.results as any[]} marks={marks as any} t={t} />}
+
       {single && (
         <p className="text-sm text-ice-100/60">
           {t("protocol_one")}
@@ -77,7 +82,7 @@ export default async function SegmentProtocolPage({
 
       <div className="grid gap-4">
         {results.map((r: any) => (
-          <ProtocolCard key={r.id} result={r} />
+          <ProtocolCard key={r.id} result={r} ranks={ranks.get(r.id)} mark={<MarkBadge kind={markFor(r.id, marks as any)} t={t} />} />
         ))}
       </div>
     </div>

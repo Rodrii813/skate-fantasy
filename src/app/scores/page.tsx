@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { scoresConfigured } from "@/lib/scoresDb";
-import { getSeasons, getCompetitionsBySeason, searchPeople } from "@/lib/scoresQueries";
+import { getSeasons, getCompetitionsBySeason, getSeasonEvents, searchPeople } from "@/lib/scoresQueries";
 import { NotConfigured, fmtDate } from "./_components/ui";
-import { circuitLabel } from "@/lib/scoresI18n";
+import { circuitLabel, categoryLabel } from "@/lib/scoresI18n";
+import { KIND_GROUPS, arr, catGroup, catGroupSort, compKind } from "@/lib/scoresFilters";
+import HomeFilters from "./_components/HomeFilters";
 import { getT } from "@/lib/scoresT";
 import { getLocale } from "@/lib/i18n/getLocale";
 import { searchRecapPeople } from "@/lib/scoresRecap";
@@ -11,7 +13,7 @@ import RecapBanner from "@/app/_components/RecapBanner";
 
 export const dynamic = "force-dynamic";
 
-export default async function ScoresHome({ searchParams }: { searchParams: { q?: string; season?: string; circuit?: string; recap?: string } }) {
+export default async function ScoresHome({ searchParams }: { searchParams: { q?: string; season?: string; circuit?: string; recap?: string; d?: string | string[]; cg?: string | string[]; lv?: string | string[] } }) {
   if (!scoresConfigured) return <NotConfigured />;
   const t = getT();
 
@@ -81,7 +83,30 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
 
   const seasons = await getSeasons();
   const season = seasons.includes(searchParams.season || "") ? (searchParams.season as string) : seasons[0];
-  const comps: any[] = season ? await getCompetitionsBySeason(season) : [];
+  const allComps: any[] = season ? await getCompetitionsBySeason(season) : [];
+  const seasonEvents: { cid: string; d: string; c: string | null }[] = season ? await getSeasonEvents(season) : [];
+
+  // Filtros de modalidad / categoría / nivel: una competición entra si alguna de sus pruebas cumple modalidad Y categoría.
+  const INTL = new Set<string>(KIND_GROUPS[0].kinds);
+  const levelOf = (name: string) => (INTL.has(compKind(name)) ? "int" : "nat");
+  const evByComp = new Map<string, { d: string; cg: string }[]>();
+  const catExample = new Map<string, string>();
+  for (const e of seasonEvents) {
+    const cg = e.c ? catGroup(e.c) : "NONE";
+    if (e.c && !catExample.has(cg)) catExample.set(cg, e.c);
+    evByComp.set(e.cid, [...(evByComp.get(e.cid) ?? []), { d: e.d, cg }]);
+  }
+  const selD = arr(searchParams.d);
+  const selCg = arr(searchParams.cg);
+  const selLv = arr(searchParams.lv).filter((v) => v === "int" || v === "nat");
+  const comps = allComps.filter((c) => {
+    if (selLv.length && !selLv.includes(levelOf(c.name))) return false;
+    if (!selD.length && !selCg.length) return true;
+    return (evByComp.get(c.id) ?? []).some((e) => (!selD.length || selD.includes(e.d)) && (!selCg.length || selCg.includes(e.cg)));
+  });
+  const discOpts = Array.from(new Set(seasonEvents.map((e) => e.d))).sort((a, b) => a.localeCompare(b)).map((d) => ({ id: d, label: d }));
+  const catOpts = Array.from(catExample.keys()).sort(catGroupSort).map((id) => ({ id, label: ["senior", "junior", "youth", "cadet"].includes(id) ? t(`cg_${id}` as any) : categoryLabel(catExample.get(id)!, t.locale) }));
+  const lvOpts = [{ id: "int", label: t("lv_int") }, { id: "nat", label: t("lv_nat") }];
 
   // Bloques de la portada: circuitos conocidos primero, el resto por orden alfabético, "Otras" al final.
   const ORDER = ["World Skate", "Europa", "España", "Italia"];
@@ -116,7 +141,7 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
             {seasons.map((s) => (
               <Link
                 key={s}
-                href={`/scores?season=${s}`}
+                href={`/scores?${new URLSearchParams([["season", s], ...selD.map((v) => ["d", v]), ...selCg.map((v) => ["cg", v]), ...selLv.map((v) => ["lv", v])]).toString()}`}
                 className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                   s === season
                     ? "bg-indigo-600 border-indigo-500 text-white"
@@ -134,7 +159,7 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
               {[{ id: "", label: t("all_m") }, ...circuits.map((c) => ({ id: c, label: circuitLabel(c, t.locale) }))].map((c) => (
                 <Link
                   key={c.id || "all"}
-                  href={`/scores?season=${season}${c.id ? `&circuit=${encodeURIComponent(c.id)}` : ""}`}
+                  href={`/scores?${new URLSearchParams([["season", season], ...(c.id ? [["circuit", c.id]] : []), ...selD.map((v) => ["d", v]), ...selCg.map((v) => ["cg", v]), ...selLv.map((v) => ["lv", v])]).toString()}`}
                   className={`rounded-lg border px-2.5 py-1 text-xs transition ${
                     c.id === circuitFilter
                       ? "border-accent bg-accent/15 text-white"
@@ -145,6 +170,22 @@ export default async function ScoresHome({ searchParams }: { searchParams: { q?:
                 </Link>
               ))}
             </div>
+          )}
+
+          <HomeFilters
+            season={season}
+            circuit={circuitFilter}
+            disciplines={discOpts}
+            categories={catOpts}
+            levels={lvOpts}
+            selD={selD}
+            selCg={selCg}
+            selLv={selLv}
+            labels={{ filters: t("hf_filters"), modality: t("hf_modality"), category: t("hf_category"), level: t("hf_level"), clear: t("hf_clear") }}
+          />
+
+          {(selD.length > 0 || selCg.length > 0 || selLv.length > 0) && (
+            <p className="text-xs text-ice-100/60">{comps.length === 0 ? t("hf_none") : t("hf_count", { n: comps.length })}</p>
           )}
 
           {sections.map((sec) => (
