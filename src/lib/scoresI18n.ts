@@ -13,6 +13,12 @@ const M = {
   nav_records: ["Récords", "Records", "Record"],
   search_ph: ["Buscar patinador…", "Search skater…", "Cerca pattinatore…"],
   nav_compare: ["Comparar", "Compare", "Confronta"],
+  nav_news: ["Novedades", "What's new", "Novità"],
+  src_credit: [
+    "Resultados: World Skate, World Skate Europe, World Skate America y federaciones nacionales. Rollart Scores es una base de datos independiente, no oficial.",
+    "Results: World Skate, World Skate Europe, World Skate America and national federations. Rollart Scores is an independent, unofficial database.",
+    "Risultati: World Skate, World Skate Europe, World Skate America e federazioni nazionali. Rollart Scores è un database indipendente, non ufficiale.",
+  ],
   // ---- reportar un error
   report_link: ["¿Ves un error? Repórtalo", "Spotted a mistake? Report it", "Hai trovato un errore? Segnalalo"],
   report_title: ["Reportar un error", "Report a mistake", "Segnala un errore"],

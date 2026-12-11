@@ -29,6 +29,9 @@ export default function ScoresLayout({ children }: { children: React.ReactNode }
           <Link href="/scores/compare" className="text-[13px] text-accent hover:underline sm:text-sm">
             {t("nav_compare")}
           </Link>
+          <Link href="/scores/novedades" className="text-[13px] text-accent hover:underline sm:text-sm">
+            {t("nav_news")}
+          </Link>
           <form action="/scores" className="order-last w-full sm:order-none sm:w-auto sm:min-w-[220px] sm:max-w-md sm:flex-1">
             <input
               type="text"
@@ -39,6 +42,7 @@ export default function ScoresLayout({ children }: { children: React.ReactNode }
           </form>
         </div>
         {children}
+        <p className="border-t border-white/10 pt-3 text-[11px] leading-relaxed text-ice-100/40">{t("src_credit")}</p>
         <Suspense fallback={null}>
           <ReportError
             labels={{
