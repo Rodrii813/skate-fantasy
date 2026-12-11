@@ -70,6 +70,18 @@ function parseSkaterPage(rows) {
     nameTokens.push(...toks);
   }
   if (i >= rows.length) return null;
+  // Actas con la cabecera pegada al nombre ("MANUELA MUNCHEN BRA score score (factored) Deductions score"):
+  // se quitan esas palabras del final y, si justo antes hay una nación de 3 letras, es la del patinador.
+  {
+    const joined = nameTokens.join(" ");
+    const stripped = joined.replace(/(?:\s+(?:score|\(factored\)|Deductions|Total|Tot|Element|Components?))+\s*$/, "");
+    if (stripped !== joined) {
+      const m = stripped.match(/^(.*\S)\s+([A-Z]{3})$/);
+      nameTokens.length = 0;
+      if (m) { nameTokens.push(m[1]); if (!nation) nation = m[2]; }
+      else nameTokens.push(stripped);
+    }
+  }
   const totals = fixMinus(rows[i]).map(num);
   i++;
   // Parejas: el nombre del segundo patinador puede caer en la fila siguiente a los totales.

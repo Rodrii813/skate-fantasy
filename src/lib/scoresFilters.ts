@@ -10,7 +10,7 @@ export function compKind(name: string): CompKind {
   if (/^European (Show )?Championships/i.test(n)) return "euro";
   if (/^(AIS|AWC)\b/i.test(n)) return "series";
   if (/^Cup of Europe/i.test(n)) return "cupeu";
-  if (/(Interland|Sedmak|Crystal Tulip|German Cup)/i.test(n)) return "cup";
+  if (/(Interland|Sedmak|Crystal Tulip|German Cup|Americas Cup|South American)/i.test(n)) return "cup";
   if (/^(Campeonato Nacional|Campeonato de Espa|Campionato Italiano|Open de Espa)/i.test(n)) return "national";
   if (/^(Trofeo|Ta[cç]a)/i.test(n)) return "trofeo";
   return "other";

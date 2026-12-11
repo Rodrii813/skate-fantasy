@@ -11,6 +11,17 @@ export type NewsEntry =
 export const ENTRIES: NewsEntry[] = [
   {
     date: "2026-12-11",
+    kind: "competitions",
+    title: ["Nuevas competiciones", "New competitions", "Nuove competizioni"],
+    body: [
+      "Añadidos el Americas Cup 2026 (Orlando) y el Campeonato Sudamericano 2026 (Amparo), con todas sus pruebas.",
+      "Added the 2026 Americas Cup (Orlando) and the 2026 South American Championships (Amparo), with all their events.",
+      "Aggiunti l'Americas Cup 2026 (Orlando) e i Campionati Sudamericani 2026 (Amparo), con tutte le loro gare.",
+    ],
+    items: ["Americas Cup 2026 - Orlando", "South American Championships 2026 - Amparo"],
+  },
+  {
+    date: "2026-12-11",
     kind: "feature",
     title: ["Gráfica de jueces", "Judge charts", "Grafici dei giudici"],
     body: [
