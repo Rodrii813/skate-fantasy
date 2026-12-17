@@ -1,0 +1,146 @@
+﻿UNE: "EDUARDA GONALVES PEIXOTO" -> "EDUARDA GON├çALVES PEIXOTO"
+Principal: EDUARDA GON├çALVES PEIXOTO [POR]
+Sobrante:  EDUARDA GONALVES PEIXOTO [POR]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "MARTIN SANTOS SOUSA" -> "MARTIM SANTOS E SOUSA"
+Principal: MARTIM SANTOS E SOUSA [POR]
+Sobrante:  MARTIN SANTOS SOUSA [POR]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "MARIA BEATRIZ VITORINO" -> "MARIA BEATRIZ VICTORINO"
+Principal: MARIA BEATRIZ VICTORINO [POR]
+Sobrante:  MARIA BEATRIZ VITORINO [POR]
+Participaciones que pasan al principal: 2 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "B├üRBARA PEREIRA" -> "B├üRBARA VEN├éNCIO PEREIRA"
+Principal: B├üRBARA VEN├éNCIO PEREIRA [POR]
+Sobrante:  B├üRBARA PEREIRA [POR]
+Participaciones que pasan al principal: 3 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "RODRIGO SILVA" -> "RODRIGO FERNANDES SILVA"
+Principal: RODRIGO FERNANDES SILVA [POR]
+Sobrante:  RODRIGO SILVA [POR]
+Participaciones que pasan al principal: 0 + 1 como pareja
+Unidos. Sobrante borrado.
+UNE: "MATILDE GOMES" -> "MATILDE SIM├òES GOMES"
+Principal: MATILDE SIM├òES GOMES [POR]
+Sobrante:  MATILDE GOMES [POR]
+Participaciones que pasan al principal: 2 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "SANTIAGO MARIA GON├çALES" -> "SANTIAGO MARIA GON├çALVES"
+Principal: SANTIAGO MARIA GON├çALVES [POR]
+Sobrante:  SANTIAGO MARIA GON├çALES [POR]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "MARIA CELESTE DIAZ" -> "MARIA CELESTE DIAZ HOBON"
+Principal: MARIA CELESTE DIAZ HOBON [CHI]
+Sobrante:  MARIA CELESTE DIAZ [CHI]
+Participaciones que pasan al principal: 2 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "EMMA HALPIN-FOLDEN" -> "EMMA HALPIN-FODEN"
+Principal: EMMA HALPIN-FODEN [GBR]
+Sobrante:  EMMA HALPIN-FOLDEN [GBR]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "DE CECCO CHIARRA" -> "CHIARA DE CECCO"
+Principal: CHIARA DE CECCO [BEL]
+Sobrante:  DE CECCO CHIARRA [BEL]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "MARINA CHIARA VALENTINA DI SABATINO" -> "MARIA CHIARA VALENTINA DI SABATINO"
+Principal: MARIA CHIARA VALENTINA DI SABATINO [ROU]
+Sobrante:  MARINA CHIARA VALENTINA DI SABATINO [ROU]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "RAFAEL JOHAN SCHAEFER" -> "RAFAEL JOHANN SCHAEFER"
+Principal: RAFAEL JOHANN SCHAEFER [BRA]
+Sobrante:  RAFAEL JOHAN SCHAEFER [BRA]
+Participaciones que pasan al principal: 2 + 1 como pareja
+Unidos. Sobrante borrado.
+UNE: "NAT├üLIA CUNHA XAVIER" -> "NATHALIA CUNHA XAVIER"
+Principal: NATHALIA CUNHA XAVIER [BRA]
+Sobrante:  NAT├üLIA CUNHA XAVIER [BRA]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "BEATRIZ GIFONE FERNANDES" -> "BEATRIZ GIFONI CRUZ FERNANDES"
+Principal: BEATRIZ GIFONI CRUZ FERNANDES [BRA]
+Sobrante:  BEATRIZ GIFONE FERNANDES [BRA]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "NAT├üLIA DE SIQUEIRE" -> "NAT├üLIA DE SIQUEIRA"
+Principal: NAT├üLIA DE SIQUEIRA [BRA]
+Sobrante:  NAT├üLIA DE SIQUEIRE [BRA]
+Participaciones que pasan al principal: 0 + 1 como pareja
+Unidos. Sobrante borrado.
+UNE: "IHANNI PERALTA RECALDE" -> "IHANNI VALENTINA PERALTA RECALDE"
+Principal: IHANNI VALENTINA PERALTA RECALDE [PAR]
+Sobrante:  IHANNI PERALTA RECALDE [PAR]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+UNE: "MAR├ìA MADUE├æO PALAFOX" -> "MAR├ìA AGUSTINA MADUE├æO PALAFOX"
+Principal: MAR├ìA AGUSTINA MADUE├æO PALAFOX [ARG]
+Sobrante:  MAR├ìA MADUE├æO PALAFOX [ARG]
+Participaciones que pasan al principal: 1 + 0 como pareja
+Unidos. Sobrante borrado.
+
+Unidos autom├íticamente: 17. Para revisar a mano: 59
+  [ficha en varios pares] "MARIA IN├èS ESTEVES" (9) <-> "MARIA ESTEVES" (1)  id:cmx6srkv502ffqgzg0crd6tav id:cmxgf1sys005axnqrd5xqyat9
+  [ficha en varios pares] "MARIA OLIVEIRA SOARES" (3) <-> "MARIA LIZ SOARES" (8)  id:cmxg3x4ym002hmjyiubb4km4b id:cmx6srka302evqgzg7gty4ble
+  [ficha en varios pares] "MARIA OLIVEIRA SOARES" (3) <-> "MARIA LIZ RIBEIRO SOARES" (1)  id:cmxg3x4ym002hmjyiubb4km4b id:cmxgnztz800jgvhydij0qm4bb
+  [ficha en varios pares] "MARIA LIZ SOARES" (8) <-> "MARIA LIZ RIBEIRO SOARES" (1)  id:cmx6srka302evqgzg7gty4ble id:cmxgnztz800jgvhydij0qm4bb
+  [ficha en varios pares] "TERESA FERNADES RAPOSEIRO" (1) <-> "TERESA FERNANDES RAPOSEIRO" (8)  id:cmxg4mykk001mdr1200cnfi0f id:cmx6rjcys02ayl46oynzrew0y
+  [ficha en varios pares] "TERESA FERNADES RAPOSEIRO" (1) <-> "TERESA RAPOSEIRO" (1)  id:cmxg4mykk001mdr1200cnfi0f id:cmxg44m6700rrhdpw4jkxk51s
+  [solo 1 palabra exacta] "TERESA FERNADES RAPOSEIRO" (1) <-> "TERESA FERNANDES RAPPOSEIRO" (1)  id:cmxg4mykk001mdr1200cnfi0f id:cmxg43tc700chhdpwoeay8z26
+  [solo nombres parecidos] "LARA BETARIZ ANDRADE" (1) <-> "LARA BEATRIZ ANDRADE" (1)  id:cmxg4mzpm0027dr12i7n8f9nq id:cmxg4nhzw00bqdr120x3gb1da
+  [ficha en varios pares] "EMA CARDOSO GON├çALVES" (1) <-> "EMA CARDOSO" (2)  id:cmxg3rs1w004djmy71w623v03 id:cmxg3x5ou0034mjyi45urx9ns
+  [ficha en varios pares] "FRANCISCA CAN├üRIO ALMEIDA OLIVEIRA" (11) <-> "FRANCISCA OLIVEIRA" (1)  id:cmx9oo60d00cjfv0xi9mj916d id:cmxgf2kou00vixnqrjs1bjcfx
+  [ficha en varios pares] "FRANCISCA CAN├üRIO ALMEIDA OLIVEIRA" (11) <-> "FRANCISCA CANARIO OLIVEIRA" (1)  id:cmx9oo60d00cjfv0xi9mj916d id:cmxgo0xo8005nfqndnrrtmaf9
+  [ficha en varios pares] "MARIA IN├èS GON├çALVES" (26) <-> "MARIA RITA SILVA GON├çALVES" (2)  id:cmv7b1uy800297td19mn749h6 id:cmxgnzrx800i2vhyd39ld9kfb
+  [ficha en varios pares] "FRANCISCA OLIVEIRA" (1) <-> "FRANCISCA CANARIO OLIVEIRA" (1)  id:cmxgf2kou00vixnqrjs1bjcfx id:cmxgo0xo8005nfqndnrrtmaf9
+  [ficha en varios pares] "RITA MARIA SILVA" (3) <-> "MARIA RITA SILVA GON├çALVES" (2)  id:cmxg3sr9h00majmy72pqn5emz id:cmxgnzrx800i2vhyd39ld9kfb
+  [ficha en varios pares] "TERESA FERNANDES RAPOSEIRO" (8) <-> "TERESA RAPOSEIRO" (1)  id:cmx6rjcys02ayl46oynzrew0y id:cmxg44m6700rrhdpw4jkxk51s
+  [ficha en varios pares] "TERESA FERNANDES RAPOSEIRO" (8) <-> "TERESA FERNANDES RAPPOSEIRO" (1)  id:cmx6rjcys02ayl46oynzrew0y id:cmxg43tc700chhdpwoeay8z26
+  [ficha en varios pares] "MARIA ESTEVES" (1) <-> "JESSICA MARIA ESTEVES" (1)  id:cmxgf1sys005axnqrd5xqyat9 id:cmxg44pzi00tzhdpwpua35nlz
+  [ficha en varios pares] "EMA CARDOSO" (2) <-> "EMA MARQUES CARDOSO" (8)  id:cmxg3x5ou0034mjyi45urx9ns id:cmxae99al00jukkp786f0vcfc
+  [solo 1 palabra exacta] "TERESA RAPOSEIRO" (1) <-> "TERESA FERNANDES RAPPOSEIRO" (1)  id:cmxg44m6700rrhdpw4jkxk51s id:cmxg43tc700chhdpwoeay8z26
+  [solo 1 palabra exacta] "RAFAELA HOFMANN" (3) <-> "RAFAELLA HOFMANN" (1)  id:cmx42uhmh00jw1qlkk7nbensg id:cmxjcolqj01gy10z4o8nf2jwa
+  [solo 1 palabra exacta] "SOF├ìA AMBROSETTI" (2) <-> "SOFIA AMBROSSETTI" (1)  id:cmx432msr000thsoo3iij9rxv id:cmxgkwngw00vwf9sb4a333zic
+  [solo 1 palabra exacta] "JULIETA SCHONFFELDT MONROY" (1) <-> "JULIETA SCHOENFFELDT" (1)  id:cmx43307j00bnhsoox0hu301p id:cmxjcqqyo03qn10z4ayfas85v
+  [solo 1 palabra exacta] "CATALINA VALD├ëS" (2) <-> "CATALINA VALDEZ" (1)  id:cmx434j5y01hvhsooxf1kakco id:cmxgp1h8c00fgn8tem9wb993w
+  [solo nombres parecidos] "RENATA FIGUEROA" (1) <-> "RENATA FIGUREOA" (1)  id:cmxfb0jjn01grp9h5jjjplkik id:cmxjcs1zr057j10z403i9upw2
+  [coinciden en una prueba] "ALMENDRA HERRERA CONTRERAS" (4) <-> "ALMENDRA HERRERA" (1)  id:cmx7wbqr70086p4168m3kz87u id:cmxjcosxf01ob10z43pifiitq
+  [solo 1 palabra exacta] "JAVIERA QUEUPUMIL GUERRERO" (1) <-> "JAVIERA QUEPUMIL" (1)  id:cmxgp1jqx00hzn8tet7dkyd2q id:cmxjcpjgb02hf10z4dv1r2j7t
+  [solo 1 palabra exacta] "LOUIS CANNELLE TUCCIO" (2) <-> "CANELLE TUCCIO-LOUIS" (1)  id:cmxadyhd600nmihr21wrdfkhs id:cmxgjatmn004e12xyu9w8ggir
+  [solo 1 palabra exacta] "AIYANA GAUDY" (1) <-> "AIYANA GAUDI" (1)  id:cmx9ooozd00tmfv0x81dqxqdn id:cmxgjb2tk00db12xyt6zejcde
+  [solo 1 palabra exacta] "TOSCA SCHAAP" (29) <-> "TOSCA SHAAP" (1)  id:cmv7b1z4n004z7td1p30yjuio id:cmxgj4x1e002qjk0dzkq8dhnz
+  [solo 1 palabra exacta] "LAURA LOIJENS" (6) <-> "LAURA LOJENS" (1)  id:cmx42n0wp00q5d6r37redq98b id:cmxgkbni00089xmrt7ob0kjrn
+  [solo nombres parecidos] "YVON SWINKLES" (1) <-> "YVON SWINKELS" (2)  id:cmxgf287w00jexnqrqewwxpph id:cmxgjbsqz011s12xynhzezb3a
+  [solo nombres parecidos] "LARA GIRALDI" (1) <-> "LARA GIRLADI" (1)  id:cmx7wee8e00et2cnmfonsppcw id:cmxgj51v50072jk0dzqmy04rf
+  [solo nombres parecidos] "KATIE REES" (3) <-> "KATE REES" (1)  id:cmx7wic2z00edvk9p7uovqhph id:cmxgjnbg2003m104vfd79j2nc
+  [solo 1 palabra exacta] "ZACHARY MARTIN" (4) <-> "ZACAHARY MARTIN" (1)  id:cmxgf2cdg00nnxnqrajdfikp9 id:cmxadytio00xvihr2u8ulnrbu
+  [solo 1 palabra exacta] "KIM R├ûTLISBERGER" (5) <-> "KIM R├ûTHLISBERGER" (2)  id:cmv7b26uu00af7td1dlg75gqy id:cmxgkbhoi002mxmrtboe0fdsd
+  [solo 1 palabra exacta] "RAHEL ARNOLD" (13) <-> "RAHEL ARNOL" (1)  id:cmx7gu37s00pto9e2tuu5o2b7 id:cmxgj520e0077jk0d0pwf8a9a
+  [solo 1 palabra exacta] "MARGAUX POPOVICI" (4) <-> "MARGAUX POPVICI" (1)  id:cmx65t94j0081hcxkeuo5whx6 id:cmxgkk5or002zykr9v1q01g0j
+  [solo 1 palabra exacta] "CAMILA VIGNOLI" (1) <-> "CAMILA VIGNIOLI" (1)  id:cmx7kji3o01cg3vybvyz4254e id:cmxjcte2806nj10z4kzbuozec
+  [solo 1 palabra exacta] "ELISABETH BOGUSLAVSKY" (1) <-> "ELIZABETH BOGUSLAVSKY" (1)  id:cmx7wib6200divk9p43rrwrt0 id:cmxjcknwh03ghwkv7btfc6dhj
+  [ficha en varios pares] "MANOELLA OLIVEIRA" (7) <-> "MANOELLA OLIVEIRA RODRIGUES" (4)  id:cmx42m9nb003ed6r331nn7b56 id:cmxgkvxjn005wf9sbpncqbzja
+  [ficha en varios pares] "LARA POLETTO" (1) <-> "LARA POLETTO DE MENEZES" (2)  id:cmxfazfrc00h2p9h51a6o7mzi id:cmxjcp8e0025010z4qlqnz5cd
+  [ficha en varios pares] "MANOELLA RODRIGUES" (2) <-> "MANOELLA OLIVEIRA RODRIGUES" (4)  id:cmx7m6uuz00tpfjte4vfxbmps id:cmxgkvxjn005wf9sbpncqbzja
+  [solo nombres parecidos] "YAHO MARTELLOTTE" (1) <-> "YAGO MARTELLOTTI" (1)  id:cmx7widn600fovk9pcw63fk7n id:cmxjcpul502tk10z4eividjfv
+  [solo 1 palabra exacta] "LUIZA D'ANGELO" (5) <-> "LUIZA D├üNGELO" (1)  id:cmx7wbl8z002wp4164ldq41hl id:cmxg5kzc8014t3qaa82mrnevr
+  [ficha en varios pares] "LARA DE MENEZES" (1) <-> "LARA POLETTO DE MENEZES" (2)  id:cmxgkvtir001wf9sbxsxe2scv id:cmxjcp8e0025010z4qlqnz5cd
+  [coinciden en una prueba] "RAFAEL HENRIQUE DOS SANTOS" (4) <-> "RAFAEL SANTOS" (2)  id:cmxgkwgyt00p8f9sbna3omddd id:cmxjciw8001kvwkv72q45hnzt
+  [ficha en varios pares] "ISABELLA DIENER AFFONSO DA COSTA" (8) <-> "ISABELLA DIENER DA COSTA" (1)  id:cmx42pkv402wcd6r3tamqq1z8 id:cmxjcp91g025s10z4vop5lcev
+  [coinciden en una prueba] "MARIA CAROLINA MORAIS DE SOUZA" (2) <-> "MARIA CAROLINA MORAIS" (1)  id:cmxgp1lih00jqn8te723klumb id:cmxjcoq7f01m110z4alr65hzp
+  [solo 1 palabra exacta] "VICTORIA NORBIATO" (2) <-> "VITORIA NORBIATO GOMES" (1)  id:cmxjchgxl0028wkv77cjhixeh id:cmxjcq611032n10z423lz0sua
+  [ficha en varios pares] "ISABELLA DIENER" (1) <-> "ISABELLA DIENER DA COSTA" (1)  id:cmxjciq8x01eqwkv7kylhi5u5 id:cmxjcp91g025s10z4vop5lcev
+  [solo nombres parecidos] "ANA PAULA MEDINA" (2) <-> "MIA MEDINA" (1)  id:cmx7kjhc801c23vybg7me7r7n id:cmxgkwl7z00tof9sbm5jzy7cd
+  [solo 1 palabra exacta] "COSTANZA SLOBINSKY" (1) <-> "CONSTANZA SLOBINSKY" (1)  id:cmx7m69fa0099fjtefhyod3z1 id:cmxgkwek700mof9sbnhzye5pd
+  [ficha en varios pares] "ANAHI CARMEN SAAVEDRA COPA" (15) <-> "PAULO ANDIA Y ANAHI SAAVEDRA" (1)  id:cmx42ukj500m81qlk3vcxzd18 id:cmxjcpub602ta10z4rksp5zu0
+  [ficha en varios pares] "PAULO ANDIA TORRICO" (10) <-> "PAULO ANDIA Y ANAHI SAAVEDRA" (1)  id:cmx42vb4e017m1qlkz2ovdkef id:cmxjcpub602ta10z4rksp5zu0
+  [solo 1 palabra exacta] "PAULO ANDIA TORRICO" (1) <-> "PAULA CANDIA" (5)  id:cmxjcj6j701vkwkv7y1kfxx1c id:cmv7ea2dz001krf64a7n9yibs
+  [ficha en varios pares] "PAULO ANDIA TORRICO" (1) <-> "PAULO ANDIA TORRICO" (10)  id:cmxjcj6j701vkwkv7y1kfxx1c id:cmx42vb4e017m1qlkz2ovdkef
+  [ficha en varios pares] "ANAHI SAAVEDRA COPA" (1) <-> "ANAHI CARMEN SAAVEDRA COPA" (15)  id:cmxjcj6mc01vlwkv7irfx8edu id:cmx42ukj500m81qlk3vcxzd18
+  [ficha en varios pares] "YOLO SKATING TEAM LUMINA" (1) <-> "YOLO SKATING TEAM" (5)  id:cmxjcpx0m02vw10z42quweldt id:cmx7gtp3e00d9o9e29clsmko9
+  [ficha en varios pares] "YOLO SKATING TEAM ASTERI" (1) <-> "YOLO SKATING TEAM" (5)  id:cmxjcq2b102zl10z465febifd id:cmx7gtp3e00d9o9e29clsmko9

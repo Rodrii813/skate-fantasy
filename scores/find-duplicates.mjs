@@ -83,7 +83,7 @@ try {
     if (!includeIgnored && ignored.has(pairKey(a, b))) continue;
     n++;
     const exact = small.filter((t) => big.includes(t)).length;
-    pairs.push({ country, a, b, subset, exact });
+    pairs.push({ country, a, b, subset, exact, close });
     const real = `${a.country ?? "?"}/${b.country ?? "?"}`;
     if (!interactive && !auto) console.log(`[${country}${a.country !== b.country ? " · " + real : ""}] "${a.name}" (${c(a)})  <->  "${b.name}" (${c(b)})  ids ${a.id} ${b.id}`);
   }
@@ -93,12 +93,16 @@ try {
     const evs = async (p) => new Set((await db.entry.findMany({ where: { OR: [{ personId: p.id }, { partnerId: p.id }] }, select: { eventId: true } })).map((e) => e.eventId));
     let merged = 0;
     const manual = [];
-    for (const { a, b, subset, exact } of pairs) {
-      const safe = subset && exact >= 2 && times.get(a.id) === 1 && times.get(b.id) === 1;
+    for (const { a, b, subset, close } of pairs) {
+      // Seguro: nombre contenido en el otro (con erratas de 1 letra) o casi idéntico (≤2 letras),
+      // mismo país conocido, y cada ficha sale en un único par.
+      const sameCountry = !!a.country && a.country === b.country;
+      const multi = times.get(a.id) > 1 || times.get(b.id) > 1;
+      const safe = (subset || close) && sameCountry && !multi;
       if (safe) {
         const ea = await evs(a), eb = await evs(b);
         if ([...ea].some((x) => eb.has(x))) { manual.push([a, b, "coinciden en una prueba"]); continue; }
-      } else { manual.push([a, b, !subset ? "solo nombres parecidos" : exact < 2 ? "solo 1 palabra exacta" : "ficha en varios pares"]); continue; }
+      } else { manual.push([a, b, multi ? "ficha en varios pares" : !sameCountry ? "país distinto o desconocido" : "solo nombres parecidos"]); continue; }
       const [keep, drop] = c(a) >= c(b) ? [a, b] : [b, a];
       console.log(`UNE: "${drop.name}" -> "${keep.name}"`);
       spawnSync(process.execPath, ["--import", "tsx", fileURLToPath(new URL("./merge-people.mjs", import.meta.url)), `id:${keep.id}`, `id:${drop.id}`, "--yes"], { stdio: "inherit" });

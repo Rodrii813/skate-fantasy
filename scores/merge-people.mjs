@@ -59,8 +59,14 @@ try {
   const segsOf = async (entryId) => (await db.segmentResult.findMany({ where: { entryId }, select: { segmentId: true } })).map((r) => r.segmentId);
   for (const e of fusable) {
     const a = new Set(await segsOf(keepByEvent.get(e.eventId).id));
-    if ((await segsOf(e.id)).some((x) => a.has(x))) {
-      console.error("Los dos compiten en el mismo segmento de una misma prueba: no pueden ser la misma persona. No se ha cambiado nada.");
+    const clash = (await segsOf(e.id)).filter((x) => a.has(x));
+    if (clash.length) {
+      const ev = await db.event.findUnique({ where: { id: e.eventId }, include: { competition: true } });
+      const mk = async (entry) => (await db.segmentResult.findMany({ where: { entryId: entry.id, segmentId: { in: clash } }, include: { segment: true } })).map((r) => `${r.segment.name} ${r.total}`).join(" | ");
+      console.error(`Los dos compiten en el mismo segmento de una misma prueba: ${ev?.competition.name} · ${ev?.name}`);
+      console.error(`   ${keep.name} (final ${keepByEvent.get(e.eventId).finalRank ?? "-"}): ${await mk(keepByEvent.get(e.eventId))}`);
+      console.error(`   ${drop.name} (final ${e.finalRank ?? "-"}): ${await mk(e)}`);
+      console.error("No pueden ser la misma persona (o es una participación repetida con notas distintas). No se ha cambiado nada.");
       process.exit(1);
     }
   }

@@ -1,0 +1,617 @@
+AUDITORÍA 2026-12-09
+104 competiciones revisadas
+
+## Competiciones sin circuito (3)
+  - 2023 Artistic International Series 2023 - Asuncion
+  - 2023 Artistic International Series 2023 - San Juan
+  - 2023 Artistic International Series 2023 - Trieste
+
+## Personas sin país (1)
+  - 316 fichas (usa set-person-country.mjs o fix-club-as-country.mjs)
+
+## Programas sin fecha (3)
+  - 2021 Asuncion 2021 · Show Large Groups · Show
+  - 2021 Asuncion 2021 · Quartets Seniores · Quartets
+  - 2021 Asuncion 2021 · Show Small Groups · Show
+
+## Programas sin panel de jueces (9)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Show Junior Groups · Show
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Show Small Groups · Show
+  - 2022 World Skate Games 2022 · Show Large Groups · Show
+  - 2022 World Skate Games 2022 · Quartets Juniores · Quartets
+  - 2022 World Skate Games 2022 · Quartets Seniores · Quartets
+  - 2022 World Skate Games 2022 · Show Small Groups · Show
+  - 2021 Asuncion 2021 · Show Large Groups · Show
+  - 2021 Asuncion 2021 · Quartets Seniores · Quartets
+  - 2021 Asuncion 2021 · Show Small Groups · Show
+
+## Pruebas con algunas participaciones sin puesto final (143)
+  - 2026 AWC Final Cesena 2026 · Free Skating Ladies Juniores: 1/10 (IZADI RUIZ MONGE)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Men Cadets: 1/7 (DIEGO ROMERO)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Ladies Cadets: 3/20 (VICTORIA OJEDA, NAYLA SALOMON CASALI, LUCIANA CALLE VERA)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Men Cadets: 1/3 (BREINER YOEL MOSQUERA OCAMPO)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Ladies Cadets: 1/14 (AMANDA PASTRIAN)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Men Juniores: 1/14 (MARTIN BASTIAS)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Couple Dance Seniores: 1/6 (LUIS LUNA)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Ladies Seniores: 16/33 (JESSICA GAUDY, MERCEDES CARRASCOSA, ISABELLA SALINAS LOPEZ…)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Men Seniores: 1/11 (BENJAMÍN BRAVO)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Ladies Juniores: 6/23 (EMILIA MORALES DIAZ, GALIT PINZÓN FERNANDEZ, BELEN COITIÑO…)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Men Juniores: 1/9 (FERNANDO JOSUE AQUINO)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Pairs Juniores: 1/5 (NICOLAS CARVAJAL)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Ladies Seniores: 3/20 (ZOE GONZÁLEZ D'ORAZI, MAGDALENA TORRIJO, LIANA MORENO)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Men Seniores: 1/11 (MATÍAS JIMENEZ)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Pairs Seniores: 1/6 (PAULO ANDIA)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Couple Dance Juniores: 1/6 (MAXIMILIANO CARDOZO)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Ladies Juniores: 13/30 (CAMILA GARCÍA DE PAREDES, MARÍA CLARA TORT, MARÍA SANDOVAL PÉREZ…)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Ladies Youth: 1/17 (MARIA OLIVEIRA CABRAL)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Men Youth: 1/4 (ALONSO CANALES)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Ladies Youth: 8/24 (IRENE PORRO ROSSI, SOFÍA ORTIGOZA, BETHANY BLUTT…)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Men Youth: 1/3 (BRAYAN EDIPHO SCHMATZ)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Ladies Cadets: 7/25 (KIMBERLY ROSSETTO, AMI SUGIMOTO, CHLOÉ BOURASSEAU…)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Ladies Cadets: 15/33 (SHERYNE SMAIL, OLIVIA DOMINGUEZ CABRAL PINTO, NATASHA KANNER…)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Ladies Juniores: 15/33 (FLORINE DEVOS, MARIA EDUARDA SOUZA, CLARA LABESTE…)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Ladies Seniores: 10/28 (MELISSA PASSARELLI, JANA GALABERT GASCH, GIULIA RAGUZZONI…)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Ladies Seniores: 23/41 (VALENTINA LALANNE, KAREN BARUCHELLO, KYRA SWANENBERG…)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Men Seniores: 7/25 (ALEJANDRO RÍOS GÓMEZ, JUAN MANUEL USSA VELOZA, CAIDE YAN…)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Ladies Juniores: 4/22 (ELEONORA DI TORO, MARIA EDUARDA SOUZA, SARAH PEÑA VARGAS…)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Ladies Youth: 12/30 (LUDIVINE PUZZUTIELLO, KALANI MACKENZIE, MARIA EDUARDA BRANDÃO MATOS…)
+  - 2026 Campeonato Nacional Colombia 2026 · Free Skating Ladies Seniores: 1/6 (ZAHIRA CATALINA TORRES GONZALEZ)
+  - 2026 Campeonato Nacional Colombia 2026 · Solo Dance Ladies Seniores: 1/11 (NAIYA CAMILA MERCHAN MARQUEZ)
+  - 2026 Campeonato Nacional Colombia 2026 · Solo Dance Ladies Youth: 1/7 (LUISA GABRIELA ORTIZ)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Free Skating Ladies Espoire: 1/17 (JOSEFINA POPPE)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Solo Dance Ladies Cadets: 1/16 (GUADALUPE MILAGROS GARCIA)
+  - 2026 Campeonato de España 2026 - Inline · Inline Free Skating Ladies Cadets: 7/22 (MARTINA SANCHEZ DE LA FUENTE, DANIELLA QUINTELA CABALLERO, LEIRE PÉREZ NÚÑEZ…)
+  - 2026 Campeonato de España 2026 - Inline · Inline Free Skating Ladies Juniores: 1/16 (ESTHER GONZÁLEZ CLEMENTE)
+  - 2026 Campeonato de España 2026 - Libre (ale,inf) · Free Skating Ladies Espoire: 9/29 (VERA POLLERO DÍEZ, ARIADNE CATALÁN IGLESIAS, ADRIANA IGLESIAS MARTÍNEZ…)
+  - 2026 Campeonato de España 2026 - Libre (cad,juv) · Free Skating Ladies Cadets: 11/31 (MARIA PABLO BAQUERO, LIA ALCALDE PATIÑO, ISABEL ROBLES CASTAÑO…)
+  - 2026 Campeonato de España 2026 - Libre (cad,juv) · Free Skating Men Cadets: 1/21 (ALEJANDRO ROSE SANCHEZ)
+  - 2026 Campeonato de España 2026 - Libre (cad,juv) · Free Skating Ladies Youth: 7/27 (NURIA ORTIZ JIMENEZ, ÁFRICA BÁILEZ LÓPEZ, CARLOTA PETRINA BERRAONDO…)
+  - 2026 Campeonato de España 2026 - Libre (jun,sen) · Free Skating Ladies Juniores: 9/29 (MONICA MARIN SANTAMARIA, LEIRE ROCHA COUREL, AINHOA SÁNCHEZ FERNÁNDEZ…)
+  - 2026 Campeonato de España 2026 - Libre (jun,sen) · Free Skating Ladies Seniores: 8/28 (MARIA ROJAS OBRADOR, CLAUDIA YESTE SANZ, NEREA ARRANZ OROZCO…)
+  - 2026 Campeonato de España 2026 - Solo Danza · Solo Dance Ladies Cadets: 8/27 (SOFÍA SUÁREZ PÉREZ, SIRA MARTÍN ACOSTA, IRENE REYES RUÍZ…)
+  - 2026 Campeonato de España 2026 - Solo Danza · Solo Dance Ladies Juniores: 9/29 (ALBA MORALES PEDREIRA, ELENA RUIZ MARTINEZ, CLAUDIA BERNÁ ABENZA…)
+  - 2026 Campeonato de España 2026 - Solo Danza · Solo Dance Ladies Seniores: 8/28 (VICTORIA LUCAS PUMARES, ARIADNA PÉREZ SÁNCHEZ, GLORIA MATAS MORENO…)
+  - 2026 Campeonato de España 2026 - Solo Danza · Solo Dance Men Seniores: 2/19 (FABIAN MARTINEZ LONGUEIRA, FABIAN MARTINEZ SANCHEZ)
+  - 2026 Campeonato de España 2026 - Solo Danza · Solo Dance Ladies Youth: 7/27 (LEIRE BARBERO FERNÁNDEZ, CAROLINA VALLE GORDILLO, GISELA FERNANDEZ MARTINEZ…)
+  - 2026 Campionato italiano Coppie Danza 2026 · Couple Dance Juniores: 1/9 (RAFFAELE FAGGIOLI)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Men Youth: 1/8 (JOÃO PEDRO SILVA)
+  - 2026 Free and Dance European Championships 2026 · Inline Free Skating Ladies Juniores: 1/8 (TEREZA VORLÍČKOVÁ)
+  - 2026 Free and Dance European Championships 2026 · Inline Free Skating Men Cadets: 1/4 (PANTSYR ARTEM)
+  - 2026 Free and Dance European Championships 2026 · Inline Free Skating Men Juniores: 1/4 (KUBA BORYGA)
+  - 2026 Free and Dance European Championships 2026 · Inline Free Skating Ladies Cadets: 1/13 (GABRIELA NIEPSUJ)
+  - 2026 Free and Dance European Championships 2026 · Couple Dance Youth: 1/5 (NANCY COOPER)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Ladies Cadets: 1/18 (KAYA LASSEN-ANDERSEN)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Men Juniores: 1/7 (ALEXANDRE LE GUEN)
+  - 2026 Free and Dance European Championships 2026 · Couple Dance Cadets: 1/6 (SOFIA ORLANDO)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Ladies Youth: 1/9 (DEBORAH VUILLE)
+  - 2026 Free and Dance European Championships 2026 · Couple Dance Juniores: 1/7 (CLARA LABESTE)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Ladies Juniores: 1/9 (TOSCA SCHAAP)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Men Seniores: 1/11 (DOMINIC WIESLI)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Men Cadets: 1/9 (VITO CASTELLETTI)
+  - 2026 Free and Dance European Championships 2026 · Free Skating Ladies Seniores: 1/21 (ZOÉ FRISCHMUTH)
+  - 2026 Free and Dance European Championships 2026 · Couple Dance Seniores: 1/7 (JÚLIA RODRÍGUEZ RODRÍGUEZ)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Men Cadets: 1/8 (SANTIAGO PORTAS BARQUEIRA)
+  - 2026 Free and Dance European Championships 2026 · Inline Free Skating Ladies Youth: 2/9 (SARA APARICIO OMS, KAJA LEWANDOWSKA)
+  - 2026 Free and Dance European Championships 2026 · Inline Free Skating Men Seniores: 1/5 (MAX SUCH)
+  - 2026 Free and Dance European Championships 2026 · Pairs Cadets: 1/5 (PAULINE RIEDER)
+  - 2026 Free and Dance European Championships 2026 · Pairs Juniores: 1/3 (ALICIA CASTIÑEIRAS FERNÁNDEZ)
+  - 2026 Free and Dance European Championships 2026 · Pairs Seniores: 1/4 (ADSEBUMA MEJÍAS SOTO)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Men Juniores: 1/8 (DIEGO BIRLINGER)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Men Seniores: 1/9 (ROY BROEKEMA)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Men Youth: 1/10 (JUDE COOPER)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Ladies Cadets: 1/21 (ANGHEL DARIA MARIA)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Ladies Juniores: 1/15 (SHANY OLIVEIRA)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Ladies Seniores: 1/14 (SOPHIE CALVO)
+  - 2026 Free and Dance European Championships 2026 · Solo Dance Ladies Youth: 2/20 (MARIA INÊS GONÇALVES, MAREA VITEZ)
+  - 2026 Free and Dance European Championships 2026 · Inline Free Skating Ladies Seniores: 1/10 (ZUZANNA JASKULSKA)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Solo Dance Ladies Youth: 1/9 (SARA ZULIANI)
+  - 2026 World Skate Games 2026 · Free Skating Men Juniores: 1/16 (TZU-YUAN JEN)
+  - 2025 AIS Buenos Aires 2025 · Free Skating Ladies Juniores: 3/21 (CATALINA AVELINO, MARTINA GIMENEZ, ELEONORA VALENZUELA)
+  - 2025 AIS Buenos Aires 2025 · Solo Dance Ladies Cadets: 5/23 (ANA MEDINA, SOFIA AGURTO, CAMILA AGUIRRE…)
+  - 2025 AIS Buenos Aires 2025 · Solo Dance Ladies Juniores: 8/26 (PAULINA SEBRIANO FRUTOS, SOFIA GRANADA, MARIA SANZ…)
+  - 2025 AIS Buenos Aires 2025 · Solo Dance Ladies Seniores: 12/30 (STELA CUSTODIO ROCHA, FLORENCIA ACUÑA VALLEJOS, JULIETA DORIA…)
+  - 2025 AIS Buenos Aires 2025 · Solo Dance Ladies Youth: 1/19 (JOSEFA PAZ AGUILERA SALAZAR)
+  - 2025 AIS Trieste 2025 · Solo Dance Ladies Cadets: 6/24 (MARIA EDUARDA BRANDÃO MATOS, CHARLOTTE SCHENK, NATASHA KANNER…)
+  - 2025 AIS Trieste 2025 · Free Skating Ladies Cadets: 5/23 (EMMA DE ZANET, MOMOA CHIDORI, CHARLOTTE CEYRAC-PRIM…)
+  - 2025 AIS Trieste 2025 · Free Skating Ladies Juniores: 10/27 (PAULA ROMÁN MARTÍ, TIZIANA KALETTA, SAKURA CHIDORI…)
+  - 2025 AIS Trieste 2025 · Free Skating Men Juniores: 1/13 (MAX GRÜSCHOW)
+  - 2025 AIS Trieste 2025 · Free Skating Ladies Seniores: 9/27 (RAHEL ARNOLD, MOLLY FOLKE BENDSTRUP, RONI GABAY…)
+  - 2025 AIS Trieste 2025 · Solo Dance Ladies Juniores: 5/23 (MARIA CHIARA VALENTINA DI SABATINO, WANDA ROUSSELOT-PIERRE, SOPHIE BAKER…)
+  - 2025 AIS Trieste 2025 · Solo Dance Ladies Seniores: 10/28 (LOLA COQUET, JESSALYN BROWN, RACHEL JARVIS…)
+  - 2025 AIS Trieste 2025 · Couple Dance Youth: 1/7 (GABRIEL VIGNON)
+  - 2025 AIS Trieste 2025 · Solo Dance Ladies Youth: 2/20 (NOGA GENDLER, ORLA WILLIS)
+  - 2025 CAMPEONATO DE EUROPA GRUPOS SHOW · Quartets Cadets: 1/8 (SKATE STARS)
+  - 2025 CAMPEONATO DE EUROPA GRUPOS SHOW · Show Junior Groups: 1/13 (PA LLAVANERES {¿DÓNDE VAS?})
+  - 2025 CAMPEONATO DE EUROPA GRUPOS SHOW · Show Small Groups: 6/13 (ELITE / ARTISKATE, DIAMANTE, ROLARSK8SHOW…)
+  - 2025 CAMPEONATO DE EUROPA GRUPOS SHOW · Show Large Groups: 1/10 (CPA OLOT)
+  - 2025 European Championships 2025 · Inline Free Skating Ladies Juniores: 1/10 (AMELIA SERAFIN)
+  - 2025 European Championships 2025 · Inline Free Skating Ladies Seniores: 1/11 (ELINA ȘAVGA)
+  - 2025 European Championships 2025 · Free Skating Ladies Juniores: 1/11 (NICOLE DAY)
+  - 2025 European Championships 2025 · Free Skating Ladies Cadets: 1/19 (DEBORAH VUILLE)
+  - 2025 World Championships 2025 · Show Junior Groups: 6/9 (CLUB PATINAXE ARTISTICA GONDOMAR, SKATE STARS, ODIVELAS SHOW TEAM…)
+  - 2025 World Championships 2025 · Quartets Juniores: 8/9 (CLUB PATINAXE ARTISTICA GONDOMAR, MAGIC SKATE, CRSG…)
+  - 2025 World Championships 2025 · Inline Free Skating Ladies Juniores: 1/14 (COSTANZA GUTIERREZ)
+  - 2025 XIV C. ESPAÑA G.SHOW JUNIOR Y CUARTETOS · Show Junior Groups: 6/20 (C. P. ALQUIMIA, CPA CONDADO, CP GOYA…)
+  - 2025 XXIII C.ESPAÑA GRUPOS SHOW GRANDES - PEQUEÑOS - CUARTETOS SENIOR · Quartets Seniores: 2/21 (C.D S. SUCCESS P. TARANCON, CLUB MURCIA DOS MARES P.A.)
+  - 2024 EUROPEAN CHAMPIONSHIPS 2024 · Free Skating Ladies Cadets: 16/30 (BIANCA FEI, IBONE SUÁREZ SANTAMARÍA, JULIA CARAVANTES DÍAZ-PINTO…)
+  - 2024 EUROPEAN CHAMPIONSHIPS SHOW · Show Junior Groups: 12/13 (DIVISION, CPA SKATING CUNIT {WORLD AS ONE}, CPA TONA {AGAIN}…)
+  - 2024 EUROPEAN CHAMPIONSHIPS SHOW · Show Large Groups: 10/11 (CPA OLOT, CPA GIRONA, CRISTAL SKATING TEAM…)
+  - 2024 World Skate Games 2024 · Show Small Groups: 15/16 (CPA SKATING CUNIT {WORLD AS ONE}, DEJA VU, CPA TONA {AGAIN}…)
+  - 2024 World Skate Games 2024 · Show Large Groups: 8/11 (CPA OLOT, CRISTAL SKATING TEAM, CPA GIRONA…)
+  - 2024 World Skate Games 2024 · Free Skating Men Juniores: 1/19 (TAREK HASSAN)
+  - 2024 World Skate Games 2024 · Free Skating Ladies Juniores: 1/34 (GABRIÈLE SANCHEZ)
+  - 2024 XI C-ESPAÑA PAREJAS ARTÍSTICO-DANZA - VI C-ESPAÑA LINEA SÉNIOR · Pairs Espoire: 1/4 (CARLA BALLESTER FERRAGUT)
+  - 2024 XIII C-ESPAÑA SHOW JUNIOR - CUARTETOS JUNIOR · Show Junior Groups: 18/21 (CLUB PATINAXE ARTISTICA GONDOMAR, CPA CONDADO, CLUB PATINAJE ARTÍSTICO ALCORCÓN…)
+  - 2024 XIII C-ESPAÑA SHOW JUNIOR - CUARTETOS JUNIOR · Quartets Juniores: 2/21 (AD PATIN SANTA CRUZ DE BEZANA {PATIN BEZANA}, CLUB DEPORTIVO DE PATINAJE ARTÍSTICO)
+  - 2024 XIII CAMPEONATO ESPAÑA GRUPOS GRANDES - PEQUEÑOS - QUARTETOS SENIOR · Quartets Seniores: 1/21 (CLUB PATINAJE ARTISTICO ALJARAQUE)
+  - 2024 XIII CAMPEONATO ESPAÑA GRUPOS GRANDES - PEQUEÑOS - QUARTETOS SENIOR · Show Large Groups: 17/21 (CLUB PATINAJE ARTÍSTICO ALCORCÓN, DOCTOR PATÍN, CLUB AS RODAS PATINAXE ARTÍSTICO C.A.R.P.A.-VIQUEIRA…)
+  - 2024 XIII CAMPEONATO ESPAÑA GRUPOS GRANDES - PEQUEÑOS - QUARTETOS SENIOR · Show Small Groups: 19/22 (CDA LANGREO {GRAFFITI ¿ARTE O VANDALISMO?} -, CLUB DEPORTIVO PATINAJE ARTISTICO SLIDE, METROPOLITANO HC {PIZZERIA EXPRESS}…)
+  - 2023 CN Dance 2023 · Couple Dance Cadets: 1/4 (LEONOR SOUSA)
+  - 2023 CN Dance 2023 · Solo Dance Ladies Juniores: 1/27 (JOANA FORTUNATO CAETANO)
+  - 2023 CN Dance 2023 · Solo Dance Ladies Minis: 26/29 (CAROLINA FREITAS NOVAIS, RITA MIRANDA VENDAS, GABRIELA FERREIRA REIS…)
+  - 2023 CN Dance 2023 · Solo Dance Ladies Espoire: 33/41 (MARIA INÊS BRANCO, LEONOR CORREIA OLIVEIRA, ANA RITA RIBEIRO…)
+  - 2023 CN Livre 2023 · Free Skating Ladies Tots: 27/36 (INÊS RAIMUNDO CERQUEIRA, SOFIA NETO CRUZ, FRANCISCA REIS NEVES…)
+  - 2023 EUROPEAN CHAMPIONSHIPS FOR SHOW - QUARTET - PRECISION · Show Small Groups: 10/12 (ROMA ROLLER TEAM, CPA SKATING CUNIT {WORLD AS ONE}, CPA TONA {AGAIN}…)
+  - 2023 EUROPEAN CHAMPIONSHIPS FOR SHOW - QUARTET - PRECISION · Show Large Groups: 11/13 (CPA GIRONA, CPA TONA {AGAIN}, PA MAÇANET {CRONOKINESIS}…)
+  - 2023 EUROPEAN CHAMPIONSHIPS FOR SHOW - QUARTET - PRECISION · Show Junior Groups: 10/12 (DIVISION, CPA OLOT, ARTSHOW…)
+  - 2023 European Championships 2023 · Solo Dance Ladies Youth: 1/14 (LOUIS CANNELLE TUCCIO)
+  - 2023 Ibaguè 2023 · Couple Dance Seniores: 1/15 (RAPHAEL AMADOR)
+  - 2023 Ibaguè 2023 · Free Skating Ladies Juniores: 1/32 (QUINTY VAN LARE)
+  - 2023 Ibaguè 2023 · Free Skating Ladies Seniores: 1/29 (LUIZA DÁNGELO)
+  - 2023 Ibaguè 2023 · Quartets Juniores: 1/15 (QQG)
+  - 2023 Ibaguè 2023 · Pairs Seniores: 1/9 (ALESSANDRO BOZZINI)
+  - 2023 Ibaguè 2023 · Solo Dance Ladies Juniores: 1/22 (LINDA CANTALINI)
+  - 2023 Ibaguè 2023 · Solo Dance Ladies Seniores: 2/30 (MARIA DELGADO, JOSE DELGADO)
+  - 2023 Ibaguè 2023 · Couple Dance Juniores: 1/12 (GABRIELLE ESKEY)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Ladies Youth: 1/10 (KSENIIA ISAIEVA (OP))
+  - 2023 XXI CAMPEONATO GRUPOS SHOW GRANDES - PEQUEÑOS Y CUARTETOS SENIOR · Show Large Groups: 19/21 (CP ALPHA, CPA TONA {AGAIN}, CLUB ATLÉTICO MONTEMAR {EL ORÁCULO}…)
+  - 2022 CN Dance 2022 · Solo Dance Ladies Juniores: 23/28 (CAROLINA OLIVEIRA MENDES, LAURA COSTA SINFROSIO, MARIANA SARAIVA LEITE…)
+  - 2022 CN Dance 2022 · Solo Dance Ladies Espoire: 20/26 (INÊS CONDE SILVA, INÊS FERREIRA FARIA, MATILDE CRUZ DUARTE…)
+  - 2021 CN Danca 2021 · Solo Dance Ladies Juniores: 2/26 (LARA ALVES PEREIRA, NICOLE ANTUNES AMORIM)
+  - 2021 CN Livre 2021 · Free Skating Ladies Espoire: 27/31 (MARIA BEATRIZ ROLO, ERICA SOUSA MENDES, ALBINA KACHUR…)
+
+## Pruebas cuyo ranking final no empieza en 1 (10)
+  - 2025 CAMPEONATO DE EUROPA GRUPOS SHOW · Show Large Groups: primero = 2
+  - 2024 World Skate Games 2024 · Show Large Groups: primero = 5
+  - 2024 XIII C-ESPAÑA SHOW JUNIOR - CUARTETOS JUNIOR · Show Junior Groups: primero = 9
+  - 2024 XIII CAMPEONATO ESPAÑA GRUPOS GRANDES - PEQUEÑOS - QUARTETOS SENIOR · Show Large Groups: primero = 2
+  - 2024 XIII CAMPEONATO ESPAÑA GRUPOS GRANDES - PEQUEÑOS - QUARTETOS SENIOR · Show Small Groups: primero = 5
+  - 2023 CN Dance 2023 · Solo Dance Ladies Minis: primero = 5
+  - 2023 CN Livre 2023 · Free Skating Ladies Tots: primero = 11
+  - 2022 CN Dance 2022 · Solo Dance Ladies Juniores: primero = 8
+  - 2022 CN Dance 2022 · Solo Dance Ladies Espoire: primero = 16
+  - 2021 CN Livre 2021 · Free Skating Ladies Espoire: primero = 13
+
+## Pruebas sin ningún puesto final (336)
+  - 2026 AWC Final Cesena 2026 · Precision Seniores (3)
+  - 2026 AWC Final Cesena 2026 · Precision Juniores (5)
+  - 2026 AWC Final Cesena 2026 · Quartets Juniores (9)
+  - 2026 AWC Final Cesena 2026 · Quartets Seniores (10)
+  - 2026 AWC Last Chance 2026 · Solo Dance Ladies Minis (26)
+  - 2026 AWC Last Chance 2026 · Solo Dance Men Minis (3)
+  - 2026 AWC Last Chance 2026 · Free Skating Ladies Espoire (24)
+  - 2026 AWC Last Chance 2026 · Free Skating Men Espoire (3)
+  - 2026 AWC Last Chance 2026 · Solo Dance Ladies Espoire (38)
+  - 2026 AWC Last Chance 2026 · Solo Dance Men Espoire (6)
+  - 2026 AWC Last Chance 2026 · Free Skating Ladies Cadets (27)
+  - 2026 AWC Last Chance 2026 · Free Skating Men Cadets (3)
+  - 2026 AWC Last Chance 2026 · Solo Dance Ladies Cadets (44)
+  - 2026 AWC Last Chance 2026 · Solo Dance Men Cadets (7)
+  - 2026 AWC Last Chance 2026 · Free Skating Ladies Minis (22)
+  - 2026 AWC Last Chance 2026 · Couple Dance Juniores (2)
+  - 2026 AWC Last Chance 2026 · Free Skating Ladies Juniores (20)
+  - 2026 AWC Last Chance 2026 · Free Skating Men Juniores (3)
+  - 2026 AWC Last Chance 2026 · Pairs Juniores (3)
+  - 2026 AWC Last Chance 2026 · Solo Dance Ladies Juniores (44)
+  - 2026 AWC Last Chance 2026 · Free Skating Men Minis (3)
+  - 2026 AWC Last Chance 2026 · Free Skating Ladies Tots (19)
+  - 2026 AWC Last Chance 2026 · Free Skating Men Tots (1)
+  - 2026 AWC Last Chance 2026 · Solo Dance Ladies Tots (17)
+  - 2026 AWC Last Chance 2026 · Couple Dance Seniores (3)
+  - 2026 AWC Last Chance 2026 · Free Skating Ladies Seniores (22)
+  - 2026 AWC Last Chance 2026 · Free Skating Men Seniores (8)
+  - 2026 AWC Last Chance 2026 · Pairs Seniores (2)
+  - 2026 AWC Last Chance 2026 · Solo Dance Ladies Seniores (32)
+  - 2026 AWC Last Chance 2026 · Solo Dance Men Seniores (9)
+  - 2026 AWC Last Chance 2026 · Free Skating Men Youth (3)
+  - 2026 AWC Last Chance 2026 · Solo Dance Ladies Youth (21)
+  - 2026 AWC Last Chance 2026 · Solo Dance Men Youth (2)
+  - 2026 AWC Last Chance 2026 · Free Skating Ladies Youth (13)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Ladies Espoire (20)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Ladies Tots (22)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Ladies Tots (13)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Men Espoire (6)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Ladies Espoire (31)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Men Espoire (2)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Ladies Minis (22)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Free Skating Men Minis (3)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Ladies Minis (25)
+  - 2026 AWC Semifinal Buenos Aires 2026 · Solo Dance Men Minis (4)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Ladies Espoire (39)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Men Espoire (8)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Ladies Espoire (44)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Men Espoire (13)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Ladies Minis (35)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Men Minis (7)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Ladies Minis (28)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Men Minis (10)
+  - 2026 AWC Semifinal Garmisch 2026 · Free Skating Ladies Tots (22)
+  - 2026 AWC Semifinal Garmisch 2026 · Solo Dance Ladies Tots (10)
+  - 2026 Campeonato Nacional Colombia 2026 · Quartets Seniores (3)
+  - 2026 Campeonato Nacional Colombia 2026 · Pairs Seniores (3)
+  - 2026 Campeonato Nacional Colombia 2026 · Quartets Juniores (4)
+  - 2026 Campeonato Nacional de Dança 2026 · Solo Dance Men Juniores (11)
+  - 2026 Campeonato Nacional de Show e Precision 2026 · Quartets Cadets (8)
+  - 2026 Campeonato Nacional de Show e Precision 2026 · Quartets Juniores (5)
+  - 2026 Campeonato Nacional de Show e Precision 2026 · Precision Seniores (2)
+  - 2026 Campeonato Nacional de Show e Precision 2026 · Quartets Seniores (6)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Free Skating Ladies Minis (15)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Free Skating Ladies Tots (21)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Free Skating Men Minis (3)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Quartets Cadets (6)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Precision Juniores (2)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Quartets Juniores (8)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Precision Seniores (2)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Quartets Seniores (10)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Inline Free Skating Ladies Espoire (4)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Inline Free Skating Ladies Minis (4)
+  - 2026 Campeonato Panamericano de Naciones 2026 · Pairs Minis (1)
+  - 2026 Campeonato de España 2026 - Inline · Inline Free Skating Ladies Espoire (20)
+  - 2026 Campeonato de España 2026 - Inline · Inline Free Skating Men Espoire (3)
+  - 2026 Campeonato de España 2026 - Inline · Inline Free Skating Ladies Minis (21)
+  - 2026 Campeonato de España 2026 - Inline · Inline Free Skating Men Minis (3)
+  - 2026 Campeonato de España 2026 - Libre (ale,inf) · Free Skating Ladies Minis (28)
+  - 2026 Campeonato de España 2026 - Libre (ale,inf) · Free Skating Men Minis (15)
+  - 2026 Campeonato de España 2026 - Parejas · Pairs Minis (2)
+  - 2026 Campeonato de España 2026 – Show · Quartets Seniores (21)
+  - 2026 Campeonato de España 2026 – Show Junior · Quartets Juniores (20)
+  - 2026 Campionato Italiano 2026 - Show e Precision · Quartets Cadets (24)
+  - 2026 Campionato Italiano 2026 - Show e Precision · Precision Juniores (7)
+  - 2026 Campionato Italiano 2026 - Show e Precision · Quartets Juniores (25)
+  - 2026 Campionato Italiano 2026 - Show e Precision · Precision Seniores (6)
+  - 2026 Campionato Italiano 2026 - Show e Precision · Quartets Seniores (27)
+  - 2026 Campionato Italiano Allievi 2026 · Solo Dance Ladies Espoire (36)
+  - 2026 Campionato Italiano Cadetti e Jeunesse 2026 · Free Skating Men Cadets (4)
+  - 2026 Campionato Italiano Cadetti e Jeunesse 2026 · Free Skating Ladies Cadets (35)
+  - 2026 Campionato Italiano Cadetti e Jeunesse 2026 · Free Skating Men Youth (8)
+  - 2026 Campionato Italiano Coppie Artistico 2026 · Pairs Juniores (5)
+  - 2026 Campionato Italiano Coppie Artistico 2026 · Pairs Seniores (5)
+  - 2026 Campionato Italiano Coppie Artistico 2026 · Pairs Cadets (3)
+  - 2026 Campionato Italiano Coppie Artistico 2026 · Pairs Youth (6)
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire (8)
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Men Espoire (2)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Couple Dance Cadets (7)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Ladies Cadets (19)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Men Cadets (9)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Pairs Cadets (6)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Ladies Cadets (24)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Men Cadets (10)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Couple Dance Espoire (10)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Ladies Espoire (23)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Men Espoire (8)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Pairs Espoire (9)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Ladies Espoire (24)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Men Espoire (12)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Couple Dance Juniores (8)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Ladies Juniores (12)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Men Juniores (11)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Ladies Juniores (21)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Men Juniores (11)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Couple Dance Minis (8)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Ladies Minis (23)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Men Minis (8)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Pairs Minis (7)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Ladies Minis (25)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Men Minis (11)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Couple Dance Seniores (6)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Ladies Seniores (16)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Ladies Seniores (24)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Men Seniores (11)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Ladies Youth (14)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Free Skating Men Youth (7)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Pairs Youth (4)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Ladies Youth (22)
+  - 2026 Cup of Europe 2026 - Free, dance and Pairs · Solo Dance Men Youth (9)
+  - 2026 Cup of Europe 2026 - Show · Quartets Cadets (3)
+  - 2026 Cup of Europe 2026 - Show · Precision Juniores (2)
+  - 2026 Cup of Europe 2026 - Show · Quartets Juniores (7)
+  - 2026 Cup of Europe 2026 - Show · Precision Seniores (1)
+  - 2026 Cup of Europe 2026 - Show · Quartets Seniores (7)
+  - 2026 European Championships 2026 - Show · Quartets Juniores (11)
+  - 2026 European Championships 2026 - Show · Quartets Seniores (13)
+  - 2026 Free and Dance European Championships 2026 · Pairs Youth (3)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Free Skating Ladies Espoire (33)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Free Skating Men Espoire (2)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Solo Dance Ladies Espoire (19)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Solo Dance Men Espoire (1)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Free Skating Ladies Minis (22)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Free Skating Men Minis (2)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Solo Dance Ladies Minis (6)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Solo Dance Men Minis (1)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Free Skating Ladies Tots (15)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Free Skating Men Tots (1)
+  - 2026 INTERNATIONAL SEDMAK - BRESSAN CUP 2026 · Solo Dance Ladies Tots (3)
+  - 2026 Open de España 2026 - Parejas · Pairs Minis (4)
+  - 2026 Taça de Portugal 2026 · Free Skating Men Espoire (4)
+  - 2026 Taça de Portugal 2026 · Free Skating Ladies Seniores (15)
+  - 2026 Taça de Portugal 2026 · Free Skating Men Seniores (5)
+  - 2026 Taça de Portugal 2026 · Free Skating Ladies Minis (114)
+  - 2026 Taça de Portugal 2026 · Free Skating Ladies Espoire (85)
+  - 2026 Taça de Portugal 2026 · Solo Dance Men Minis (1)
+  - 2026 Taça de Portugal 2026 · Solo Dance Ladies Cadets (36)
+  - 2026 Taça de Portugal 2026 · Solo Dance Men Cadets (3)
+  - 2026 Taça de Portugal 2026 · Solo Dance Ladies Juniores (27)
+  - 2026 Trofeo Nacional Aragón 2026 · Free Skating Men Seniores (11)
+  - 2026 Trofeo Nacional Aragón 2026 · Free Skating Ladies Seniores (10)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Ladies Minis (6)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Ladies Minis (6)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Ladies Seniores (1)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Men Seniores (1)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Men Minis (2)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Men Minis (1)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Ladies Espoire (5)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Ladies Espoire (6)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Ladies Cadets (1)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Ladies Cadets (7)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Men Cadets (2)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Men Cadets (2)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Ladies Youth (5)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Ladies Juniores (7)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Men Youth (1)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Ladies Juniores (1)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Ladies Seniores (5)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Free Skating Men Juniores (1)
+  - 2026 Trofeo Nacional Ciudad de Palma 2026 · Solo Dance Men Seniores (1)
+  - 2026 World Skate Games 2026 · Precision Juniores (6)
+  - 2026 World Skate Games 2026 · Precision Seniores (7)
+  - 2026 World Skate Games 2026 · Quartets Juniores (15)
+  - 2026 World Skate Games 2026 · Quartets Seniores (21)
+  - 2025 AIS Buenos Aires 2025 · Free Skating Ladies Seniores (19)
+  - 2025 AIS Reggio Emilia 2025 · Show Small Groups (6)
+  - 2025 AIS Reggio Emilia 2025 · Show Large Groups (5)
+  - 2025 III TROFEO NACIONAL SANT JORDI · Solo Dance Ladies Seniores (11)
+  - 2025 III TROFEO NACIONAL SANT JORDI · Solo Dance Men Seniores (9)
+  - 2025 III TROFEO NACIONAL SANT JORDI · Free Skating Ladies Seniores (13)
+  - 2025 III TROFEO NACIONAL SANT JORDI · Free Skating Men Seniores (12)
+  - 2025 LXXIV C.ESPAÑA LIBRE (ALEV-INF) · Free Skating Men Minis (11)
+  - 2025 LXXIV C.ESPAÑA LIBRE (ALEV-INF) · Free Skating Ladies Minis (28)
+  - 2025 LXXIV C.ESPAÑA LIBRE (ALEV-INF) · Free Skating Men Espoire (12)
+  - 2025 LXXIV C.ESPAÑA LIBRE (ALEV-INF) · Free Skating Ladies Espoire (28)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Ladies Espoire (20)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Men Espoire (3)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Ladies Minis (17)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Men Minis (2)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Ladies Cadets (21)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Men Cadets (6)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Ladies Youth (15)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Ladies Juniores (17)
+  - 2025 VII C.ESPAÑA LINEA - PAL (ALEV-JUN) · Inline Free Skating Men Juniores (3)
+  - 2025 XII C.ESPAÑA SOLO DANCE (ALEV-INF-CAD) · Solo Dance Ladies Cadets (28)
+  - 2025 XII C.ESPAÑA SOLO DANCE (ALEV-INF-CAD) · Solo Dance Men Minis (6)
+  - 2025 XII C.ESPAÑA SOLO DANCE (ALEV-INF-CAD) · Solo Dance Ladies Minis (15)
+  - 2025 XII C.ESPAÑA SOLO DANCE (ALEV-INF-CAD) · Solo Dance Ladies Espoire (15)
+  - 2025 XII C.ESPAÑA SOLO DANCE (ALEV-INF-CAD) · Solo Dance Men Espoire (7)
+  - 2025 XII C.ESPAÑA SOLO DANCE (ALEV-INF-CAD) · Solo Dance Men Cadets (11)
+  - 2025 XII C.ESPAÑA SOLO DANCE (JUV-JUN-SEN) · Solo Dance Ladies Youth (28)
+  - 2025 XII C.ESPAÑA SOLO DANCE (JUV-JUN-SEN) · Solo Dance Men Youth (2)
+  - 2025 XII C.ESPAÑA SOLO DANCE (JUV-JUN-SEN) · Solo Dance Ladies Juniores (28)
+  - 2025 XII C.ESPAÑA SOLO DANCE (JUV-JUN-SEN) · Solo Dance Men Juniores (11)
+  - 2025 XII C.ESPAÑA SOLO DANCE (JUV-JUN-SEN) · Solo Dance Men Seniores (15)
+  - 2025 XII C.ESPAÑA SOLO DANCE (JUV-JUN-SEN) · Solo Dance Ladies Seniores (28)
+  - 2025 XIV C. ESPAÑA G.SHOW JUNIOR Y CUARTETOS · Quartets Juniores (20)
+  - 2025 XXIII C.ESPAÑA GRUPOS SHOW GRANDES - PEQUEÑOS - CUARTETOS SENIOR · Show Large Groups (21)
+  - 2025 XXIII C.ESPAÑA GRUPOS SHOW GRANDES - PEQUEÑOS - CUARTETOS SENIOR · Show Small Groups (22)
+  - 2025 XXXIII C. ESPAÑA LIBRE (CAD-JUV) · Free Skating Men Cadets (18)
+  - 2025 XXXIII C. ESPAÑA LIBRE (CAD-JUV) · Free Skating Men Youth (14)
+  - 2025 XXXIII C. ESPAÑA LIBRE (CAD-JUV) · Free Skating Ladies Cadets (28)
+  - 2025 XXXIII C. ESPAÑA LIBRE (CAD-JUV) · Free Skating Ladies Youth (28)
+  - 2025 XXXIII C.ESPAÑA LIBRE (JUN-SEN) · Free Skating Ladies Juniores (28)
+  - 2025 XXXIII C.ESPAÑA LIBRE (JUN-SEN) · Free Skating Ladies Seniores (28)
+  - 2025 XXXIII C.ESPAÑA LIBRE (JUN-SEN) · Free Skating Men Juniores (17)
+  - 2025 XXXIII C.ESPAÑA LIBRE (JUN-SEN) · Free Skating Men Seniores (15)
+  - 2024 EUROPEAN CHAMPIONSHIPS SHOW · Show Small Groups (12)
+  - 2024 III TROFEO NACIONAL ARAGÓN · Solo Dance Men Seniores (9)
+  - 2024 III TROFEO NACIONAL ARAGÓN · Solo Dance Ladies Seniores (12)
+  - 2024 III TROFEO NACIONAL ARAGÓN · Free Skating Men Seniores (13)
+  - 2024 III TROFEO NACIONAL ARAGÓN · Free Skating Ladies Seniores (13)
+  - 2024 LXXIII C-ESPAÑA LIBRE (ALEV-INF) · Free Skating Men Minis (8)
+  - 2024 LXXIII C-ESPAÑA LIBRE (ALEV-INF) · Free Skating Ladies Minis (28)
+  - 2024 LXXIII C-ESPAÑA LIBRE (ALEV-INF) · Free Skating Men Espoire (16)
+  - 2024 LXXIII C-ESPAÑA LIBRE (ALEV-INF) · Free Skating Ladies Espoire (30)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Ladies Espoire (20)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Men Espoire (3)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Ladies Minis (17)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Men Minis (1)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Ladies Cadets (21)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Ladies Youth (13)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Men Youth (2)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Ladies Juniores (14)
+  - 2024 VI C-ESPAÑA LINEA-PAL (ALEV-INF-CAD-JUV-JUN) · Inline Free Skating Men Juniores (2)
+  - 2024 XI C-ESPAÑA PAREJAS ARTÍSTICO-DANZA - VI C-ESPAÑA LINEA SÉNIOR · Pairs Cadets (1)
+  - 2024 XI C-ESPAÑA PAREJAS ARTÍSTICO-DANZA - VI C-ESPAÑA LINEA SÉNIOR · Inline Free Skating Men Seniores (3)
+  - 2024 XI C-ESPAÑA PAREJAS ARTÍSTICO-DANZA - VI C-ESPAÑA LINEA SÉNIOR · Inline Free Skating Ladies Seniores (11)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Ladies Minis (21)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Men Minis (3)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Ladies Espoire (21)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Men Espoire (5)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Men Cadets (8)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Ladies Cadets (22)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Men Youth (3)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Ladies Youth (21)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Ladies Juniores (21)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Men Juniores (11)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Men Seniores (12)
+  - 2024 XI C-ESPAÑA SOLO DANZA · Solo Dance Ladies Seniores (22)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Men Juniores (17)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Ladies Seniores (29)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Men Seniores (19)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Ladies Cadets (28)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Men Cadets (23)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Men Youth (13)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Ladies Youth (29)
+  - 2024 XXXII C-ESPAÑA LIBRE (CAD-JUV-JUN-SEN) · Free Skating Ladies Juniores (28)
+  - 2023 Artistic International Series 2023 - San Juan · Show Large Groups (1)
+  - 2023 Artistic International Series 2023 - San Juan · Show Small Groups (4)
+  - 2023 European Championships 2023 · Inline Free Skating Men Cadets (2)
+  - 2023 II-TROFEO NACIONAL SANT JORDI - LIBRE (JUVENIL-JÚNIOR Y SÉNIOR · Free Skating Ladies Seniores (11)
+  - 2023 II-TROFEO NACIONAL SANT JORDI - LIBRE (JUVENIL-JÚNIOR Y SÉNIOR · Free Skating Men Seniores (12)
+  - 2023 Ibaguè 2023 · Show Large Groups (6)
+  - 2023 Ibaguè 2023 · Show Small Groups (12)
+  - 2023 LXXII-CAMPEONATO DE ESPAÑA CATEGORÍA ( ALEVÍN INFANTIL ) · Free Skating Men Minis (7)
+  - 2023 LXXII-CAMPEONATO DE ESPAÑA CATEGORÍA ( ALEVÍN INFANTIL ) · Free Skating Ladies Minis (28)
+  - 2023 LXXII-CAMPEONATO DE ESPAÑA CATEGORÍA ( ALEVÍN INFANTIL ) · Free Skating Men Espoire (16)
+  - 2023 LXXII-CAMPEONATO DE ESPAÑA CATEGORÍA ( ALEVÍN INFANTIL ) · Free Skating Ladies Espoire (28)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Ladies Minis (18)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Men Minis (1)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Ladies Espoire (17)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Men Espoire (1)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Ladies Cadets (19)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Men Cadets (4)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Men Youth (1)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Ladies Juniores (10)
+  - 2023 V-CAMPEONATO DE ESPAÑA DE LINEA- PAL (CATEGORÍAS, ALEVÍN-INFANTIL-CADETE-JUVENIL Y JUNIOR) · Inline Free Skating Men Juniores (2)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (ALEVIN INFANTIL- CADETE) · Solo Dance Men Minis (6)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (ALEVIN INFANTIL- CADETE) · Solo Dance Ladies Minis (21)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (ALEVIN INFANTIL- CADETE) · Solo Dance Ladies Espoire (22)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (ALEVIN INFANTIL- CADETE) · Solo Dance Men Espoire (5)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (ALEVIN INFANTIL- CADETE) · Solo Dance Men Cadets (5)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (ALEVIN INFANTIL- CADETE) · Solo Dance Ladies Cadets (22)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (JUVENIL- JUNIOR- SENIOR) · Solo Dance Men Youth (5)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (JUVENIL- JUNIOR- SENIOR) · Solo Dance Ladies Youth (21)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (JUVENIL- JUNIOR- SENIOR) · Solo Dance Ladies Juniores (20)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (JUVENIL- JUNIOR- SENIOR) · Solo Dance Men Juniores (9)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (JUVENIL- JUNIOR- SENIOR) · Solo Dance Men Seniores (11)
+  - 2023 X-CAMPEONATO DE ESPAÑA DE SOLO DANZA (JUVENIL- JUNIOR- SENIOR) · Solo Dance Ladies Seniores (21)
+  - 2023 XII C-ESPAÑA SHOW JUNIOR Y CUARTETOS JUNIOR Y VII TROFEO CIUDAD DE ALCOY SHOW GRANDES Y PEQUEÑOS · Show Junior Groups (21)
+  - 2023 XII C-ESPAÑA SHOW JUNIOR Y CUARTETOS JUNIOR Y VII TROFEO CIUDAD DE ALCOY SHOW GRANDES Y PEQUEÑOS · Show Large Groups (13)
+  - 2023 XII C-ESPAÑA SHOW JUNIOR Y CUARTETOS JUNIOR Y VII TROFEO CIUDAD DE ALCOY SHOW GRANDES Y PEQUEÑOS · Quartets Juniores (19)
+  - 2023 XII C-ESPAÑA SHOW JUNIOR Y CUARTETOS JUNIOR Y VII TROFEO CIUDAD DE ALCOY SHOW GRANDES Y PEQUEÑOS · Show Small Groups (23)
+  - 2023 XXI CAMPEONATO GRUPOS SHOW GRANDES - PEQUEÑOS Y CUARTETOS SENIOR · Quartets Seniores (21)
+  - 2023 XXI CAMPEONATO GRUPOS SHOW GRANDES - PEQUEÑOS Y CUARTETOS SENIOR · Show Small Groups (22)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Ladies Seniores (7)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Men Seniores (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Ladies Juniores (6)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Men Juniores (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Ladies Minis (4)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Men Minis (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Ladies Espoire (5)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Ladies Cadets (6)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Men Cadets (2)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Ladies Youth (5)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Free Skating Men Youth (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Solo Dance Ladies Minis (2)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Solo Dance Ladies Espoire (4)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Solo Dance Ladies Cadets (6)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Solo Dance Ladies Youth (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Solo Dance Ladies Juniores (2)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Pairs Youth (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Solo Dance Ladies Seniores (3)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Solo Dance Men Seniores (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Quartets Juniores (2)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Quartets Seniores (2)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Show Junior Groups (1)
+  - 2023 XXVI TROFEO NACIONAL CIUDAD DE PALMA · Show Small Groups (1)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( CADETE JUVENIL ) · Free Skating Men Cadets (25)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( CADETE JUVENIL ) · Free Skating Men Youth (11)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( CADETE JUVENIL ) · Free Skating Ladies Cadets (28)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( CADETE JUVENIL ) · Free Skating Ladies Youth (27)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( JUNIOR SENIOR ) · Free Skating Ladies Juniores (30)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( JUNIOR SENIOR ) · Free Skating Ladies Seniores (27)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( JUNIOR SENIOR ) · Free Skating Men Juniores (18)
+  - 2023 XXXI-CAMPEONATO DE ESPAÑA CATEGORÍA ( JUNIOR SENIOR ) · Free Skating Men Seniores (20)
+
+## Resultados cuyo TES+PCS−ded no suma el total (77)
+  - 2022 World Skate Games 2022 · Show Large Groups · MILLENNIUM TEAM: 0+0-0 ≠ 129.3
+  - 2022 World Skate Games 2022 · Show Large Groups · CPA OLOT: 0+0-0 ≠ 130.4
+  - 2022 World Skate Games 2022 · Show Large Groups · CPA GIRONA: 0+0-0 ≠ 129.7
+  - 2022 World Skate Games 2022 · Show Large Groups · CRISTAL SKATING TEAM: 0+0-0 ≠ 126
+  - 2022 World Skate Games 2022 · Show Large Groups · SHOW ROLLER TEAM: 0+0-0 ≠ 123.1
+  - 2022 World Skate Games 2022 · Show Large Groups · ROYAL EAGLES: 0+0-0 ≠ 122.7
+  - 2022 World Skate Games 2022 · Show Large Groups · CPA TONA {AGAIN}: 0+0-0 ≠ 119.6
+  - 2022 World Skate Games 2022 · Show Large Groups · BAIRES SHOW: 0+0-0 ≠ 107.1
+  - 2022 World Skate Games 2022 · Show Large Groups · ADONIA: 0+0-0 ≠ 100.2
+  - 2022 World Skate Games 2022 · Quartets Juniores · QUARTEXMAR: 0+0-0 ≠ 116.7
+  - 2022 World Skate Games 2022 · Quartets Juniores · ALTER EGO: 0+0-0 ≠ 114.2
+  - 2022 World Skate Games 2022 · Quartets Juniores · CLOVER: 0+0-0 ≠ 111.5
+  - 2022 World Skate Games 2022 · Quartets Juniores · CRSG: 0+0-0 ≠ 112.3
+  - 2022 World Skate Games 2022 · Quartets Juniores · SPARKLE GIRLS: 0+0-0 ≠ 106.8
+  - 2022 World Skate Games 2022 · Quartets Juniores · SHINING TEAM: 0+0-0 ≠ 96.5
+  - 2022 World Skate Games 2022 · Quartets Juniores · VENTO: 0+0-0 ≠ 97
+  - 2022 World Skate Games 2022 · Quartets Juniores · APAC: 0+0-0 ≠ 96.2
+  - 2022 World Skate Games 2022 · Quartets Juniores · ANNY FLY: 0+0-0 ≠ 94.6
+  - 2022 World Skate Games 2022 · Quartets Juniores · Team Lombard: 0+0-0 ≠ 87.5
+  - 2022 World Skate Games 2022 · Quartets Juniores · ROLLER DREAMS: 0+0-0 ≠ 86.5
+  - 2022 World Skate Games 2022 · Quartets Juniores · Pandemonium: 0+0-0 ≠ 75.6
+  - 2022 World Skate Games 2022 · Quartets Seniores · CELEBRITY: 0+0-0 ≠ 131.4
+  - 2022 World Skate Games 2022 · Quartets Seniores · VORTEX: 0+0-0 ≠ 123.2
+  - 2022 World Skate Games 2022 · Quartets Seniores · DEJA VU: 0+0-0 ≠ 115
+  - 2022 World Skate Games 2022 · Quartets Seniores · CLUB PATÍN LORETO: 0+0-0 ≠ 113.7
+  - 2022 World Skate Games 2022 · Quartets Seniores · TOGETHER: 0+0-0 ≠ 103
+  - 2022 World Skate Games 2022 · Quartets Seniores · ROLLER DREAMS: 0+0-0 ≠ 98.4
+  - 2022 World Skate Games 2022 · Quartets Seniores · ANNY FLY: 0+0-0 ≠ 95.2
+  - 2022 World Skate Games 2022 · Quartets Seniores · CaLa DREAMS: 0+0-0 ≠ 89.6
+  - 2022 World Skate Games 2022 · Quartets Seniores · Team Future: 0+0-0 ≠ 86.3
+  - 2022 World Skate Games 2022 · Quartets Seniores · WILD SOUL: 0+0-0 ≠ 86.1
+  - 2022 World Skate Games 2022 · Quartets Seniores · FIRA: 0+0-0 ≠ 80.5
+  - 2022 World Skate Games 2022 · Quartets Seniores · THE RAVENS: 0+0-0 ≠ 77.4
+  - 2022 World Skate Games 2022 · Show Small Groups · CPA TONA {AGAIN}: 0+0-0 ≠ 130.2
+  - 2022 World Skate Games 2022 · Show Small Groups · DEJA VU: 0+0-0 ≠ 129.6
+  - 2022 World Skate Games 2022 · Show Small Groups · ROMA ROLLER TEAM: 0+0-0 ≠ 122.4
+  - 2022 World Skate Games 2022 · Show Small Groups · CLUB PATÍ L'ALDEA: 0+0-0 ≠ 123.4
+  - 2022 World Skate Games 2022 · Show Small Groups · DIVISION: 0+0-0 ≠ 118.2
+  - 2022 World Skate Games 2022 · Show Small Groups · YOLO SKATING TEAM: 0+0-0 ≠ 104.9
+  - 2022 World Skate Games 2022 · Show Small Groups · ARGENSHOW: 0+0-0 ≠ 100.3
+  - 2022 World Skate Games 2022 · Show Small Groups · DYNAMI: 0+0-0 ≠ 101.6
+  - 2022 World Skate Games 2022 · Show Small Groups · ADONIA: 0+0-0 ≠ 89.8
+  - 2022 World Skate Games 2022 · Show Small Groups · IAZURY: 0+0-0 ≠ 93.9
+  - 2022 World Skate Games 2022 · Show Small Groups · PHIDEAS: 0+0-0 ≠ 85.1
+  - 2022 World Skate Games 2022 · Show Small Groups · SENSATION GROUP: 0+0-0 ≠ 80.1
+  - 2022 World Skate Games 2022 · Show Small Groups · CLUB PATINAXE ARTISTICA GONDOMAR: 0+0-0 ≠ 123.3
+  - 2021 Asuncion 2021 · Show Large Groups · CPA OLOT: 0+0-0 ≠ 136
+  - 2021 Asuncion 2021 · Show Large Groups · CRISTAL SKATING TEAM: 0+0-0 ≠ 124.1
+  - 2021 Asuncion 2021 · Show Large Groups · SHOW ROLLER TEAM: 0+0-0 ≠ 123.1
+  - 2021 Asuncion 2021 · Show Large Groups · MILLENNIUM TEAM: 0+0-0 ≠ 115.8
+  - 2021 Asuncion 2021 · Show Large Groups · ROYAL EAGLES: 0+0-0 ≠ 114.1
+  - 2021 Asuncion 2021 · Show Large Groups · CPA TONA {AGAIN}: 0+0-0 ≠ 107.7
+  - 2021 Asuncion 2021 · Show Large Groups · PHYDEAS: 0+0-0 ≠ 91.6
+  - 2021 Asuncion 2021 · Quartets Seniores · BOHEMIA: 0+0-0 ≠ 91.1
+  - 2021 Asuncion 2021 · Quartets Seniores · CELEBRITY: 0+0-0 ≠ 127.2
+  - 2021 Asuncion 2021 · Quartets Seniores · NEOVIS: 0+0-0 ≠ 123.8
+  - 2021 Asuncion 2021 · Quartets Seniores · CPA SKATING CUNIT {WORLD AS ONE}: 0+0-0 ≠ 123.6
+  - 2021 Asuncion 2021 · Quartets Seniores · ROLLER DREAMS: 0+0-0 ≠ 107.5
+  - 2021 Asuncion 2021 · Quartets Seniores · CLUB PATÍN LORETO: 0+0-0 ≠ 102.8
+  - 2021 Asuncion 2021 · Quartets Seniores · WILD SOUL: 0+0-0 ≠ 94.2
+  - 2021 Asuncion 2021 · Quartets Seniores · CaLa DREAMS: 0+0-0 ≠ 94.1
+  - 2021 Asuncion 2021 · Quartets Seniores · HERA TEAM: 0+0-0 ≠ 89
+  - 2021 Asuncion 2021 · Quartets Seniores · FIRA: 0+0-0 ≠ 81.4
+  - 2021 Asuncion 2021 · Quartets Seniores · The Electric Four: 0+0-0 ≠ 80.7
+  - 2021 Asuncion 2021 · Quartets Seniores · THE RAVENS: 0+0-0 ≠ 83
+  - 2021 Asuncion 2021 · Show Small Groups · ROMA ROLLER TEAM: 0+0-0 ≠ 125.9
+  - 2021 Asuncion 2021 · Show Small Groups · CP MATADEPERA: 0+0-0 ≠ 124.1
+  - 2021 Asuncion 2021 · Show Small Groups · CRSG: 0+0-0 ≠ 122.1
+  - 2021 Asuncion 2021 · Show Small Groups · CLUB PATÍ L'ALDEA: 0+0-0 ≠ 121.7
+  - 2021 Asuncion 2021 · Show Small Groups · DEJA VU: 0+0-0 ≠ 119.8
+  - 2021 Asuncion 2021 · Show Small Groups · CPA TONA {AGAIN}: 0+0-0 ≠ 116.1
+  - 2021 Asuncion 2021 · Show Small Groups · PLATINUM: 0+0-0 ≠ 105
+  - 2021 Asuncion 2021 · Show Small Groups · ARGENSHOW: 0+0-0 ≠ 102
+  - 2021 Asuncion 2021 · Show Small Groups · NOA: 0+0-0 ≠ 101
+  - 2021 Asuncion 2021 · Show Small Groups · BOHEMIA: 0+0-0 ≠ 87.8
+  - 2021 Asuncion 2021 · Show Small Groups · TOGETHER: 0+0-0 ≠ 88.4
+  - 2021 Asuncion 2021 · Show Small Groups · DYNAMI: 0+0-0 ≠ 101.7
+
+## Resultados sin puesto en el programa (15)
+  - 2026 CN Livres - Patinagem Livre 2026 · Pairs Juniores · Dara Roseiro Marques
+  - 2026 Campeonato Nacional de Show e Precision 2026 · Quartets Cadets · ENDLESS TROOPERS 2
+  - 2026 Campeonato Nacional de Show e Precision 2026 · Quartets Seniores · 1411
+  - 2026 Campeonato Nacional de Show e Precision 2026 · Quartets Seniores · ENDLESS TROOPERS 2
+  - 2026 Campeonato de España 2026 - Solo Danza · Solo Dance Ladies Cadets · SOFÍA LUMBRERAS GARCÍA
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · ALICE CHIAPPINI
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · MADDALENA DERME
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · FRANCESCA ROMANA D'ACHILLE
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · MARTINA ABBATI
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · CLARA PORCU
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · GRETA VILLA
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · AURORA CUCCOVILLO
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Ladies Espoire · SERENA SIEGA
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Men Espoire · ANTONINO FAMULARO
+  - 2026 Campionato Italiano Inline Allievi 2026 · Inline Free Skating Men Espoire · FRANCESCO TRIPOLINI

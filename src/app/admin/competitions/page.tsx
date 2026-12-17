@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import AdminNav from "../AdminNav";
 import { COMMON_TIMEZONES } from "@/lib/timezone";
+import { CIRCUITS, MODALITIES, circuitLabel, modalityLabel } from "@/lib/competitionMeta";
 
 export default function AdminCompetitionsPage() {
   const [competitions, setCompetitions] = useState<any[]>([]);
@@ -16,6 +17,25 @@ export default function AdminCompetitionsPage() {
   const [endDate, setEndDate] = useState("");
   const [timezone, setTimezone] = useState("America/Asuncion");
   const [season, setSeason] = useState("2027");
+  const [website, setWebsite] = useState("");
+  const [circuit, setCircuit] = useState("");
+  const [modalities, setModalities] = useState<string[]>([]);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setName("");
+    setLocation("");
+    setWebsite("");
+    setStartDate("");
+    setEndDate("");
+    setTimezone("America/Asuncion");
+    setSeason("2027");
+    setCircuit("");
+    setModalities([]);
+  };
+
+  const toggleModality = (m: string) =>
+    setModalities((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
 
   const loadCompetitions = async () => {
     setLoading(true);
@@ -32,9 +52,8 @@ export default function AdminCompetitionsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const method = editingId ? "PUT" : "POST";
-    const body = editingId
-      ? { id: editingId, name, location, startDate, endDate, timezone, season }
-      : { name, location, startDate, endDate, timezone, season };
+    const fields = { name, location, website, startDate, endDate, timezone, season, circuit, modalities };
+    const body = editingId ? { id: editingId, ...fields } : fields;
 
     const res = await fetch("/api/admin/competitions", {
       method,
@@ -43,13 +62,7 @@ export default function AdminCompetitionsPage() {
     });
 
     if (res.ok) {
-      setName("");
-      setLocation("");
-      setStartDate("");
-      setEndDate("");
-      setTimezone("America/Asuncion");
-      setSeason("2027");
-      setEditingId(null);
+      resetForm();
       loadCompetitions();
     }
   };
@@ -62,6 +75,9 @@ export default function AdminCompetitionsPage() {
     setEndDate(comp.endDate ? comp.endDate.substring(0, 10) : "");
     setTimezone(comp.timezone || "America/Asuncion");
     setSeason(comp.season || "2027");
+    setWebsite(comp.website || "");
+    setCircuit(comp.circuit || "");
+    setModalities(Array.isArray(comp.modalities) ? comp.modalities : []);
   };
 
   const handleDelete = async (id: string, compName: string) => {
@@ -102,6 +118,52 @@ export default function AdminCompetitionsPage() {
               onChange={(e) => setLocation(e.target.value)}
               className="bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100 md:col-span-2"
             />
+            <input
+              type="url"
+              placeholder="Web oficial o streaming (opcional, ej: https://...)"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              className="bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100 md:col-span-2"
+            />
+            <div className="space-y-1">
+              <label className="text-slate-400 text-[11px]">Circuito</label>
+              <select
+                value={circuit}
+                onChange={(e) => setCircuit(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100"
+              >
+                <option value="">— Sin circuito —</option>
+                {CIRCUITS.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="text-slate-400 text-[11px]">Modalidades (marca todas las que tenga)</label>
+              <div className="flex flex-wrap gap-1.5">
+                {MODALITIES.map((m) => {
+                  const on = modalities.includes(m.value);
+                  return (
+                    <button
+                      key={m.value}
+                      type="button"
+                      onClick={() => toggleModality(m.value)}
+                      aria-pressed={on}
+                      className={`px-2.5 py-1 rounded-lg border text-[11px] transition ${
+                        on
+                          ? "bg-indigo-600 border-indigo-400 text-white font-semibold"
+                          : "bg-slate-950 border-slate-700 text-slate-400 hover:border-slate-500"
+                      }`}
+                    >
+                      {on ? "✓ " : ""}
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <div className="space-y-1">
               <label className="text-slate-400 text-[11px]">Zona horaria de la sede (las horas de los eventos se escriben en esta zona)</label>
               <input
@@ -163,15 +225,7 @@ export default function AdminCompetitionsPage() {
             {editingId && (
               <button
                 type="button"
-                onClick={() => {
-                  setEditingId(null);
-                  setName("");
-                  setLocation("");
-                  setStartDate("");
-                  setEndDate("");
-                  setTimezone("America/Asuncion");
-                  setSeason("2027");
-                }}
+                onClick={resetForm}
                 className="bg-slate-800 text-slate-300 px-3 py-2 rounded-xl text-xs"
               >
                 Cancelar
@@ -198,6 +252,12 @@ export default function AdminCompetitionsPage() {
                     <h3 className="font-bold text-slate-100 text-sm">{c.name}</h3>
                     <p className="text-slate-400 text-[11px] mt-0.5">
                       📍 {c.location || "Sin sede"} • {c._count?.events || 0} pruebas vinculadas
+                    </p>
+                    <p className="text-slate-500 text-[11px] mt-0.5">
+                      {c.season} • {c.circuit ? circuitLabel(c.circuit) : "Sin circuito"} •{" "}
+                      {Array.isArray(c.modalities) && c.modalities.length
+                        ? c.modalities.map((m: string) => modalityLabel(m)).join(", ")
+                        : "Sin modalidades"}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

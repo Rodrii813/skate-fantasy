@@ -1,0 +1,93 @@
+COMPARACIÓN WEB ALEMANA vs BASE DE DATOS (2026-12-09)
+
+## NUEVAS: no están en la base de datos (23). Descargar con --all e importar de cero
+  - 2026-10-28  Interland-Cup - Dinan (FRA)  [2 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/interland-cup-dinan-fra-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2026-04-23  Internationaler Deutschland Pokal - Freiburg  [2 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/internationaler-deutschland-pokal-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2025-10-09  Interland Cup - Zürich (SUI)  [1 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/interland-cup-zuerich-sui-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2025-05-29  Internationaler Deutschland-Pokal und Ranglistenwettbewerb - Göttingen  [3 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/internationaler-deutschland-pokal-und-ranglistenwettbewerb-goettingen-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2025-05-28  Crystal Tulip - Moerkapelle (NED)  [1 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/crystal-tulip-moerkapelle-ned" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2024-10-24  Interland Cup - Bonn (GER)  [1 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/interland-ger-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2024-09-27  Weltcup Pflicht 2024 - Prato (ITA)  [1 PDF]  (OBLIGATORIOS)
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/weltcup-pflicht-2024-prato-ita-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2024-06-28  International Skate Team Trophy - Riccione (ITA)  [1 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/international-skate-team-trophy-riccione-ita-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2024-05-01  Crystal Tulip Cup - Moerkapelle (NED)  [2 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/crystal-tulip-cup-moerkapelle-ned-2" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2024-04-07  Artistic International Series - Brasilia (BRA)  [4 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/ais-brasilien-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-10-30  Europacup Kürlaufen & Tanz 2023 - Pula (CRO)  [4 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europacup-kuerlaufen-tanz-2023-pula-cro-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-10-20  World Cup Pflicht 2023 - Freiburg (GER)  [1 PDF]  (OBLIGATORIOS)
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/world-cup-pflicht-freiburg-ger-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-10-18  Interland Cup - Mierlo (NED)  [1 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/interland-cup-mierlo-ned-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-09-16  Europa Cup Pflicht 2023 - Bologna (ITA)  [1 PDF]  (OBLIGATORIOS)
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/euopa-cup-pflicht-bologna-ita-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-06-15  Burgundy Trophy - Dijon (FRA)  [5 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/burgundy-trophy-dijon-fra-1-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-10-11  Europacup Kürlaufen 2022 - Roccaraso (ITA)  [2 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europacup-kuerlaufen-2022-roccaraso-ita-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-10-03  Europacup Tanz 2022 - Bergen op Zoom (NED)  [2 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europacup-tanz-2022-bergen-op-zoom-ned-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-09-23  Europacup Pflicht 2022 - Freiburg  [1 PDF]  (OBLIGATORIOS)
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europacup-pflicht-2022-freiburg-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-09-01  Europameisterschaft Kürlaufen & Tanz 2022 - Andorra (AND)  [5 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europacup-kuerlaufen-tanz-2022-andorra-and-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-08-08  Artistic International Series Finale - Göttingen  [6 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/artistic-international-series-finale-goettingen-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-07-06  Europameisterschaft Show & Precision 2022 - Forli (ITA)  [2 PDF]  (SHOW/PRECISION)
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europameisterschaft-show-precision-2022-forli-ita-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-07-07  World Games - Birmingham (USA)  [1 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/world-games-birmingham-usa-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2022-05-16  Artistic International Series - Trieste (ITA)  [4 PDF]
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/artistic-international-series-trieste-ita-2-1" --all --out "C:\Users\admin\Desktop\base de datos\_driv"
+
+## INCOMPLETAS: están pero faltan cortos/style dances (7). Descargar y reimportar en su carpeta
+  - 2025-06-07  Artistic International Series Finale - Reggio Emilia (ITA)  [7 PDF]
+      en BD: "AIS Reggio Emilia 2025 - Last Chance" + "AIS Reggio Emilia 2025" · 27 pruebas con programa por añadir
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/artistic-international-series-finale-reggio-emilia-ita-1" --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2024-10-05  Europacup Kürlaufen & Tanz 2024 - Zürich (SUI)  [4 PDF]
+      en BD: "CUP OF EUROPE" · 21 pruebas con programa por añadir
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/cup-of-europe-free-dance-zuerich-che-1" --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2024-07-20  Europameisterschaft Kürlaufen & Tanz 2024 - Fafe (POR)  [5 PDF]
+      en BD: "EUROPEAN CHAMPIONSHIPS 2024" · 23 pruebas con programa por añadir
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europameisterschaft-free-dance-por-1" --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-08-29  Europameisterschaft Kürlaufen & Tanz 2023 - Ponte di Legno (ITA)  [5 PDF]
+      en BD: "European Championships 2023" · 31 pruebas con programa por añadir
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/europameisterschaft-free-dance-ponte-di-legno-ita-1" --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-06-13  Artistic International Series Finale - San Juan (ARG)  [6 PDF]
+      en BD: "Artistic International Series 2023 - San Juan" · 7 pruebas con programa por añadir
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/artistic-international-series-trieste-ita-1-1-1" --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-05-21  Artistic International Series - Trieste (ITA)  [4 PDF]
+      en BD: "Artistic International Series 2023 - Trieste" · 16 pruebas con programa por añadir
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/artistic-international-series-trieste-ita-1-2" --out "C:\Users\admin\Desktop\base de datos\_driv"
+  - 2023-05-08  Artistic International Series - Asuncion (PAR)  [4 PDF]
+      en BD: "Artistic International Series 2023 - Asuncion" · 5 pruebas con programa por añadir
+      node scores/fetch-driv.mjs --url "https://www.rollkunstlauf-driv.de/termine/detail-1/news/artistic-international-series-asuncion-par-1" --out "C:\Users\admin\Desktop\base de datos\_driv"
+
+## COMPLETAS (19)
+  - 2026-10-17  Cup of Europe - Stade (GER)  [4 PDF]  ->  "Cup of Europe 2026 - Free, dance and Pairs"
+  - 2026-10-07  World Skate Games - Asuncion (PAR)  [8 PDF]  ->  "World Skate Games 2026"
+  - 2026-09-24  Cup of Europe Show, Quartets & Precision - Figueres (ESP)  [3 PDF]  (SHOW/PRECISION)  ->  "Cup of Europe 2026 - Show"
+  - 2026-08-31  Europameisterschaft Kürlaufen & Tanz 2026 - Ponte di Legno (ITA)  [5 PDF]  ->  "Free and Dance European Championships 2026"
+  - 2026-06-01  World Cup Finale - Cesena (ITA)  [11 PDF]  ->  "AWC Final Cesena 2026"
+  - 2026-05-08  World Cup - Garmisch-Partenkirchen (GER)  [4 PDF]  ->  "AWC Semifinal Garmisch 2026"
+  - 2026-04-30  Europameisterschaft Show & Precision 2026 - Conegliano (ITA)  [3 PDF]  (SHOW/PRECISION)  ->  "European Championships 2026 - Show"
+  - 2026-04-10  World Cup - Buenos Aires (ARG)  [4 PDF]  ->  "AWC Semifinal Buenos Aires 2026"
+  - 2025-10-17  Weltmeisterschaft 2025 - Beijing (CHN)  [8 PDF]  ->  "World Championships 2025"
+  - 2025-09-01  Europameisterschaft Kürlaufen & Tanz 2025 - Triest (ITA)  [5 PDF]  ->  "European Championships 2025"
+  - 2025-05-22  Europameisterschaft Show & Precision 2025 - Saragossa (ESP)  [3 PDF]  (SHOW/PRECISION)  ->  "CAMPEONATO DE EUROPA GRUPOS SHOW"
+  - 2025-05-09  Artistic International Series - Triest (ITA)  [4 PDF]  ->  "AIS Trieste 2025"
+  - 2025-04-05  Artistic International Series - Buenos Aires (ARG)  [4 PDF]  ->  "AIS Buenos Aires 2025"
+  - 2024-09-06  World Skate Games 2024 - Rimini (ITA)  [7 PDF]  ->  "World Skate Games 2024"
+  - 2024-05-20  Artistic International Series - Trieste (ITA)  [6 PDF]  ->  "AIS TRIESTE 2024"
+  - 2024-05-09  Europameisterschaft Show & Precision 2024 - Reggio Emilia (ITA)  [3 PDF]  (SHOW/PRECISION)  ->  "EUROPEAN CHAMPIONSHIPS SHOW"
+  - 2023-09-19  Weltmeisterschaft 2023 - Ibagué (COL)  [7 PDF]  ->  "Ibaguè 2023"
+  - 2023-05-04  Europameisterschaft Show & Precision 2023 - Paredes (POR)  [2 PDF]  (SHOW/PRECISION)  ->  "EUROPEAN CHAMPIONSHIPS FOR SHOW - QUARTET - PRECISION"
+  - 2022-10-24  World Skate Games 2022 - Buenos Aires (ARG)  [7 PDF]  ->  "World Skate Games 2022"

@@ -1,0 +1,5 @@
+== POR PAÍS DE SUS RESULTADOS
+
+== POR CAMPEONATO NACIONAL
+
+== A MANO (node --import tsx scores/set-person-country.mjs "id:XXXX" PAÍS --yes)

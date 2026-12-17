@@ -1,4 +1,6 @@
 import { SEASON_WORD } from "@/lib/i18n/config";
+import SeasonCompetitionChooser from "@/app/_components/SeasonCompetitionChooser";
+import { getCompetitionList } from "@/lib/competitionsCache";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -37,7 +39,7 @@ export async function generateMetadata() {
 export default async function FantasyLeaderboardPage({
   searchParams,
 }: {
-  searchParams: { competition?: string; page?: string };
+  searchParams: { season?: string; competition?: string; page?: string };
 }) {
   const session = await getServerSession(authOptions);
   const locale = getLocale();
@@ -46,7 +48,17 @@ export default async function FantasyLeaderboardPage({
   const tf = dict.fantasyHub;
   const genderLabel = dict.common.gender;
 
+  // Sin competición elegida: primero se elige temporada y competición (no se abre ninguna por defecto).
+  if (!searchParams.competition) {
+    const list = (await getCompetitionList()).filter((c) => c.eventCount > 0);
+    return <SeasonCompetitionChooser title={t.title} basePath="/fantasy/leaderboard" competitions={list} season={searchParams.season} locale={locale} />;
+  }
+
+
+  // Solo competiciones CON pruebas: una competición anunciada pero todavía sin pruebas (p. ej. las de 2027
+  // recién creadas) no debe ser la elegida por defecto ni aparecer como pestaña vacía de Fantasy.
   const competitions = await prisma.competition.findMany({
+    where: { events: { some: {} } },
     orderBy: { startDate: "asc" },
     include: {
       events: {

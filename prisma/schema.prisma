@@ -165,7 +165,14 @@ model Competition {
   // Zona horaria IANA de la sede: el admin introduce las horas en esta zona
   // (se guardan en UTC). Por defecto la del Mundial 2026 (Paraguay).
   timezone  String   @default("America/Asuncion")
+  // Circuito (WORLD_SKATE, WORLD_SKATE_EUROPE, WORLD_SKATE_AMERICA, NATIONAL,
+  // INTERNATIONAL) y modalidades (FREE_SKATING, SOLO_DANCE, COUPLE_DANCE, PAIRS,
+  // SHOW, PRECISION, INLINE). Se validan en src/lib/competitionMeta.ts.
+  circuit    String?
+  modalities String[] @default([])
   events    Event[]
+
+  @@index([season, startDate])
 }
 
 // Un Event = una categoría+disciplina concreta (p.ej. "Solo Danza Senior Femenino")

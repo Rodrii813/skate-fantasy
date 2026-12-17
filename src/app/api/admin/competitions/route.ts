@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/adminAuth";
+import { parseCircuit, parseModalities } from "@/lib/competitionMeta";
+import { invalidateCompetitions } from "@/lib/competitionsCache";
 
 export async function GET() {
   const auth = await requireAdmin();
@@ -23,18 +25,22 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { name, location, startDate, endDate, timezone, season } = body;
+    const { name, location, website, startDate, endDate, timezone, season, circuit, modalities } = body;
 
     const comp = await prisma.competition.create({
       data: {
         name,
         location: location || null,
+        website: website || null,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
+        circuit: parseCircuit(circuit),
+        modalities: parseModalities(modalities),
         ...(timezone ? { timezone } : {}),
         ...(season ? { season: String(season) } : {}),
       },
     });
+    invalidateCompetitions();
     return NextResponse.json({ ok: true, competition: comp });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -47,19 +53,23 @@ export async function PUT(req: Request) {
 
   try {
     const body = await req.json();
-    const { id, name, location, startDate, endDate, timezone, season } = body;
+    const { id, name, location, website, startDate, endDate, timezone, season, circuit, modalities } = body;
 
     const comp = await prisma.competition.update({
       where: { id },
       data: {
         name,
         location: location || null,
+        website: website || null,
         startDate: new Date(startDate),
         endDate: new Date(endDate),
+        circuit: parseCircuit(circuit),
+        modalities: parseModalities(modalities),
         ...(timezone ? { timezone } : {}),
         ...(season ? { season: String(season) } : {}),
       },
     });
+    invalidateCompetitions();
     return NextResponse.json({ ok: true, competition: comp });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -77,6 +87,7 @@ export async function DELETE(req: Request) {
 
     // Borrado en cascada
     await prisma.competition.delete({ where: { id } });
+    invalidateCompetitions();
     return NextResponse.json({ ok: true });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

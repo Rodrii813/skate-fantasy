@@ -1,0 +1,12 @@
+AUDITORÍA DE NOMBRES · 2026-12-11 · competiciones leídas: 1 · filas de PDF: 692 · sin resultado equivalente en la BD: 2
+
+[B] FICHAS CON VARIAS PERSONAS FUNDIDAS (grafías incompatibles en sus propios PDFs): 0
+
+[A] RESULTADOS CUYO NOMBRE EN EL PDF NO ENCAJA CON LA FICHA: 1
+  PDF "Leonor Isabel Magalhães"  ->  ficha "LEONOR ISABEL MAGALH Ã ES" [POR] id:cmxg1vrto02txj1gh23nlih1c
+      Campeonato Nacional 2024 - Solo Dance · Solo Dance Ladies Seniores · Free Dance · puesto 10 · 57.66
+
+[C] FILAS DEL PDF SIN RESULTADO EQUIVALENTE EN LA BD (posible pisado/ausente), por competición:
+     2  Campeonato Nacional 2024 - Solo Dance
+        Solo Dance Ladies Cadets · Style Dance · Maria Rita Gonçalves · 34.5
+        Solo Dance Ladies Cadets · Free Dance · Maria Rita Gonçalves · 58.79

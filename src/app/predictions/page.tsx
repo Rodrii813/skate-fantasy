@@ -1,4 +1,6 @@
 import { intlLocale, SEASON_WORD } from "@/lib/i18n/config";
+import SeasonCompetitionChooser from "@/app/_components/SeasonCompetitionChooser";
+import { getCompetitionList } from "@/lib/competitionsCache";
 import SeasonCompetitionPicker from "@/app/_components/SeasonCompetitionPicker";
 import { pickDefaultCompetition } from "@/lib/seasons";
 import { getServerSession } from "next-auth";
@@ -35,7 +37,7 @@ export async function generateMetadata() {
 export default async function PredictionsPage({
   searchParams,
 }: {
-  searchParams: { competition?: string; event?: string; rank?: string };
+  searchParams: { season?: string; competition?: string; event?: string; rank?: string };
 }) {
   const session = await getServerSession(authOptions);
   // El botón de descargar la imagen de Favoritos del Público es solo para admin.
@@ -49,6 +51,13 @@ export default async function PredictionsPage({
   // "9/30/2026" — al revés de como se lee en español (30/9/2026). Mismo
   // criterio que ya usan /competitions y /competitions/[id].
   const dateLocale = intlLocale(locale);
+
+  // Sin competición elegida: primero se elige temporada y competición (no se abre ninguna por defecto).
+  if (!searchParams.competition && !searchParams.event) {
+    const list = (await getCompetitionList()).filter((c) => c.eventCount > 0);
+    return <SeasonCompetitionChooser title={t.title} basePath="/predictions" competitions={list} season={searchParams.season} locale={locale} />;
+  }
+
 
   const competitions = await prisma.competition.findMany({
     orderBy: { startDate: "asc" },

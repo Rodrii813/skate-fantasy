@@ -1,0 +1,50 @@
+﻿Participaciones repetidas encontradas: 12
+
+European Championships 2026 - Ponte di Legno ┬À Solo Dance Ladies Youth
+    queda: MARIA IN├èS GON├çALVES [POR] final -
+    sobra: MARIA IN├èS GON├çALVES final 9
+Campeonato Nacional 2024 - Livre ┬À Free Skating Ladies Cadets
+    queda: MARIA DO CARMO PINHEIRO [POR] final 4
+    sobra: MARIA CARMO PINHEIRO final 4
+Campeonato Nacional 2023 - Dance ┬À Solo Dance Ladies Espoire
+    queda: MARIA IN├èS GON├çALVES [POR] final 1
+    sobra: MARIA IN├èS GON├çALVES final -
+Campeonato Nacional 2023 - Dance ┬À Couple Dance Cadets
+    queda: LEONOR SOUSA - MARTIM SOUSA [POR] final 1
+    sobra: LEONOR FERREIRA SOUSA final -
+European Championships 2023 - Ponte di Legno ┬À Solo Dance Men Youth
+    queda: ANDR├ë FILIPE CLEMENTE [POR] final 4
+    sobra: ANDR├ê CLEMENTE final 4
+AIS 2023 - Asunci├│n ┬À Solo Dance Ladies Seniores
+    queda: MAR├ìA AGUSTINA MADUE├æO PALAFOX [ARG] final -
+    sobra: MAR├ìA AGUSTINA MADUE├æO PALAFOX final 12
+AIS 2023 - Trieste ┬À Solo Dance Ladies Youth
+    queda: MATILDE SANTOS CLARO [POR] final 8
+    sobra: MATILDE SANTOS final 8
+AIS 2023 - Trieste ┬À Solo Dance Men Juniores
+    queda: AFONSO COSTA DE SOUSA [POR] final 2
+    sobra: AFONSO SOUSA final 2
+Campeonato Nacional 2024 - Solo Dance ┬À Solo Dance Men Cadets
+    queda: AFONSO DE OLIVEIRA GOMES PINTO DIAS [POR] final 2
+    sobra: AFONSO OLIVEIRA DIAS final 2
+Campeonato Nacional 2024 - Solo Dance ┬À Solo Dance Ladies Juniores
+    queda: LARA DE SOUSA E SOARES [POR] final 3
+    sobra: LARA SOUSA SOARES final 3
+Campeonato Nacional 2024 - Solo Dance ┬À Solo Dance Men Juniores
+    queda: AFONSO COSTA DE SOUSA [POR] final 4
+    sobra: AFONSO COSTA SOUSA final 4
+Americas Cup 2026 - Orlando ┬À Free Skating Ladies Tots
+    queda: HELENA FRARE FRANCHINI TORRES [BRA] final -
+    sobra: HELENA FRANCHINI TORRES final -
+
+Por competici├│n:
+    3  Campeonato Nacional 2024 - Solo Dance
+    2  Campeonato Nacional 2023 - Dance
+    2  AIS 2023 - Trieste
+    1  European Championships 2026 - Ponte di Legno
+    1  Campeonato Nacional 2024 - Livre
+    1  European Championships 2023 - Ponte di Legno
+    1  AIS 2023 - Asunci├│n
+    1  Americas Cup 2026 - Orlando
+
+(Simulaci├│n: no se ha cambiado nada. A├▒ade --apply para limpiar.)
