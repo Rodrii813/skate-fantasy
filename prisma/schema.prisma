@@ -170,6 +170,9 @@ model Competition {
   // SHOW, PRECISION, INLINE). Se validan en src/lib/competitionMeta.ts.
   circuit    String?
   modalities String[] @default([])
+  // Estado de las fechas: null = confirmadas, "PROVISIONAL" = pueden cambiar, "TBD" = por determinar
+  // (en ese caso las fechas guardadas son un marcador: el 31 de diciembre de la temporada).
+  dateStatus String?
   events    Event[]
 
   @@index([season, startDate])

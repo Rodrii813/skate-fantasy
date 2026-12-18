@@ -72,7 +72,12 @@ export default function CalendarMonths({ competitions, defaultYear, locale, text
             (!circuit || c.circuit === circuit) &&
             (mods.length === 0 || mods.some((m) => c.modalities.includes(m)))
         )
-        .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name)),
+        .sort(
+          (a, b) =>
+            Number(a.dateStatus === "TBD") - Number(b.dateStatus === "TBD") ||
+            a.startDate.localeCompare(b.startDate) ||
+            a.name.localeCompare(b.name)
+        ),
     [competitions, year, circuit, mods]
   );
 
@@ -80,22 +85,24 @@ export default function CalendarMonths({ competitions, defaultYear, locale, text
     const out: { key: string; label: string; items: CompetitionListItem[] }[] = [];
     const monthFmt = new Intl.DateTimeFormat(intl, { month: "long", year: "numeric", timeZone: "UTC" });
     for (const c of filtered) {
-      const key = c.startDate.slice(0, 7);
+      const tbd = c.dateStatus === "TBD";
+      const key = tbd ? "tbd" : c.startDate.slice(0, 7);
       let g = out.find((x) => x.key === key);
       if (!g) {
         const raw = monthFmt.format(new Date(c.startDate));
-        g = { key, label: raw.charAt(0).toUpperCase() + raw.slice(1), items: [] };
+        g = { key, label: tbd ? text.tbdSection : raw.charAt(0).toUpperCase() + raw.slice(1), items: [] };
         out.push(g);
       }
       g.items.push(c);
     }
     return out;
-  }, [filtered, intl]);
+  }, [filtered, intl, text.tbdSection]);
 
   const dayFmt = useMemo(() => new Intl.DateTimeFormat(intl, { day: "numeric", timeZone: "UTC" }), [intl]);
   const dayMonthFmt = useMemo(() => new Intl.DateTimeFormat(intl, { day: "numeric", month: "short", timeZone: "UTC" }), [intl]);
 
   function range(c: CompetitionListItem): string {
+    if (c.dateStatus === "TBD") return text.dateTbd;
     const s = new Date(c.startDate);
     const e = new Date(c.endDate);
     if (c.startDate.slice(0, 10) === c.endDate.slice(0, 10)) return dayMonthFmt.format(s);
@@ -104,7 +111,7 @@ export default function CalendarMonths({ competitions, defaultYear, locale, text
   }
 
   function statusOf(c: CompetitionListItem): "upcoming" | "live" | "finished" | null {
-    if (now === null) return null;
+    if (now === null || c.dateStatus === "TBD") return null;
     const start = new Date(c.startDate).getTime();
     const endExclusive = new Date(c.endDate).getTime() + DAY_MS;
     if (now < start) return "upcoming";
@@ -213,6 +220,9 @@ export default function CalendarMonths({ competitions, defaultYear, locale, text
                           <p className="mt-0.5 text-xs text-ice-100/50">{c.modalities.map((m) => modalityLabels[m] ?? m).join(" · ")}</p>
                         )}
                         <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {c.dateStatus === "PROVISIONAL" && (
+                            <span className="whitespace-nowrap rounded-full border border-gold/40 px-3 py-1 text-xs text-gold">{text.dateProvisional}</span>
+                          )}
                           {st && (
                             <span className="whitespace-nowrap rounded-full border border-white/15 px-3 py-1 text-xs text-ice-100/80">
                               {st === "live" ? "● " : st === "finished" ? "✓ " : "○ "}

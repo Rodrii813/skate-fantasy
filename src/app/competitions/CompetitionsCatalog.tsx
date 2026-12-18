@@ -48,7 +48,7 @@ export default function CompetitionsCatalog({ competitions, defaultYear, locale,
   const circuitLabelMap = useMemo(() => Object.fromEntries(circuits.map((c) => [c.value, c.label])), [circuits]);
 
   function statusOf(c: CompetitionListItem): Status | null {
-    if (now === null) return null;
+    if (now === null || c.dateStatus === "TBD") return null;
     const start = new Date(c.startDate).getTime();
     const endExclusive = new Date(c.endDate).getTime() + DAY_MS;
     if (now < start) return "upcoming";
@@ -67,7 +67,12 @@ export default function CompetitionsCatalog({ competitions, defaultYear, locale,
         if (q && !normalize(c.name).includes(q) && !normalize(c.location || "").includes(q)) return false;
         return true;
       })
-      .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name));
+      .sort(
+        (a, b) =>
+          Number(a.dateStatus === "TBD") - Number(b.dateStatus === "TBD") ||
+          a.startDate.localeCompare(b.startDate) ||
+          a.name.localeCompare(b.name)
+      );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [competitions, year, circuit, mods, status, query, now]);
 
@@ -77,6 +82,7 @@ export default function CompetitionsCatalog({ competitions, defaultYear, locale,
   const fullFmt = useMemo(() => new Intl.DateTimeFormat(intl, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }), [intl]);
 
   function range(c: CompetitionListItem): string {
+    if (c.dateStatus === "TBD") return text.dateTbd;
     const s = new Date(c.startDate);
     const e = new Date(c.endDate);
     if (c.startDate.slice(0, 10) === c.endDate.slice(0, 10)) return fullFmt.format(s);
@@ -188,12 +194,13 @@ export default function CompetitionsCatalog({ competitions, defaultYear, locale,
               <li key={c.id} className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 shadow-lg shadow-black/40">
                 <div className="flex items-start gap-4">
                   <div className="shrink-0 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-center">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gold">{monthFmt.format(new Date(c.startDate))}</p>
-                    <p className="mt-0.5 text-xl font-black leading-none text-white">{dayNumFmt.format(new Date(c.startDate))}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-gold">{c.dateStatus === "TBD" ? "—" : monthFmt.format(new Date(c.startDate))}</p>
+                    <p className="mt-0.5 text-xl font-black leading-none text-white">{c.dateStatus === "TBD" ? "?" : dayNumFmt.format(new Date(c.startDate))}</p>
                   </div>
                   <div className="min-w-0">
                     <h2 className="font-display text-xl font-bold tracking-tight text-white">{c.name}</h2>
                     <p className="mt-1 text-sm font-semibold text-gold">📅 {range(c)}</p>
+                    {c.dateStatus === "PROVISIONAL" && <p className="mt-0.5 text-xs text-gold/90">{text.dateProvisional}</p>}
                     {c.location && <p className="mt-1 text-xs text-ice-100/60">📍 {c.location}</p>}
                     <p className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                       {c.circuit && (

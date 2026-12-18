@@ -26,6 +26,17 @@ export type ModalityValue = (typeof MODALITIES)[number]["value"];
 const CIRCUIT_VALUES = new Set<string>(CIRCUITS.map((c) => c.value));
 const MODALITY_VALUES = new Set<string>(MODALITIES.map((m) => m.value));
 
+export const DATE_STATUSES = [
+  { value: "PROVISIONAL", label: "Fechas provisionales (pueden cambiar)" },
+  { value: "TBD", label: "Fecha por determinar" },
+] as const;
+export type DateStatusValue = (typeof DATE_STATUSES)[number]["value"];
+
+/** "PROVISIONAL" o "TBD"; cualquier otra cosa (fechas confirmadas) = null. */
+export function parseDateStatus(v: unknown): DateStatusValue | null {
+  return v === "PROVISIONAL" || v === "TBD" ? v : null;
+}
+
 /** Devuelve el circuito si es válido; si no, null. */
 export function parseCircuit(v: unknown): CircuitValue | null {
   return typeof v === "string" && CIRCUIT_VALUES.has(v) ? (v as CircuitValue) : null;

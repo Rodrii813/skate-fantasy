@@ -23,6 +23,9 @@ export interface CalendarMonthsText {
   eventsOne: string;
   eventsMany: string;
   status: { upcoming: string; live: string; finished: string };
+  dateProvisional: string;
+  dateTbd: string;
+  tbdSection: string;
 }
 
 export const calendarMonthsText: Record<Locale, CalendarMonthsText> = {
@@ -47,6 +50,9 @@ export const calendarMonthsText: Record<Locale, CalendarMonthsText> = {
     eventsOne: "1 prueba",
     eventsMany: "{n} pruebas",
     status: { upcoming: "Próxima", live: "En curso", finished: "Finalizada" },
+    dateProvisional: "⚠ Fechas provisionales: pueden cambiar",
+    dateTbd: "Fecha por determinar",
+    tbdSection: "Fecha por determinar",
   },
   en: {
     subtitle: "Each year's competitions, grouped by month. Open a competition to see its events day by day. Calendars are completed as they are published.",
@@ -69,6 +75,9 @@ export const calendarMonthsText: Record<Locale, CalendarMonthsText> = {
     eventsOne: "1 event",
     eventsMany: "{n} events",
     status: { upcoming: "Upcoming", live: "Live", finished: "Finished" },
+    dateProvisional: "⚠ Provisional dates: may change",
+    dateTbd: "Date to be determined",
+    tbdSection: "Date to be determined",
   },
   it: {
     subtitle: "Le competizioni di ogni anno, raggruppate per mese. Apri una competizione per vedere le sue prove giorno per giorno. I calendari si completano man mano che vengono pubblicati.",
@@ -91,6 +100,9 @@ export const calendarMonthsText: Record<Locale, CalendarMonthsText> = {
     eventsOne: "1 gara",
     eventsMany: "{n} gare",
     status: { upcoming: "In arrivo", live: "In corso", finished: "Conclusa" },
+    dateProvisional: "⚠ Date provvisorie: possono cambiare",
+    dateTbd: "Data da definire",
+    tbdSection: "Data da definire",
   },
 };
 

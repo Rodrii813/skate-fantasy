@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import AdminNav from "../AdminNav";
 import { COMMON_TIMEZONES } from "@/lib/timezone";
-import { CIRCUITS, MODALITIES, circuitLabel, modalityLabel } from "@/lib/competitionMeta";
+import { CIRCUITS, MODALITIES, DATE_STATUSES, circuitLabel, modalityLabel } from "@/lib/competitionMeta";
 
 export default function AdminCompetitionsPage() {
   const [competitions, setCompetitions] = useState<any[]>([]);
@@ -20,6 +20,7 @@ export default function AdminCompetitionsPage() {
   const [website, setWebsite] = useState("");
   const [circuit, setCircuit] = useState("");
   const [modalities, setModalities] = useState<string[]>([]);
+  const [dateStatus, setDateStatus] = useState("");
 
   const resetForm = () => {
     setEditingId(null);
@@ -32,6 +33,7 @@ export default function AdminCompetitionsPage() {
     setSeason("2027");
     setCircuit("");
     setModalities([]);
+    setDateStatus("");
   };
 
   const toggleModality = (m: string) =>
@@ -52,7 +54,7 @@ export default function AdminCompetitionsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const method = editingId ? "PUT" : "POST";
-    const fields = { name, location, website, startDate, endDate, timezone, season, circuit, modalities };
+    const fields = { name, location, website, startDate, endDate, timezone, season, circuit, modalities, dateStatus };
     const body = editingId ? { id: editingId, ...fields } : fields;
 
     const res = await fetch("/api/admin/competitions", {
@@ -78,6 +80,7 @@ export default function AdminCompetitionsPage() {
     setWebsite(comp.website || "");
     setCircuit(comp.circuit || "");
     setModalities(Array.isArray(comp.modalities) ? comp.modalities : []);
+    setDateStatus(comp.dateStatus || "");
   };
 
   const handleDelete = async (id: string, compName: string) => {
@@ -193,6 +196,24 @@ export default function AdminCompetitionsPage() {
                 required
               />
             </div>
+            <div className="space-y-1 md:col-span-2">
+              <label className="text-slate-400 text-[11px]">Estado de las fechas</label>
+              <select
+                value={dateStatus}
+                onChange={(e) => setDateStatus(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-100"
+              >
+                <option value="">Fechas confirmadas</option>
+                {DATE_STATUSES.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+              {dateStatus === "TBD" && (
+                <p className="text-[11px] text-slate-500">Las fechas son opcionales: si las dejas vacías, la competición sale en "Fecha por determinar" de su año.</p>
+              )}
+            </div>
             <div className="space-y-1">
               <label className="text-slate-400 text-[11px]">Fecha de Inicio</label>
               <input
@@ -200,7 +221,7 @@ export default function AdminCompetitionsPage() {
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-100"
-                required
+                required={dateStatus !== "TBD"}
               />
             </div>
             <div className="space-y-1">
@@ -210,7 +231,7 @@ export default function AdminCompetitionsPage() {
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-100"
-                required
+                required={dateStatus !== "TBD"}
               />
             </div>
           </div>
@@ -254,7 +275,8 @@ export default function AdminCompetitionsPage() {
                       📍 {c.location || "Sin sede"} • {c._count?.events || 0} pruebas vinculadas
                     </p>
                     <p className="text-slate-500 text-[11px] mt-0.5">
-                      {c.season} • {c.circuit ? circuitLabel(c.circuit) : "Sin circuito"} •{" "}
+                      {c.season} • {c.dateStatus === "TBD" ? "Fecha por determinar" : c.dateStatus === "PROVISIONAL" ? "Fechas provisionales" : "Fechas confirmadas"} •{" "}
+                      {c.circuit ? circuitLabel(c.circuit) : "Sin circuito"} •{" "}
                       {Array.isArray(c.modalities) && c.modalities.length
                         ? c.modalities.map((m: string) => modalityLabel(m)).join(", ")
                         : "Sin modalidades"}

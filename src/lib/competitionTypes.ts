@@ -10,6 +10,7 @@ export interface CompetitionListItem {
   endDate: string; // ISO (medianoche UTC del día de fin)
   circuit: string | null;
   modalities: string[];
+  dateStatus: string | null; // null = fechas confirmadas · "PROVISIONAL" · "TBD" (por determinar)
   eventCount: number; // pruebas reales (no de prueba)
   predictionEvents: number; // pruebas con patinadores inscritos: se pueden hacer predicciones
   fantasyEvents: number; // pruebas con slots de Fantasy generados: hay Fantasy/Draft

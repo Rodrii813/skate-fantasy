@@ -22,6 +22,7 @@ export const getCompetitionList = unstable_cache(
         endDate: true,
         circuit: true,
         modalities: true,
+        dateStatus: true,
         events: { where: { isTest: false }, select: { _count: { select: { slots: true, registrations: true } } } },
       },
     });
@@ -35,6 +36,7 @@ export const getCompetitionList = unstable_cache(
       endDate: c.endDate.toISOString(),
       circuit: c.circuit,
       modalities: c.modalities,
+      dateStatus: c.dateStatus,
       eventCount: c.events.length,
       predictionEvents: c.events.filter((e) => e._count.registrations > 0).length,
       fantasyEvents: c.events.filter((e) => e._count.slots > 0).length,

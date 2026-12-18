@@ -245,9 +245,9 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
               </text>
             ))}
             {series.map((s) => {
-              // Tramos entre puntos consecutivos: línea continua si son competiciones contiguas;
-              // discontinua si en medio hay competiciones sin dato de esta serie (salta el hueco).
-              const segs: { d: string; dashed: boolean }[] = [];
+              // Línea continua que une cada punto con el siguiente que tenga dato de esta serie
+              // (si una competición no tiene este segmento, simplemente se salta).
+              const segs: { d: string }[] = [];
               let prev = -1;
               pts.forEach((p, i) => {
                 const o = p.vals[s.key];
@@ -256,7 +256,6 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
                   const po = pts[prev].vals[s.key]!;
                   segs.push({
                     d: `M${x(prev).toFixed(1)},${y(po.v).toFixed(1)}L${x(i).toFixed(1)},${y(o.v).toFixed(1)}`,
-                    dashed: i - prev > 1,
                   });
                 }
                 prev = i;
@@ -271,8 +270,6 @@ export default function SkaterChart({ entries, name1, name2 }: { entries: Entry[
                       stroke={s.color}
                       strokeWidth="2"
                       strokeLinejoin="round"
-                      strokeDasharray={g.dashed ? "4 4" : undefined}
-                      opacity={g.dashed ? 0.6 : 1}
                     />
                   ))}
                   {pts.map((p, i) => {
